@@ -414,9 +414,8 @@ export default function ApplicationForm({
       if (!form.years_in_business.trim()) return 'Years in business is required.';
     }
     if (s === 2) {
-      if (!form.insurance_expiration_date) return 'Insurance expiration date is required.';
-      if (!form.license_document_url) return 'Please upload your contractor license document.';
-      if (!form.insurance_document_url) return 'Please upload your insurance certificate.';
+      // License and insurance documents and dates are optional at application time
+      // (not every trade requires a license). Admin still reviews documents before approval.
     }
     if (s === 3) {
       if (!form.selectedState) return 'Please select a service state.';
@@ -760,7 +759,7 @@ export default function ApplicationForm({
                   className={inputClass}
                 />
               </FormField>
-              <FormField label="Insurance Expiration Date" required>
+              <FormField label="Insurance Expiration Date">
                 <Input
                   type="date"
                   value={form.insurance_expiration_date}
@@ -780,7 +779,7 @@ export default function ApplicationForm({
               {/* License document upload */}
               <div className="rounded-lg border border-lw-border-light bg-lw-surface p-4">
                 <p className="text-sm font-medium text-lw-text mb-2">
-                  Contractor License Document <span className="text-red-500">*</span>
+                  Contractor License Document <span className="text-xs font-normal text-lw-text/50">(optional, if your trade requires one)</span>
                 </p>
                 {form.license_document_url ? (
                   <div className="flex items-center gap-2">
@@ -826,7 +825,7 @@ export default function ApplicationForm({
               {/* Insurance document upload */}
               <div className="rounded-lg border border-lw-border-light bg-lw-surface p-4">
                 <p className="text-sm font-medium text-lw-text mb-2">
-                  Insurance Certificate <span className="text-red-500">*</span>
+                  Insurance Certificate <span className="text-xs font-normal text-lw-text/50">(optional, you can add it later)</span>
                 </p>
                 {form.insurance_document_url ? (
                   <div className="flex items-center gap-2">
