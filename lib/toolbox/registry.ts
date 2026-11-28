@@ -1,0 +1,190 @@
+/**
+ * ListWorx Toolbox: the list of every tool, who it is for, and who may open it.
+ * Self-contained (no imports) so the access rules can be unit tested.
+ *
+ * Owner rules (Nov 28 2026):
+ * - Free tools are full use, PDF included, with no sign-in.
+ * - Paid tools need a verified Growth or Business Pro membership, checked on the server.
+ * - Network (free) accounts get only the free tools.
+ * - Nothing is shown to the public until Alex publishes it. Drafts are admin-only.
+ */
+
+export type ToolKind = 'calculator' | 'checklist';
+export type ToolAudience = 'office' | 'field' | 'customer' | 'homeowner';
+export type ToolAccess = 'free' | 'paid';
+export type ToolStatus = 'draft' | 'approved' | 'published';
+/** Where a free tool shows in the public Business Tools menu. */
+export type ToolMenu = 'calculators' | 'checklists' | 'homeowner';
+
+export type Tool = {
+  slug: string;
+  title: string;
+  /** One line for cards and the Toolbox page. */
+  summary: string;
+  kind: ToolKind;
+  audience: ToolAudience[];
+  access: ToolAccess;
+  /** Publish state. Starts as draft; only the owner moves a tool to published. */
+  status: ToolStatus;
+  menu?: ToolMenu;
+  /** Realtors may download it with their own branding for clients. */
+  realtorCobrand?: boolean;
+};
+
+export const TOOLS: Tool[] = [
+  {
+    slug: 'job-profitability',
+    title: 'Job Profitability Calculator',
+    summary: 'See the real profit, margin and profit per labor hour on a job before you send the price.',
+    kind: 'calculator',
+    audience: ['office'],
+    access: 'paid',
+    status: 'draft',
+  },
+  {
+    slug: 'markup-vs-margin',
+    title: 'Markup vs Margin Calculator',
+    summary: 'Convert markup to margin and back, and find the price that hits your target margin.',
+    kind: 'calculator',
+    audience: ['office'],
+    access: 'paid',
+    status: 'draft',
+  },
+  {
+    slug: 'labor-rate',
+    title: 'Labor Rate Calculator',
+    summary: 'Find the true cost of an hour of labor and the rate you need to bill to cover it.',
+    kind: 'calculator',
+    audience: ['office'],
+    access: 'free',
+    status: 'draft',
+    menu: 'calculators',
+  },
+  {
+    slug: 'project-estimating',
+    title: 'Project Estimating Worksheet',
+    summary: 'Build a line-item estimate with your markup and download it as a branded estimate.',
+    kind: 'calculator',
+    audience: ['office', 'customer'],
+    access: 'paid',
+    status: 'draft',
+  },
+  {
+    slug: 'break-even',
+    title: 'Break-Even Calculator',
+    summary: 'Find how many jobs and how much revenue you need each month to cover your fixed costs.',
+    kind: 'calculator',
+    audience: ['office'],
+    access: 'free',
+    status: 'draft',
+    menu: 'calculators',
+  },
+  {
+    slug: 'hiring-helper-or-sub',
+    title: 'Hiring a Helper or Sub Checklist',
+    summary: 'What to check before you put a helper or subcontractor on a job.',
+    kind: 'checklist',
+    audience: ['office'],
+    access: 'paid',
+    status: 'draft',
+  },
+  {
+    slug: 'hiring-a-contractor',
+    title: 'Hiring a Contractor Checklist',
+    summary: 'What a homeowner should check before hiring a contractor.',
+    kind: 'checklist',
+    audience: ['homeowner'],
+    access: 'free',
+    status: 'draft',
+    menu: 'homeowner',
+    realtorCobrand: true,
+  },
+  {
+    slug: 'jobsite-quality-control',
+    title: 'Jobsite Quality Control Checklist',
+    summary: 'Phase-by-phase checks for workmanship, safety, cleanup and protecting the home.',
+    kind: 'checklist',
+    audience: ['field'],
+    access: 'paid',
+    status: 'draft',
+  },
+  {
+    slug: 'final-walkthrough',
+    title: 'Final Walkthrough Checklist',
+    summary: 'Walk the job with your customer, build the punch list and record sign-off.',
+    kind: 'checklist',
+    audience: ['field', 'customer'],
+    access: 'free',
+    status: 'draft',
+    menu: 'checklists',
+  },
+  {
+    slug: 'before-after-photos',
+    title: 'Before and After Photography Checklist',
+    summary: 'The shot list for jobsite photos that help win the next job.',
+    kind: 'checklist',
+    audience: ['field'],
+    access: 'free',
+    status: 'draft',
+    menu: 'checklists',
+  },
+  {
+    slug: 'ironclad-self-assessment',
+    title: 'IronClad Standards Self-Assessment',
+    summary: 'Score your business against each IronClad Standard and see where to improve.',
+    kind: 'checklist',
+    audience: ['office'],
+    access: 'free',
+    status: 'draft',
+    menu: 'checklists',
+  },
+];
+
+export const AUDIENCE_LABELS: Record<ToolAudience, string> = {
+  office: 'Owner & office',
+  field: 'Crew & field',
+  customer: 'With the customer',
+  homeowner: 'Homeowners & realtors',
+};
+
+export const getTool = (slug: string) => TOOLS.find((t) => t.slug === slug);
+
+/** Same rule as hasPaidResources in lib/membership/benefits.ts (a test keeps them in step). */
+export const tierHasPaidTools = (tier: string | null | undefined) => tier === 'growth' || tier === 'business_pro';
+
+export const isPublished = (tool: Tool) => tool.status === 'published';
+
+export type ToolViewer = {
+  /** Verified on the server, never taken from the browser. */
+  tier: string | null | undefined;
+  isAdmin?: boolean;
+};
+
+export type ToolAccessResult =
+  | { ok: true }
+  | { ok: false; reason: 'not_found' | 'sign_in' | 'upgrade' };
+
+/**
+ * Can this viewer open this tool? Admins see drafts for review.
+ * Unpublished tools look like they don't exist to everyone else.
+ */
+export function checkToolAccess(tool: Tool | undefined, viewer: ToolViewer & { signedIn: boolean }): ToolAccessResult {
+  if (!tool) return { ok: false, reason: 'not_found' };
+  if (viewer.isAdmin) return { ok: true };
+  if (!isPublished(tool)) return { ok: false, reason: 'not_found' };
+  if (tool.access === 'free') return { ok: true };
+  if (!viewer.signedIn) return { ok: false, reason: 'sign_in' };
+  return tierHasPaidTools(viewer.tier) ? { ok: true } : { ok: false, reason: 'upgrade' };
+}
+
+/** Tools listed in the dashboard Toolbox tab: every published tool (paid ones show locked for Network). */
+export function dashboardTools(viewer: ToolViewer) {
+  return TOOLS.filter((t) => t.audience.some((a) => a !== 'homeowner'))
+    .filter((t) => viewer.isAdmin || isPublished(t))
+    .map((t) => ({ ...t, locked: t.access === 'paid' && !viewer.isAdmin && !tierHasPaidTools(viewer.tier) }));
+}
+
+/** Free tools for the public menu, by menu group. Only published tools appear. */
+export function menuTools(menu: ToolMenu) {
+  return TOOLS.filter((t) => t.menu === menu && t.access === 'free' && isPublished(t));
+}
