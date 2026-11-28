@@ -31,6 +31,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
       items: [
         { label: 'Why ListWorx', href: '/contractors' },
         { label: 'Apply to Join', href: '/apply' },
+        { label: 'Free Business Scorecard', href: '/scorecard' },
         { label: 'Pricing', href: '/pricing' },
         ...(academyEnabled ? [{ label: 'Academy', href: '/academy' }] : []),
       ],
@@ -45,6 +46,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
     {
       label: 'Business Tools',
       items: [
+        { label: 'Business Growth Scorecard', href: '/scorecard' },
         { label: 'Calculators & Worksheets', soon: true },
         { label: 'Checklists & Forms', soon: true },
       ],
