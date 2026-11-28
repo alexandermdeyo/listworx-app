@@ -35,7 +35,7 @@ interface Contractor {
   stripe_customer_id?: string;
   total_referrals_sent: number;
   jobs_completed: number;
-  email_notifications_enabled: boolean;
+  notification_email: boolean | null;
   admin_notes: string | null;
   created_at: string;
   archived: boolean;
@@ -281,7 +281,7 @@ export default function ContractorsPage() {
         body: JSON.stringify({ contractorId: contractor.id, action: 'toggle_emails' }),
       });
       if (!res.ok) throw new Error((await res.json()).error);
-      const newState = !contractor.email_notifications_enabled;
+      const newState = !(contractor.notification_email ?? true);
       showToast(`Email notifications ${newState ? 'enabled' : 'disabled'}`);
       await loadContractors();
     } catch (err: any) {
@@ -664,7 +664,7 @@ export default function ContractorsPage() {
                               <Star className="h-3 w-3 mr-1 fill-amber-500" /> Featured
                             </Badge>
                           )}
-                          {!contractor.email_notifications_enabled && (
+                          {contractor.notification_email === false && (
                             <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50 text-xs">
                               <BellOff className="h-3 w-3 mr-1" /> Emails Off
                             </Badge>
@@ -989,11 +989,11 @@ export default function ContractorsPage() {
                               disabled={!!processing}
                               variant="outline"
                               size="sm"
-                              className={`w-full ${contractor.email_notifications_enabled
+                              className={`w-full ${(contractor.notification_email ?? true)
                                 ? 'border-amber-300 text-amber-600 hover:bg-amber-50'
                                 : 'border-emerald-300 text-emerald-600 hover:bg-emerald-50'}`}
                             >
-                              {contractor.email_notifications_enabled ? (
+                              {(contractor.notification_email ?? true) ? (
                                 <><BellOff className="h-3.5 w-3.5 mr-2" /> Disable Email Notifications</>
                               ) : (
                                 <><Bell className="h-3.5 w-3.5 mr-2" /> Enable Email Notifications</>
