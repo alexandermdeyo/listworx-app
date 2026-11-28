@@ -44,7 +44,12 @@ test('API recomputes the score server-side and only signs up for the newsletter 
   assert.doesNotMatch(src, /body\.pct|body\.score/);
 });
 
-test('scorecard page stays out of search until approved', () => {
-  const src = readFileSync(new URL('../app/scorecard/layout.tsx', import.meta.url), 'utf8');
-  assert.match(src, /index:\s*false/);
+test('scorecard is public: canonical metadata, in the sitemap, linked from contractor pages', () => {
+  const layout = readFileSync(new URL('../app/scorecard/layout.tsx', import.meta.url), 'utf8');
+  assert.match(layout, /pageMetadata\(/);
+  assert.match(layout, /path: '\/scorecard'/);
+  assert.doesNotMatch(layout, /index:\s*false/);
+  assert.match(readFileSync(new URL('../app/sitemap.xml/route.ts', import.meta.url), 'utf8'), /'\/scorecard'/);
+  assert.match(readFileSync(new URL('../app/contractors/page.tsx', import.meta.url), 'utf8'), /href="\/scorecard"/);
+  assert.match(readFileSync(new URL('../components/brand/BrandNavBar.tsx', import.meta.url), 'utf8'), /href: '\/scorecard'/);
 });
