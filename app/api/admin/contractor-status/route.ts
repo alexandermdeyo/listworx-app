@@ -64,10 +64,10 @@ export async function PATCH(request: NextRequest) {
     } else if (action === 'toggle_emails') {
       const { data: current } = await supabaseAdmin
         .from('contractor_profiles')
-        .select('email_notifications_enabled')
+        .select('notification_email')
         .eq('id', contractorId)
         .single();
-      updatePayload.email_notifications_enabled = !current?.email_notifications_enabled;
+      updatePayload.notification_email = !(current?.notification_email ?? true);
     }
 
     const { error } = await supabaseAdmin
