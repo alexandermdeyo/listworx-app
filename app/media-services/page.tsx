@@ -27,11 +27,12 @@ export default function MediaServicesPage() {
     <div className="min-h-screen bg-mailer-black text-white">
       <Navigation />
 
-      <section className="relative isolate overflow-hidden bg-mailer-black pb-14 pt-12 md:pb-16 md:pt-16">
+      <section className="relative isolate overflow-hidden bg-mailer-black pb-14 pt-32 md:pb-16 md:pt-16">
         <HeroPhoto src={LIB.videoCrew.src} position="60% 40%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
         <div className="absolute left-0 top-0 h-1 w-full bg-lw-rust" />
-        <div className="container mx-auto max-w-5xl px-4">
+        {/* Content clears the corner brush mark: pushed down on phones; on wider screens the left padding shrinks as the centered container moves clear of the mark. */}
+        <div className="container mx-auto max-w-5xl px-4 md:pl-[clamp(1rem,calc(200px_-_(100vw_-_64rem)_/_2),200px)]">
           <p className="lw-label mb-3">ListWorx Media Services</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Look as good online as you are on the job.</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/70">
