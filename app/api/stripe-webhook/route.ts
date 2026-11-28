@@ -389,7 +389,7 @@ async function handleFounderActivationCheckout(session: any, contractorId: strin
         <!-- Footer with IronClad shield -->
         <tr><td style="background:#1a1a1a;padding:24px 32px;text-align:center;">
           <img src="https://listworx.co/Ironclad_Standards_Logo.png" alt="IronClad Standards" width="64" style="display:inline-block;max-width:64px;height:auto;opacity:0.95;" />
-          <p style="margin:12px 0 0;font-size:11px;color:#999999;letter-spacing:0.5px;">ListWorx LLC, 2147 Springdale Ln F104, Gallatin, TN 37066</p>
+          <p style="margin:12px 0 0;font-size:11px;color:#999999;letter-spacing:0.5px;">ListWorx LLC · Gallatin, Tennessee</p>
         </td></tr>
       </table>
     </td></tr>
