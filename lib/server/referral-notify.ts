@@ -9,6 +9,9 @@
  *     (email_sent false -> true) before sending, so a retry or a second caller
  *     cannot send it again. A failed send releases the claim for a later retry.
  *   - The message contains no job, requestor, trade or location details.
+ *   - The referral email is optional: a contractor who turned email
+ *     notifications off (notification_email = false) is not emailed. The
+ *     referral still counts and still shows in their dashboard. (Owner rule.)
  */
 
 export type ReferredContractor = {
@@ -16,6 +19,8 @@ export type ReferredContractor = {
   email: string | null;
   ownerName: string | null;
   companyName: string | null;
+  /** The contractor's own email-notification setting; false means do not email. */
+  emailsEnabled?: boolean | null;
 };
 
 export type ReferralNotifyDeps = {
@@ -27,7 +32,7 @@ export type ReferralNotifyDeps = {
   send(payload: Record<string, unknown>): Promise<boolean>;
 };
 
-export type ReferralNotifyResult = { referralId: string; outcome: 'sent' | 'already_sent' | 'no_email' | 'failed' };
+export type ReferralNotifyResult = { referralId: string; outcome: 'sent' | 'already_sent' | 'no_email' | 'emails_off' | 'failed' };
 
 export function referralEmailPayload(c: ReferredContractor) {
   // Deliberately nothing about the job or the requestor.
@@ -46,6 +51,7 @@ export async function notifyReferredContractors(
   const results = await Promise.allSettled(
     contractors.map(async (c): Promise<ReferralNotifyResult> => {
       if (!c.email) return { referralId: c.referralId, outcome: 'no_email' };
+      if (c.emailsEnabled === false) return { referralId: c.referralId, outcome: 'emails_off' };
       if (!(await deps.claim(c.referralId))) return { referralId: c.referralId, outcome: 'already_sent' };
       let ok = false;
       try {
