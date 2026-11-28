@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   Camera,
   Sparkles,
+  Gauge,
 } from 'lucide-react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
@@ -259,6 +260,30 @@ export default function ContractorsPage() {
           <Reveal className="mt-8">
             <Link href="/pricing" className="inline-flex items-center gap-2 font-semibold text-lw-rust hover:underline">
               Compare every plan side by side <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================= SCORECARD (free self-assessment) ================= */}
+      <section className="bg-mailer-ink">
+        <div className="container mx-auto px-4 py-12 md:py-14">
+          <Reveal className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-2xl border border-lw-rust/30 bg-lw-rust/[0.07] p-6 text-center md:flex-row md:p-8 md:text-left">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-lw-rust/15">
+              <Gauge className="h-7 w-7 text-lw-rust" />
+            </div>
+            <div className="flex-1">
+              <p className="lw-label mb-2">Free · 3 minutes</p>
+              <p className="text-xl font-bold text-white md:text-2xl">How strong is your business, beyond the work itself?</p>
+              <p className="mt-2 text-sm text-white/65 md:text-base">
+                Score your reviews, marketing, pricing, paperwork and systems, and get a short action plan for what to fix first.
+              </p>
+            </div>
+            <Link href="/scorecard" className="shrink-0">
+              <Button size="lg" className="bg-lw-rust text-white hover:bg-lw-rust-hover">
+                Get My Free Score
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
             </Link>
           </Reveal>
         </div>
