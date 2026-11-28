@@ -84,12 +84,24 @@ export async function sendContractorReferralEmails(
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
+  // Respect each contractor's email-notification setting (optional referral emails only).
+  const emailsOff = new Set<string>();
+  if (delivered.length > 0) {
+    const { data: prefs, error: prefsError } = await supabase
+      .from('contractor_profiles')
+      .select('id, notification_email')
+      .in('id', delivered.map((c) => c.id));
+    if (prefsError) console.error('[job-request] could not read email preferences:', prefsError);
+    (prefs || []).forEach((p: any) => { if (p.notification_email === false) emailsOff.add(String(p.id)); });
+  }
+
   const results = await notifyReferredContractors(
     delivered.map((c) => ({
       referralId: c.referralId,
       email: c.email,
       ownerName: c.owner_name,
       companyName: c.company_name,
+      emailsEnabled: !emailsOff.has(c.id),
     })),
     {
       async claim(referralId) {
