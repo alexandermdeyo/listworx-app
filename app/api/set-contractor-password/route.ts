@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { getRequestUser } from '@/lib/server/require-admin';
+import { notifyAdmin, brandedEmail, detailRows, BASE_URL } from '@/lib/server/notify';
 
 
 export async function POST(request: NextRequest) {
@@ -146,6 +147,28 @@ export async function POST(request: NextRequest) {
         .ilike('email', normalizedEmail)
         .is('user_id', null);
     }
+
+    // Tell the admin a contractor account was started, so anyone who stops
+    // before submitting the application can still be followed up with.
+    // Awaited so the serverless function doesn't stop before it sends; never throws.
+    await notifyAdmin(
+      `👷 New contractor account started: ${normalizedEmail}`,
+      brandedEmail({
+        kicker: 'Admin alert',
+        title: 'New contractor account started',
+        body:
+          detailRows([
+            ['Email', normalizedEmail],
+            ['Name', ownerName || undefined],
+            ['Business', companyName || undefined],
+            ['Created', new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }) + ' CT'],
+          ]) +
+          `<p style="margin-top:14px;">They have created a login but have not submitted an application yet. You will get a separate "New contractor application" email when they do. If that doesn't arrive, reach out and help them finish.</p>`,
+        ctaLabel: 'Open admin dashboard',
+        ctaHref: `${BASE_URL}/admin/crm`,
+      }),
+      normalizedEmail,
+    );
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
