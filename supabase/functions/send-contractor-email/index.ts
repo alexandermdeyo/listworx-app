@@ -1,16 +1,19 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import {
+  BASE_URL, C, button, card, checklist, corsHeaders, details, esc, isServiceRole, json, link, p, sectionTitle,
+  sendEmail, shell, small, strong,
+} from './brand.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
-};
+// Contractor-facing emails (plus the admin "new application" alert).
+// Server-only: deployed with verify_jwt = true and only the service-role key may call it.
+// Copy rules: no street address, no invented numbers, and IronClad Certification is
+// earned through review. It is never part of a plan or promised in these emails.
 
 interface EmailRequest {
-  type: 'application_received' | 'application_approved' | 'application_declined' |
-        'subscription_confirmation' | 'subscription_activated_welcome' | 'payment_failed' | 'subscription_suspended' |
-        'elite_video_package' | 'addon_purchase_confirmation' | 'admin_new_application' | 'invoice' |
-        'referral_notification';
+  type:
+    | 'application_received' | 'application_approved' | 'application_declined'
+    | 'subscription_confirmation' | 'subscription_activated_welcome' | 'payment_failed' | 'subscription_suspended'
+    | 'addon_purchase_confirmation' | 'admin_new_application' | 'invoice' | 'referral_notification';
   to: string;
   contractorName: string;
   companyName?: string;
@@ -26,418 +29,261 @@ interface EmailRequest {
   email?: string;
   phone?: string;
   serviceArea?: string;
-  categories?: string[];
   invoiceNumber?: string;
   amount?: string;
   paidAt?: string;
   invoicePdfUrl?: string;
   applicationId?: string;
-  jobCategory?: string;
-  jobCounty?: string;
-  jobState?: string;
-  jobDescription?: string;
-  requesterType?: string;
-  referralId?: string;
 }
 
-async function sendEmail(to: string, subject: string, html: string, text: string) {
-  const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-  const FROM_EMAIL = Deno.env.get('RESEND_FROM_EMAIL') || 'noreply@listworx.co';
-  if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY not configured');
-  const fromAddress = FROM_EMAIL.includes('@') ? `ListWorx <${FROM_EMAIL}>` : FROM_EMAIL;
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: fromAddress, to: [to], subject, html, text }),
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(`Resend API error: ${JSON.stringify(data)}`);
-  return { success: true, messageId: data.id };
-}
-
-/* DESIGN TOKENS — ListWorx Brand (White Background) */
-const C = {
-  rust:         '#E85000',
-  rustDark:     '#C44000',
-  outerBg:      '#F2F2F2',
-  surface:      '#FFFFFF',
-  card:         '#F7F7F7',
-  cardAlt:      '#F2F2F2',
-  border:       '#E2E2E2',
-  borderSoft:   '#EBEBEB',
-  white:        '#FFFFFF',
-  heading:      '#1A1A1A',
-  gray100:      '#2C2C2C',
-  gray200:      '#444444',
-  gray400:      '#777777',
-  gray600:      '#AAAAAA',
-  dark:         '#1A1A1A',
-  danger:       '#D93025',
-  dangerBg:     '#FFF4F4',
-  dangerBorder: '#FACCCC',
-  success:      '#1A7A35',
-  successBg:    '#F0FAF2',
-  successBorder:'#A8DFB8',
-  font:         "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif",
+// Keep in step with MEMBERSHIP_PLANS in lib/membership/benefits.ts.
+const PLAN_HIGHLIGHTS: Record<string, string[]> = {
+  network: ['Contractor profile', 'Equal referral eligibility', 'IronClad Standards participation', 'Basic AI Toolkit', 'Basic educational resources'],
+  growth: ['Everything in Network', 'Advanced business manuals and templates', 'Marketing templates and content resources', '5% off ListWorx Media Services'],
+  business_pro: ['Everything in Growth', '2 custom branded social posts per month', 'Full Flyer Builder', '10% off ListWorx Media Services'],
 };
 
-function p(text: string, color = C.gray200): string {
-  return `<p style="font-family:${C.font};font-size:15px;color:${color};line-height:1.75;margin:0 0 16px;padding:0;">${text}</p>`;
-}
-function small(text: string, color = C.gray400): string {
-  return `<p style="font-family:${C.font};font-size:13px;color:${color};line-height:1.6;margin:0 0 10px;padding:0;">${text}</p>`;
-}
-function divider(margin = '28px 0'): string {
-  return `<div style="border:0;border-top:1px solid ${C.border};margin:${margin};"></div>`;
-}
-function sectionLabel(text: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 12px;"><tr><td><p style="font-family:${C.font};font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:${C.rust};margin:0 0 6px;padding:0;">${text}</p><div style="height:2px;background-color:${C.rust};width:28px;border-radius:1px;"></div></td></tr></table>`;
-}
-function infoCard(content: string, accent = C.rust): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0;"><tr><td style="background-color:${C.cardAlt};border:1px solid ${C.border};border-left:4px solid ${accent};border-radius:8px;padding:20px 24px;">${content}</td></tr></table>`;
-}
-function warningCard(content: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0;"><tr><td style="background-color:${C.dangerBg};border:1px solid ${C.dangerBorder};border-left:4px solid ${C.danger};border-radius:8px;padding:20px 24px;">${content}</td></tr></table>`;
-}
-function successCard(content: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0;"><tr><td style="background-color:${C.successBg};border:1px solid ${C.successBorder};border-left:4px solid ${C.success};border-radius:8px;padding:20px 24px;">${content}</td></tr></table>`;
-}
-function dataTable(rows: Array<[string, string]>): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${C.border};border-radius:8px;overflow:hidden;margin:16px 0;">${rows.map(([label, value], i) => `<tr><td style="padding:12px 18px;${i < rows.length - 1 ? `border-bottom:1px solid ${C.borderSoft};` : ''}background-color:${C.cardAlt};width:36%;vertical-align:top;"><span style="font-family:${C.font};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:${C.gray400};">${label}</span></td><td style="padding:12px 18px;${i < rows.length - 1 ? `border-bottom:1px solid ${C.borderSoft};` : ''}background-color:${C.surface};vertical-align:top;"><span style="font-family:${C.font};font-size:14px;color:${C.gray100};line-height:1.5;">${value}</span></td></tr>`).join('')}</table>`;
-}
-function checkList(items: string[]): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0;">${items.map(item => `<tr><td style="padding:5px 0;vertical-align:top;width:22px;"><span style="color:${C.rust};font-size:13px;font-weight:800;line-height:1.75;">&#10003;</span></td><td style="padding:5px 0 5px 6px;"><span style="font-family:${C.font};font-size:14px;color:${C.gray200};line-height:1.75;">${item}</span></td></tr>`).join('')}</table>`;
-}
-function cta(label: string, href: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 8px;"><tr><td align="center"><a href="${href}" target="_blank" style="display:inline-block;background-color:${C.rust};color:${C.white};font-family:${C.font};font-size:15px;font-weight:700;letter-spacing:0.3px;text-decoration:none;padding:14px 34px;border-radius:7px;line-height:1.4;">${label}</a></td></tr></table>`;
-}
-function linkFallback(href: string): string {
-  return `<p style="font-family:${C.font};font-size:12px;color:${C.gray400};margin:6px 0 0;word-break:break-all;">Or copy this link: <a href="${href}" style="color:${C.rust};text-decoration:underline;">${href}</a></p>`;
+function planId(tierName?: string): string | null {
+  const n = String(tierName || '').trim().toLowerCase();
+  if (n.includes('business pro')) return 'business_pro';
+  if (n.includes('growth')) return 'growth';
+  if (n.includes('network')) return 'network';
+  return null;
 }
 
-function layout(headline: string, subline: string, body: string, preheader = '', isContractor = true): string {
-  const BASE_URL = Deno.env.get('APP_BASE_URL') || Deno.env.get('NEXT_PUBLIC_BASE_URL') || 'https://listworx.co';
-  const footerLinks = isContractor
-    ? `<a href="${BASE_URL}/contractor-dashboard" style="color:${C.rust};text-decoration:none;font-weight:600;">Partner Dashboard</a>&nbsp;&nbsp;&bull;&nbsp;&nbsp;<a href="${BASE_URL}/ironclad" style="color:${C.gray400};text-decoration:none;">IronClad Standards</a>`
-    : `<a href="${BASE_URL}/request" style="color:${C.rust};text-decoration:none;font-weight:600;">Request a Contractor</a>&nbsp;&nbsp;&bull;&nbsp;&nbsp;<a href="${BASE_URL}/ironclad" style="color:${C.gray400};text-decoration:none;">IronClad Standards</a>`;
+const EQUAL_REFERRALS = 'Every plan has the same referral eligibility. A paid plan never buys referral priority, approval or IronClad Certification.';
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="x-apple-disable-message-reformatting"><meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>ListWorx</title>
-<style>
-@media only screen and (max-width:620px){
-  .email-container{width:100%!important;}
-  .content-pad{padding:24px 18px!important;}
-  .header-pad{padding:24px 18px!important;}
-  .footer-pad{padding:18px 18px!important;}
-  h1.hero-title{font-size:22px!important;}
-}
-</style>
-</head>
-<body style="margin:0;padding:0;background-color:${C.outerBg};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-${preheader ? `<div style="display:none;font-size:1px;color:${C.outerBg};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${preheader}&zwnj;&nbsp;&zwnj;&nbsp;</div>` : ''}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.outerBg}" style="background-color:${C.outerBg};">
-<tr><td align="center" style="padding:32px 16px 48px;">
-<table role="presentation" class="email-container" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.10);">
+const IRONCLAD_BASICS = [
+  'Respond to every ListWorx referral within 24 hours',
+  'Provide written estimates within 48 hours of the site visit',
+  'Keep any license and insurance your trade requires current',
+  'Communicate professionally and leave clean job sites',
+];
 
-<!-- LOGO HEADER BAR -->
-<tr><td style="background-color:${C.dark};padding:20px 36px;" class="header-pad">
-<img src="${BASE_URL}/LW_LOGO.png" alt="ListWorx" width="130" height="auto" style="display:block;border:0;height:auto;max-width:130px;" />
-</td></tr>
+const CONTRACTOR_LINKS: Array<[string, string]> = [['Your dashboard', `${BASE_URL}/contractor-dashboard`], ['IronClad Standards', `${BASE_URL}/ironclad`]];
+const ADMIN_LINKS: Array<[string, string]> = [['Admin dashboard', `${BASE_URL}/admin`], ['Applications', `${BASE_URL}/admin/crm/applications`]];
 
-<!-- ORANGE ACCENT BAR -->
-<tr><td style="background-color:${C.rust};height:4px;font-size:4px;line-height:4px;">&nbsp;</td></tr>
-
-<!-- HERO HEADER -->
-<tr><td style="background-color:${C.surface};padding:36px 44px 28px;" class="header-pad">
-<p style="font-family:${C.font};font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:${C.rust};margin:0 0 12px;padding:0;">ListWorx IronClad Partner Network</p>
-<h1 class="hero-title" style="font-family:${C.font};font-size:27px;font-weight:800;color:${C.heading};margin:0 0 12px;line-height:1.2;letter-spacing:-0.4px;">${headline}</h1>
-<p style="font-family:${C.font};font-size:15px;color:${C.gray200};line-height:1.65;margin:0;padding:0;">${subline}</p>
-</td></tr>
-
-<!-- DIVIDER -->
-<tr><td style="background-color:${C.surface};padding:0 44px;"><div style="border-top:1px solid ${C.border};"></div></td></tr>
-
-<!-- BODY -->
-<tr><td style="background-color:${C.surface};padding:32px 44px 40px;" class="content-pad">${body}</td></tr>
-
-<!-- FOOTER LINKS -->
-<tr><td style="background-color:${C.card};padding:22px 44px;border-top:1px solid ${C.border};" class="footer-pad">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td><p style="font-family:${C.font};font-size:13px;color:${C.gray200};margin:0 0 14px;">${footerLinks}</p></td></tr>
-<tr><td style="border-top:1px solid ${C.border};padding-top:14px;">
-<p style="font-family:${C.font};font-size:12px;color:${C.gray400};line-height:1.6;margin:0 0 3px;"><strong style="color:${C.gray200};">ListWorx LLC</strong> &mdash; Professional Contractor Referral Network</p>
-<p style="font-family:${C.font};font-size:12px;color:${C.gray400};margin:0;">Gallatin, Tennessee &nbsp;&bull;&nbsp;<a href="tel:6153624996" style="color:${C.gray400};text-decoration:none;">615-362-4996</a></p>
-</td></tr>
-</table>
-</td></tr>
-
-<!-- IRONCLAD STANDARDS BADGE -->
-<tr><td style="background-color:${C.dark};padding:18px 44px;text-align:center;" class="footer-pad">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center"><img src="${BASE_URL}/Ironclad_Standards_Logo.png" alt="Ironclad Standards" height="54" style="display:inline-block;height:54px;width:auto;border:0;" /></td></tr>
-<tr><td align="center" style="padding-top:8px;"><p style="font-family:${C.font};font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#888888;margin:0;">IronClad Standards Certified Partner Network</p></td></tr>
-</table>
-</td></tr>
-
-</table>
-</td></tr>
-</table>
-</body></html>`;
-}
+const contactLine = () => small(`Questions? Reply to this email or reach Alex at ${link('adeyo@listworx.co', 'mailto:adeyo@listworx.co')} or 615-362-4996.`);
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 200, headers: corsHeaders });
-  }
-
-  // Server-only: deploy with verify_jwt = true (the gateway checks the
-  // signature) and only accept the service-role key, so nobody can use this
-  // function to send email from our domain.
-  try {
-    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (payload?.role !== 'service_role') throw new Error('forbidden');
-  } catch {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-  }
+  if (req.method === 'OPTIONS') return new Response(null, { status: 200, headers: corsHeaders });
+  if (!isServiceRole(req)) return json({ error: 'Forbidden' }, 403);
 
   try {
-    const request: EmailRequest = await req.json();
-    const { type, to, contractorName, companyName } = request;
-    const BASE_URL = Deno.env.get('APP_BASE_URL') || Deno.env.get('NEXT_PUBLIC_BASE_URL') || 'https://listworx.co';
-
+    const r: EmailRequest = await req.json();
+    const name = esc(r.contractorName || 'there');
+    const company = esc(r.companyName || 'your business');
+    const dashboard = `${BASE_URL}/contractor-dashboard`;
     let subject = '';
     let html = '';
     let text = '';
 
-    switch (type) {
-
-      case 'application_received':
-        subject = 'Your ListWorx Application Has Been Received';
-        html = layout(
-          'Application Received',
-          `Thank you for applying to join the ListWorx IronClad Partner Network, ${contractorName}.`,
-          `${p(`We've received your application for <strong style="color:${C.heading};">${companyName}</strong>. Our team will review it and respond within <strong style="color:${C.heading};">2–3 business days</strong>.`)}
-          ${sectionLabel('What We Review')}
-          ${checkList(['State licensing status and documentation','Active general liability insurance','Business credentials and service history','Alignment with IronClad Standards'])}
-          ${sectionLabel('IronClad Standards')}
-          ${p('Every ListWorx partner must meet and maintain the IronClad Standards — a non-negotiable set of requirements covering licensing, insurance, communication, and professional conduct.')}
-          ${divider()}
-          ${small(`Questions? Reply to this email or reach us at <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a>`)}`,
-          "Your application is under review — we'll be in touch within 2–3 business days."
-        );
-        text = `Application Received\n\nHi ${contractorName},\n\nWe've received your application for ${companyName}. Our team will review it within 2–3 business days.\n\n— The ListWorx Team`;
-        break;
-
-      case 'application_approved':
-        subject = "You're Approved — Sign In and Choose Your Plan";
-        html = layout(
-          'Application Approved',
-          `Congratulations, ${contractorName} — ${companyName} has been approved.`,
-          `${successCard(`${p(`<strong style="color:${C.heading};">You're in the network.</strong> Sign in to your dashboard, select your partnership tier, and complete checkout to activate your account and start receiving referrals.`, C.gray200)}${cta('Sign In to Your Dashboard &rarr;', `${BASE_URL}/contractor-portal?email=${encodeURIComponent(to)}&redirect=${encodeURIComponent('/contractor-dashboard')}`)}${linkFallback(`${BASE_URL}/contractor-portal?email=${encodeURIComponent(to)}&redirect=${encodeURIComponent('/contractor-dashboard')}`)}`)}
-          ${sectionLabel('Once Active You Receive')}
-          ${checkList(['Qualified referrals from realtors and homeowners in your service counties','IronClad Partner recognition and badge for your marketing','Listing in the ListWorx contractor directory','Full dashboard access to track referrals and performance'])}
-          ${sectionLabel('Ongoing Requirements')}
-          ${checkList(['Maintain valid licensing and insurance at all times','Respond to every referral within 24 hours','Uphold IronClad Standards throughout your membership'])}
-          ${divider()}
-          ${small(`Need help? Reply to this email or contact <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a>`)}`,
-          'Congratulations — your application has been approved. Sign in to get started.'
-        );
-        text = `You're Approved\n\nCongratulations, ${contractorName},\n\n${companyName} has been approved to join the ListWorx IronClad Partner Network.\n\nSign in: ${BASE_URL}/contractor-portal\n\n— The ListWorx Team`;
-        break;
-
-      case 'application_declined':
-        subject = 'ListWorx Application Update';
-        html = layout(
-          'Application Update',
-          `Hi ${contractorName}, thank you for your interest in joining the ListWorx network.`,
-          `${p("After careful review, we're unable to approve your application at this time.")}
-          ${request.reason ? `${sectionLabel('Reason for Decision')}${warningCard(p(request.reason, C.gray100))}` : ''}
-          ${sectionLabel('What You Can Do')}
-          ${checkList([`Contact us at <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a> for clarification`,"Reapply once you've addressed the concerns noted above",'Request a formal review of your application'])}
-          ${divider()}
-          ${small('We appreciate your interest and wish you success. If circumstances change, we encourage you to reapply.')}`,
-          'An update regarding your ListWorx contractor application.'
-        );
-        text = `Application Update\n\nHi ${contractorName},\n\nAfter careful review, we're unable to approve your application at this time.\n\n${request.reason ? `Reason: ${request.reason}\n\n` : ''}Contact adeyo@listworx.co for clarification.\n\n— The ListWorx Team`;
-        break;
-
-      case 'subscription_activated_welcome': {
-        const tier = request.tierName || 'Partner';
-        const tierBenefitsMap: Record<string, string[]> = {
-          'Basic': ['Up to 5 qualified referrals per month in your service area','ListWorx Verified Partner badge on your profile','Listed in the contractor directory','Access to your contractor dashboard and lead tracking'],
-          'Preferred': ['Up to 15 qualified referrals per month in your service area','IronClad Certified Partner badge on your profile','Priority placement in the contractor directory','Access to your contractor dashboard and lead tracking','Dedicated account support'],
-          'Elite': ['Unlimited qualified referrals in your service area','Elite IronClad Certified Partner badge on your profile','Top placement in the contractor directory','Access to your contractor dashboard and lead tracking','Dedicated account manager','Professional promotional video package (annual plan)','Featured contractor spotlight opportunities'],
-        };
-        const tierKey = Object.keys(tierBenefitsMap).find(k => tier.toLowerCase().includes(k.toLowerCase())) || 'Basic';
-        const activatedBenefits = tierBenefitsMap[tierKey];
-        subject = `Welcome to ListWorx — Your ${tier} Account Is Now Active`;
-        html = layout(
-          `Welcome to the Network`,
-          `Your ${tier} membership is active, ${contractorName}. You can start receiving referrals today.`,
-          `${successCard(`${p(`<strong style="color:${C.heading};">Your account is live.</strong> ${companyName} is now a verified IronClad Partner and eligible to receive qualified referrals in your service area.`, C.gray200)}`)}
-          ${sectionLabel(`Your ${tier} Benefits`)}${checkList(activatedBenefits)}
-          ${cta('Go to Your Dashboard &rarr;', `${BASE_URL}/contractor-dashboard`)}
-          ${sectionLabel('Getting Your First Referrals')}
-          ${checkList(['Make sure your service counties and trade specialties are fully filled in','Upload your compliance documents so your profile shows as verified','Keep your contact information current'])}
-          ${divider()}
-          ${small(`Questions? Contact Alexander Deyo, Founder &mdash; <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a> &nbsp;|&nbsp; 615-362-4996`)}`,
-          `Your ${tier} account is active — start receiving referrals today.`
-        );
-        text = `Welcome to ListWorx — Your ${tier} Account Is Now Active\n\nWelcome, ${contractorName},\n\nYour ${tier} membership for ${companyName} is now fully active.\n\nBenefits:\n${activatedBenefits.map(b => `- ${b}`).join('\n')}\n\nDashboard: ${BASE_URL}/contractor-dashboard\n\n— The ListWorx Team`;
+    switch (r.type) {
+      case 'application_received': {
+        subject = 'We received your ListWorx application';
+        html = shell({
+          kicker: 'Application received',
+          title: 'Thanks for applying',
+          preheader: 'We are reviewing your application and will be in touch within 2 to 3 business days.',
+          body: `${p(`Hi ${name}, thanks for applying to join the ListWorx contractor network with ${strong(r.companyName || 'your business')}. We will review your application and get back to you within 2 to 3 business days.`)}
+${sectionTitle('What we review')}
+${checklist(['Licensing and insurance, where your trade requires them', 'Your business details and service history', 'Fit with the IronClad Standards'])}
+${card({ eyebrow: 'Documents can wait', title: 'No uploads needed to apply', inner: 'Some trades do not require a license or insurance. If yours does, we will follow up with you about what we need. You can add documents any time from your dashboard.' })}
+${contactLine()}`,
+          buttons: button('Go to your dashboard', dashboard),
+          links: CONTRACTOR_LINKS,
+        });
+        text = `Thanks for applying\n\nHi ${r.contractorName},\n\nWe received your application for ${r.companyName || 'your business'} and will get back to you within 2 to 3 business days.\n\nWhat we review: licensing and insurance where your trade requires them, your business details and service history, and fit with the IronClad Standards.\n\nNo uploads are needed to apply. If your trade requires a license or insurance, we will follow up with you.\n\nDashboard: ${dashboard}\n\nThe ListWorx Team`;
         break;
       }
 
+      case 'application_approved': {
+        const signIn = `${BASE_URL}/contractor-portal?email=${encodeURIComponent(r.to)}&redirect=${encodeURIComponent('/contractor-dashboard')}`;
+        subject = "You're approved. Sign in and choose your plan";
+        html = shell({
+          kicker: 'Application approved',
+          title: "You're approved",
+          preheader: 'Sign in to your dashboard and choose your membership to get started.',
+          body: `${p(`Congratulations, ${name}. ${strong(r.companyName || 'Your business')} has been approved to join the ListWorx contractor network.`)}
+${card({ tone: 'success', eyebrow: 'Next step', title: 'Choose your membership', inner: `${p('Sign in to your dashboard and pick a plan. Network is free with no credit card. Growth and Business Pro add business resources and member pricing on ListWorx Media Services.')}<p style="margin:0;">${esc(EQUAL_REFERRALS)}</p>` })}
+${sectionTitle('Every plan includes')}
+${checklist(PLAN_HIGHLIGHTS.network.map(esc))}
+${sectionTitle('What we ask of every member')}
+${checklist(IRONCLAD_BASICS.map(esc))}
+${small(`Button not working? Copy this link: ${link(signIn, signIn)}`)}
+${contactLine()}`,
+          buttons: button('Sign in to your dashboard', signIn),
+          links: CONTRACTOR_LINKS,
+        });
+        text = `You're approved\n\nCongratulations, ${r.contractorName}. ${r.companyName || 'Your business'} has been approved to join the ListWorx contractor network.\n\nSign in and choose your plan. Network is free with no credit card. Growth and Business Pro add business resources and member pricing on ListWorx Media Services.\n\n${EQUAL_REFERRALS}\n\nSign in: ${signIn}\n\nThe ListWorx Team`;
+        break;
+      }
+
+      case 'application_declined': {
+        subject = 'An update on your ListWorx application';
+        html = shell({
+          kicker: 'Application update',
+          title: 'About your application',
+          preheader: 'An update on your ListWorx contractor application.',
+          body: `${p(`Hi ${name}, thank you for your interest in joining ListWorx. After reviewing your application, we are not able to approve it at this time.`)}
+${r.reason ? card({ tone: 'warn', eyebrow: 'Reason', inner: esc(r.reason) }) : ''}
+${sectionTitle('What you can do')}
+${checklist([`Contact us at ${link('adeyo@listworx.co', 'mailto:adeyo@listworx.co')} if you have questions`, 'Apply again once the items above are addressed', 'Ask us for a second review'])}
+${small('We appreciate your interest and wish you well. If things change, we would be glad to hear from you again.')}`,
+          ironclad: false,
+          links: [['IronClad Standards', `${BASE_URL}/ironclad`]],
+        });
+        text = `About your application\n\nHi ${r.contractorName},\n\nAfter reviewing your application, we are not able to approve it at this time.\n\n${r.reason ? `Reason: ${r.reason}\n\n` : ''}Questions? adeyo@listworx.co\n\nThe ListWorx Team`;
+        break;
+      }
+
+      case 'subscription_activated_welcome':
       case 'subscription_confirmation': {
-        const tierName = request.tierName || 'Partner';
-        const benefits = request.benefits || [];
-        subject = `Welcome to ListWorx — ${tierName} Membership Activated`;
-        html = layout(
-          'Membership Activated',
-          `Welcome to the network, ${contractorName}. Your membership is now live.`,
-          `${dataTable([['Tier', tierName],['Billing Cycle', request.isAnnual ? 'Annual' : 'Monthly'],['Status', `<span style="color:${C.success};font-weight:700;">Active</span>`]])}
-          ${benefits.length > 0 ? `${sectionLabel("What's Included")}${checkList(benefits)}` : ''}
-          ${cta('Go to Your Dashboard &rarr;', `${BASE_URL}/contractor-dashboard`)}
-          ${sectionLabel('IronClad Standards Reminder')}
-          ${checkList(['Maintain valid licensing and insurance at all times','Respond to every referral within 24 hours','Provide written estimates for work over $500','Professional communication and clean job sites'])}
-          ${small(`Non-compliance may result in suspension or removal from the network.`, C.gray400)}`,
-          `Your ${tierName} membership is active — start receiving referrals today.`
-        );
-        text = `Membership Activated\n\nWelcome, ${contractorName},\n\nYour ${tierName} membership (${request.isAnnual ? 'Annual' : 'Monthly'}) is now active.\n\nDashboard: ${BASE_URL}/contractor-dashboard\n\n— The ListWorx Team`;
+        const tier = r.tierName || 'ListWorx';
+        const id = planId(r.tierName);
+        const perks = id ? PLAN_HIGHLIGHTS[id] : (r.benefits || []);
+        const isWelcome = r.type === 'subscription_activated_welcome';
+        subject = isWelcome ? `Welcome to ListWorx ${tier}` : `Your ListWorx ${tier} membership is active`;
+        html = shell({
+          kicker: isWelcome ? 'Welcome to the network' : 'Membership active',
+          title: isWelcome ? `Welcome to ${tier}` : `${tier} is active`,
+          preheader: `Your ${tier} membership is active.`,
+          body: `${p(`Hi ${name}, your ${strong(tier)} membership for ${company} is active.`)}
+${isWelcome ? '' : details([['Plan', esc(tier)], ['Billing', r.isAnnual === undefined ? '' : r.isAnnual ? 'Annual' : 'Monthly'], ['Status', `<span style="color:${C.success};font-weight:700;">Active</span>`]])}
+${perks.length ? `${sectionTitle(`Your ${tier} membership includes`)}${checklist(perks.map(esc))}` : ''}
+${sectionTitle('Get set up')}
+${checklist(['Fill in your service counties and trades', 'Add your logo and project photos to your profile', 'Keep your phone and email current so referrals can reach you'])}
+${card({ eyebrow: 'IronClad Standards', inner: `${checklist(IRONCLAD_BASICS.map(esc))}<p style="margin:10px 0 0;font-size:13px;color:${C.muted};">IronClad Certification is earned through a separate review. It is not part of any plan.</p>` })}
+${contactLine()}`,
+          buttons: button('Go to your dashboard', dashboard),
+          links: CONTRACTOR_LINKS,
+        });
+        text = `${isWelcome ? `Welcome to ${tier}` : `${tier} is active`}\n\nHi ${r.contractorName},\n\nYour ${tier} membership for ${r.companyName || 'your business'} is active.\n\n${perks.length ? `Included:\n${perks.map((b) => `- ${b}`).join('\n')}\n\n` : ''}IronClad Certification is earned through a separate review. It is not part of any plan.\n\nDashboard: ${dashboard}\n\nThe ListWorx Team`;
         break;
       }
 
-      case 'payment_failed':
-        subject = 'Action Required — Membership Payment Issue';
-        html = layout(
-          'Payment Issue',
-          `Hi ${contractorName}, we need you to update your billing information.`,
-          `${p('We were unable to process your ListWorx membership payment. Please update your payment method to avoid interruption to your referral access.')}
-          ${dataTable([['Amount Due', request.amountDue || ''],['Next Retry', request.retryDate || ''],['Grace Period', '7 days']])}
-          ${warningCard(`${p(`<strong style="color:${C.heading};">Your account is in a grace period.</strong> You will continue receiving referrals for 7 days. If payment is not resolved, your membership will be suspended and referrals will stop.`, C.gray100)}`)}
-          ${cta('Update Payment Method &rarr;', `${BASE_URL}/billing`)}
-          ${linkFallback(`${BASE_URL}/billing`)}
-          ${divider()}
-          ${small(`Believe this is an error? Contact <a href="mailto:billing@listworx.co" style="color:${C.rust};text-decoration:none;">billing@listworx.co</a> immediately.`)}`,
-          'Your payment failed — update your billing info to keep receiving referrals.'
-        );
-        text = `Payment Issue — Action Required\n\nHi ${contractorName},\n\nWe were unable to process your membership payment.\n\nAmount Due: ${request.amountDue}\nNext Retry: ${request.retryDate}\n\nUpdate payment method: ${BASE_URL}/billing\n\n— The ListWorx Team`;
+      case 'payment_failed': {
+        const amount = r.amountDue ? `$${String(r.amountDue).replace(/^\$/, '')}` : '';
+        subject = 'Action needed: your ListWorx payment did not go through';
+        html = shell({
+          kicker: 'Billing',
+          title: "Your payment didn't go through",
+          preheader: 'Update your payment method to keep your paid member resources.',
+          body: `${p(`Hi ${name}, we could not process the payment for your ListWorx membership. Please update your payment method to keep your paid member resources.`)}
+${details([['Amount due', esc(amount)], ['Next attempt', esc(r.retryDate || '')]])}
+${small(`Think this is a mistake? Email ${link('billing@listworx.co', 'mailto:billing@listworx.co')}.`)}`,
+          buttons: button('Update payment method', `${BASE_URL}/billing`),
+          ironclad: false,
+          links: CONTRACTOR_LINKS,
+        });
+        text = `Your payment didn't go through\n\nHi ${r.contractorName},\n\nWe could not process the payment for your ListWorx membership.${amount ? ` Amount due: ${amount}.` : ''}\n\nUpdate your payment method: ${BASE_URL}/billing\n\nThe ListWorx Team`;
         break;
+      }
 
-      case 'subscription_suspended':
-        subject = 'ListWorx Membership Paused';
-        html = layout(
-          'Membership Paused',
-          `Hi ${contractorName}, your ListWorx membership has been paused.`,
-          `${p('While paused, you will not receive new referrals and your profile is hidden from the directory.')}
-          ${request.reason ? `${sectionLabel('Reason for Pause')}${warningCard(p(request.reason, C.gray100))}` : ''}
-          ${sectionLabel('What This Means')}
-          ${checkList(['No new referrals will be sent to you','Your profile is hidden from the contractor directory','Your IronClad Partner badge is inactive'])}
-          ${sectionLabel('How to Reactivate')}
-          ${checkList(['Address the reason for pause noted above',`Contact us at <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a>`,'Update your payment method if applicable'])}
-          ${cta('Reactivate Membership &rarr;', `${BASE_URL}/billing`)}
-          ${divider()}
-          ${small('We hope to have you back in the network soon.')}`,
-          'Your ListWorx membership has been paused.'
-        );
-        text = `Membership Paused\n\nHi ${contractorName},\n\nYour ListWorx membership has been paused.\n\n${request.reason ? `Reason: ${request.reason}\n\n` : ''}To reactivate: ${BASE_URL}/billing\n\n— The ListWorx Team`;
+      case 'subscription_suspended': {
+        subject = 'Your ListWorx membership is paused';
+        html = shell({
+          kicker: 'Membership paused',
+          title: 'Your membership is paused',
+          preheader: 'Your ListWorx membership has been paused.',
+          body: `${p(`Hi ${name}, your ListWorx membership for ${company} has been paused.`)}
+${r.reason ? card({ tone: 'warn', eyebrow: 'Reason', inner: esc(r.reason) }) : ''}
+${sectionTitle('While paused')}
+${checklist(['You will not receive new referrals', 'Your profile is hidden from the contractor directory'])}
+${sectionTitle('To reactivate')}
+${checklist(['Take care of the reason noted above', `Contact us at ${link('adeyo@listworx.co', 'mailto:adeyo@listworx.co')}`, 'Update your payment method if that applies'])}`,
+          buttons: button('Go to billing', `${BASE_URL}/billing`),
+          ironclad: false,
+          links: CONTRACTOR_LINKS,
+        });
+        text = `Your membership is paused\n\nHi ${r.contractorName},\n\nYour ListWorx membership has been paused. While paused you will not receive new referrals and your profile is hidden.\n\n${r.reason ? `Reason: ${r.reason}\n\n` : ''}Questions? adeyo@listworx.co\n\nThe ListWorx Team`;
         break;
+      }
 
-      case 'elite_video_package':
-        subject = "Your Elite Video Package — Schedule Your Shoot";
-        html = layout(
-          'Elite Video Package',
-          `Your Annual Elite benefit is ready to activate, ${contractorName}.`,
-          `${p(`As an <strong style="color:${C.heading};">Annual Network Elite</strong> member, you're entitled to our Professional Promotional Video Package — a $499 value included with your membership.`)}
-          ${sectionLabel("What's Included")}
-          ${infoCard(checkList(['Professional video shoot at your job site or office','Listing-quality footage and professional editing','Marketing-ready 60–90 second promotional video','Full usage rights for your website and social media','Featured rotating placement on the ListWorx homepage']))}
-          ${p(`This benefit is exclusive to <strong style="color:${C.heading};">Annual Network Elite</strong> members only. Monthly Elite members do not receive this package.`)}
-          ${cta('Schedule Your Video Shoot &rarr;', 'mailto:marketing@listworx.co?subject=Schedule My Elite Video Package')}
-          ${divider()}
-          ${small('Our production team will reach out within 2 business days to coordinate timing and location.')}`,
-          'Your Annual Elite video package benefit is ready to schedule.'
-        );
-        text = `Your Elite Video Package\n\nHi ${contractorName},\n\nAs an Annual Network Elite member, you're entitled to our Professional Promotional Video Package ($499 value).\n\nEmail marketing@listworx.co to schedule.\n\n— The ListWorx Marketing Team`;
+      case 'addon_purchase_confirmation': {
+        const addon = r.addonName || 'Your add-on';
+        subject = `Add-on active: ${addon}`;
+        html = shell({
+          kicker: 'Add-on active',
+          title: `${addon} is active`,
+          preheader: `${addon} is now active on your account.`,
+          body: `${p(`Hi ${name}, your purchase of ${strong(addon)} is confirmed and active.`)}
+${r.addonDescription ? card({ eyebrow: 'What it includes', inner: esc(r.addonDescription) }) : ''}
+${r.limitations ? card({ tone: 'warn', eyebrow: 'Good to know', inner: esc(r.limitations) }) : ''}
+${contactLine()}`,
+          buttons: button('Manage add-ons', `${BASE_URL}/billing`),
+          ironclad: false,
+          links: CONTRACTOR_LINKS,
+        });
+        text = `${addon} is active\n\nHi ${r.contractorName},\n\nYour purchase of ${addon} is confirmed and active.\n\n${r.addonDescription || ''}\n\nManage add-ons: ${BASE_URL}/billing\n\nThe ListWorx Team`;
         break;
+      }
 
-      case 'addon_purchase_confirmation':
-        subject = `Add-On Activated — ${request.addonName}`;
-        html = layout(
-          'Add-On Activated',
-          `${request.addonName} is now active on your account.`,
-          `${p(`Your purchase of <strong style="color:${C.heading};">${request.addonName}</strong> has been confirmed and is now active.`)}
-          ${sectionLabel('What This Add-On Provides')}
-          ${infoCard(p(request.addonDescription || '', C.gray200))}
-          ${request.limitations ? `${sectionLabel('Important Limitations')}${warningCard(p(request.limitations, C.gray100))}` : ''}
-          ${cta('Manage Your Add-Ons &rarr;', `${BASE_URL}/billing`)}
-          ${divider()}
-          ${small(`Questions? Contact <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a>`)}`,
-          `${request.addonName} is now active on your account.`
-        );
-        text = `Add-On Activated: ${request.addonName}\n\nHi ${contractorName},\n\nYour ${request.addonName} add-on is now active.\n\n${request.addonDescription}\n\nManage add-ons: ${BASE_URL}/billing\n\n— The ListWorx Team`;
+      case 'admin_new_application': {
+        const review = `${BASE_URL}/admin/crm/applications`;
+        subject = `New contractor application: ${r.companyName || r.contractorName}`;
+        html = shell({
+          kicker: 'Admin alert',
+          title: 'New contractor application',
+          preheader: `${r.companyName || r.contractorName} applied to join ListWorx.`,
+          body: details([
+            ['Company', esc(r.companyName)],
+            ['Contact', name],
+            ['Email', r.email ? link(r.email, `mailto:${r.email}`) : ''],
+            ['Phone', r.phone ? link(r.phone, `tel:${r.phone}`) : ''],
+            ['Service area', esc(r.serviceArea || 'Not specified')],
+          ]),
+          buttons: button('Review application', review),
+          ironclad: false,
+          links: ADMIN_LINKS,
+        });
+        text = `New contractor application\n\nCompany: ${r.companyName}\nContact: ${r.contractorName}\nEmail: ${r.email}\nPhone: ${r.phone}\nService area: ${r.serviceArea || 'Not specified'}\n\nReview: ${review}`;
         break;
+      }
 
-      case 'admin_new_application':
-        subject = `New Contractor Application: ${companyName}`;
-        html = layout(
-          'New Application',
-          `A new contractor has submitted an application for review.`,
-          `${dataTable([['Company', companyName || ''],['Contact', contractorName],['Email', `<a href="mailto:${request.email}" style="color:${C.rust};text-decoration:none;">${request.email}</a>`],['Phone', `<a href="tel:${request.phone}" style="color:${C.rust};text-decoration:none;">${request.phone}</a>`],['Service Area', request.serviceArea || 'Not specified']])}
-          ${cta('Review Application &rarr;', `${BASE_URL}/admin${request.applicationId ? `/crm/applications` : ''}`)}
-          ${linkFallback(`${BASE_URL}/admin/crm/applications`)}`,
-          `New application received from ${companyName} — review required.`,
-          false
-        );
-        text = `New Contractor Application: ${companyName}\n\nContact: ${contractorName}\nEmail: ${request.email}\nPhone: ${request.phone}\nService Area: ${request.serviceArea || 'Not specified'}\n\nReview: ${BASE_URL}/admin/crm/applications\n\n— The ListWorx Team`;
+      case 'invoice': {
+        subject = `Payment received: invoice ${r.invoiceNumber || ''}`.trim();
+        html = shell({
+          kicker: 'Payment received',
+          title: 'Thanks, your payment went through',
+          preheader: `Invoice ${r.invoiceNumber || ''} is paid.`,
+          body: `${p(`Hi ${name}, thank you. Your payment has been processed.`)}
+${details([['Invoice', esc(r.invoiceNumber)], ['Amount paid', r.amount ? `$${esc(String(r.amount).replace(/^\$/, ''))}` : ''], ['Date', esc(r.paidAt)], ['Company', esc(r.companyName)]])}`,
+          buttons: (r.invoicePdfUrl ? button('Download invoice PDF', r.invoicePdfUrl) : '') + button('View all invoices', `${BASE_URL}/billing`, r.invoicePdfUrl ? 'outline' : 'primary'),
+          ironclad: false,
+          links: CONTRACTOR_LINKS,
+        });
+        text = `Payment received\n\nHi ${r.contractorName},\n\nInvoice: ${r.invoiceNumber}\nAmount: $${r.amount}\nDate: ${r.paidAt}\n\n${r.invoicePdfUrl ? `Invoice PDF: ${r.invoicePdfUrl}\n` : ''}All invoices: ${BASE_URL}/billing\n\nThe ListWorx Team`;
         break;
-
-      case 'invoice':
-        subject = `Invoice ${request.invoiceNumber} — Payment Received`;
-        html = layout(
-          'Payment Confirmed',
-          `Thank you, ${contractorName}. Your payment has been processed.`,
-          `${dataTable([['Invoice Number', request.invoiceNumber || ''],['Amount Paid', `$${request.amount}`],['Payment Date', request.paidAt || ''],['Company', companyName || '']])}
-          ${request.invoicePdfUrl ? cta('Download Invoice PDF &rarr;', request.invoicePdfUrl) : ''}
-          ${cta('View All Invoices &rarr;', `${BASE_URL}/billing`)}
-          ${divider()}
-          ${small('Thank you for being a valued ListWorx partner!')}`,
-          `Payment confirmed — Invoice ${request.invoiceNumber} has been processed.`
-        );
-        text = `Payment Received\n\nHi ${contractorName},\n\nInvoice: ${request.invoiceNumber}\nAmount: $${request.amount}\nDate: ${request.paidAt}\n\n${request.invoicePdfUrl ? `Download PDF: ${request.invoicePdfUrl}\n` : ''}View invoices: ${BASE_URL}/billing\n\n— The ListWorx Team`;
-        break;
+      }
 
       case 'referral_notification': {
         // Owner rule (2026-11-12): no job, requestor, trade or location details.
         subject = 'ListWorx Has Referred You!';
-        html = layout(
-          'ListWorx Has Referred You!',
-          `ListWorx has referred ${companyName} to a homeowner or property professional.`,
-          `${p(`Hi ${contractorName},`)}
-          ${p('ListWorx has referred your business to a homeowner or property professional.')}
-          ${p('They have received your contact information and may contact you directly.')}
-          ${p('Please be ready for a possible call, text, or email.')}
-          ${p('Thank you for being part of ListWorx.')}
-          ${cta('View Your Dashboard &rarr;', `${BASE_URL}/contractor-dashboard`)}
-          ${divider()}
-          ${small(`Questions? Contact Alexander Deyo, Founder &mdash; <a href="mailto:adeyo@listworx.co" style="color:${C.rust};text-decoration:none;">adeyo@listworx.co</a> &nbsp;|&nbsp; 615-362-4996`)}`,
-          'Be ready for a possible call, text, or email.'
-        );
-        text = `ListWorx Has Referred You!\n\nHi ${contractorName},\n\nListWorx has referred your business to a homeowner or property professional.\n\nThey have received your contact information and may contact you directly.\n\nPlease be ready for a possible call, text, or email.\n\nThank you for being part of ListWorx.\n\nDashboard: ${BASE_URL}/contractor-dashboard\n\n— The ListWorx Team`;
+        html = shell({
+          kicker: 'New referral',
+          title: 'ListWorx Has Referred You!',
+          preheader: 'Be ready for a possible call, text, or email.',
+          body: `${p(`Hi ${name},`)}
+${p('ListWorx has referred your business to a homeowner or property professional.')}
+${p('They have received your contact information and may contact you directly.')}
+${card({ tone: 'navy', eyebrow: 'Be ready', inner: 'Please be ready for a possible call, text, or email.' })}
+${p('Thank you for being part of ListWorx.')}
+${contactLine()}`,
+          buttons: button('View your dashboard', dashboard),
+          links: CONTRACTOR_LINKS,
+        });
+        text = `ListWorx Has Referred You!\n\nHi ${r.contractorName},\n\nListWorx has referred your business to a homeowner or property professional.\n\nThey have received your contact information and may contact you directly.\n\nPlease be ready for a possible call, text, or email.\n\nThank you for being part of ListWorx.\n\nDashboard: ${dashboard}\n\nThe ListWorx Team`;
         break;
       }
 
       default:
-        throw new Error(`Unknown email type: ${type}`);
+        throw new Error(`Unknown email type: ${(r as { type?: string }).type}`);
     }
 
-    const result = await sendEmail(to, subject, html, text);
-    return new Response(JSON.stringify(result), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return json(await sendEmail(r.to, subject, html, text));
   } catch (error) {
-    console.error('Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    console.error('send-contractor-email error:', error);
+    return json({ error: (error as Error).message }, 500);
   }
 });
