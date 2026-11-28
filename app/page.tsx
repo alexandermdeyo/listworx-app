@@ -556,6 +556,13 @@ export default function LandingPage() {
                   </Button>
                 </Link>
               </div>
+              <Link
+                href="/scorecard"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold !text-white underline-offset-4 hover:!text-brand-orange hover:underline md:text-base"
+              >
+                Not ready to join? Get your free Business Growth Score
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </Reveal>
           </div>
         </PhotoDark>
