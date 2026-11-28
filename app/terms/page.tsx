@@ -123,8 +123,7 @@ export default function TermsPage() {
             </p>
             <div className="bg-zinc-50 p-6 rounded-lg border border-zinc-200">
               <p className="text-mkt-ink font-semibold mb-2">ListWorx LLC</p>
-              <p className="text-mkt-ink/70">2147 Springdale Ln F104</p>
-              <p className="text-mkt-ink/70 mb-3">Gallatin, TN 37066</p>
+              <p className="text-mkt-ink/70 mb-3">Gallatin, Tennessee</p>
               <p className="text-mkt-ink/70">
                 Email:{' '}
                 <a href="mailto:adeyo@listworx.co" className="text-lw-rust hover:text-lw-rust-hover hover:underline">
