@@ -240,7 +240,7 @@ function layout(
                       <strong style="color:${C.gray400};">ListWorx LLC</strong>: Professional Contractor Referral Network
                     </p>
                     <p style="font-family:${C.font};font-size:12px;color:${C.gray600};margin:0;">
-                      2147 Springdale Ln F104, Gallatin, TN 37066 &nbsp;&bull;&nbsp;
+                      Gallatin, Tennessee &nbsp;&bull;&nbsp;
                       <a href="tel:6153624996" style="color:${C.gray600};text-decoration:none;">615-362-4996</a>
                     </p>
                   </td>
