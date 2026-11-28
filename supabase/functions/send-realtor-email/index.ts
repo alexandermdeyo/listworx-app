@@ -210,7 +210,7 @@ ${preheader ? `<div style="display:none;font-size:1px;color:${C.outerBg};line-he
 <tr><td><p style="font-family:${C.font};font-size:13px;color:${C.gray200};margin:0 0 14px;">${footerLinks}</p></td></tr>
 <tr><td style="border-top:1px solid ${C.border};padding-top:14px;">
 <p style="font-family:${C.font};font-size:12px;color:${C.gray400};line-height:1.6;margin:0 0 3px;"><strong style="color:${C.gray200};">ListWorx LLC</strong> &mdash; Professional Contractor Referral Network</p>
-<p style="font-family:${C.font};font-size:12px;color:${C.gray400};margin:0;">2147 Springdale Ln F104, Gallatin, TN 37066 &nbsp;&bull;&nbsp;<a href="tel:6153624996" style="color:${C.gray400};text-decoration:none;">615-362-4996</a></p>
+<p style="font-family:${C.font};font-size:12px;color:${C.gray400};margin:0;">Gallatin, Tennessee &nbsp;&bull;&nbsp;<a href="tel:6153624996" style="color:${C.gray400};text-decoration:none;">615-362-4996</a></p>
 </td></tr>
 </table>
 </td></tr>
