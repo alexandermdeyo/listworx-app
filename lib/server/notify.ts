@@ -122,7 +122,7 @@ ${
 }
 <tr><td style="background:${C.navyDeep};padding:24px 32px;font-family:${FONT};font-size:12px;line-height:1.7;color:#A9B4C4;">
 <a href="${BASE_URL}" style="color:#FFFFFF;font-weight:700;text-decoration:none;">listworx.co</a> &nbsp;&middot;&nbsp; <a href="tel:6153624996" style="color:#A9B4C4;text-decoration:none;">615-362-4996</a> &nbsp;&middot;&nbsp; <a href="mailto:adeyo@listworx.co" style="color:#A9B4C4;text-decoration:none;">adeyo@listworx.co</a><br>
-<strong style="color:#D7DEE8;">ListWorx LLC</strong> &middot; 2147 Springdale Ln F104, Gallatin, TN 37066
+<strong style="color:#D7DEE8;">ListWorx LLC</strong> &middot; Gallatin, Tennessee
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
