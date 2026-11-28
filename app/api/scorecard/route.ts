@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { sendEmail } from '@/lib/send-email';
-import { notifyAdmin, brandedEmail, detailRows, esc, BASE_URL } from '@/lib/server/notify';
-import { QUESTIONS, READINESS_OPTIONS, scoreAnswers } from '@/lib/scorecard';
+import {
+  notifyAdmin,
+  brandedEmail,
+  detailRows,
+  emailBars,
+  emailCard,
+  emailChecklist,
+  esc,
+  BASE_URL,
+  EMAIL_COLORS as C,
+} from '@/lib/server/notify';
+import { AREAS, QUESTIONS, READINESS_OPTIONS, scoreAnswers } from '@/lib/scorecard';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
@@ -76,16 +86,56 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const areaRows: Array<[string, unknown]> = result.areas.map((a) => [a.area.name, `${a.pct}%`]);
-    const answerRows: Array<[string, unknown]> = QUESTIONS.map((q) => [q.text, q.options[answers[q.id]].label]);
+    const focusIds = new Set(result.focus.map((f) => f.area.id));
+    const bars = emailBars(result.areas.map((a) => ({ label: a.area.name, pct: a.pct, highlight: focusIds.has(a.area.id) })));
+    const firstName = name.split(' ')[0];
+
+    const scoreBlock = emailCard({
+      tone: 'navy',
+      inner: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="120" valign="middle" style="font-size:52px;font-weight:800;line-height:1;color:${C.orange};">${result.pct}<span style="font-size:20px;color:#FFFFFF;">%</span></td>
+<td valign="middle" style="padding-left:12px;"><p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};">Your level</p>
+<p style="margin:0 0 6px;font-size:22px;font-weight:800;color:#FFFFFF;">${esc(result.tier.label)}</p>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#D7DEE8;">${esc(result.tier.summary)}</p></td></tr></table>`,
+    });
+
+    const focusCards = result.focus
+      .map((f, i) =>
+        emailCard({
+          tone: 'white',
+          eyebrow: `Focus area ${i + 1} · ${f.pct}%`,
+          title: f.area.name,
+          inner:
+            `<p style="margin:0 0 10px;">${esc(f.area.gap)}</p>` +
+            emailChecklist(f.area.steps) +
+            `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;"><tr><td style="background:#FEF1E9;border-left:4px solid ${C.orange};border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55;color:${C.ink};"><strong style="color:${C.orange};">How ListWorx helps:</strong> ${esc(f.area.listworx)}</td></tr></table>`,
+        }),
+      )
+      .join('');
+
+    const answersByArea = AREAS.map((area) =>
+      emailCard({
+        tone: 'white',
+        eyebrow: `${area.name} · ${result.areas.find((a) => a.area.id === area.id)!.pct}%`,
+        inner: QUESTIONS.filter((q) => q.area === area.id)
+          .map(
+            (q) =>
+              `<p style="margin:0 0 2px;font-size:13px;color:${C.muted};">${esc(q.text)}</p><p style="margin:0 0 12px;font-size:15px;font-weight:700;color:${C.ink};">${esc(q.options[answers[q.id]].label)}</p>`,
+          )
+          .join(''),
+      }),
+    ).join('');
 
     await Promise.allSettled([
       notifyAdmin(
         `📊 Scorecard: ${business} scored ${result.pct}% (${result.tier.label})`,
         brandedEmail({
-          kicker: 'Admin alert',
-          title: 'New Business Growth Scorecard',
+          kicker: 'Admin alert · Business Growth Scorecard',
+          title: `${business} scored ${result.pct}%`,
+          preheader: `${name} · ${result.tier.label} · weakest: ${result.focus.map((f) => f.area.name).join(', ')}`,
+          ironclad: false,
           body:
+            `<p style="margin:0 0 6px;">A contractor just finished the scorecard. Here's who they are and where they struggle, so you can follow up.</p>` +
             detailRows([
               ['Business', business],
               ['Name', name],
@@ -94,16 +144,17 @@ export async function POST(request: NextRequest) {
               ['Trade', trade],
               ['County', county],
               ['Ready to grow?', readiness],
-              ['Score', `${result.pct}% · ${result.tier.label}`],
+              ['Level', `${result.pct}% · ${result.tier.label}`],
               ['Weakest areas', result.focus.map((f) => `${f.area.name} (${f.pct}%)`).join(', ')],
               ['Newsletter', newsletter ? 'Opted in' : 'No'],
             ]) +
-            `<p style="margin:18px 0 6px;font-weight:700;color:#1A1A1A;">Area scores</p>` +
-            detailRows(areaRows) +
-            `<p style="margin:18px 0 6px;font-weight:700;color:#1A1A1A;">Their answers</p>` +
-            detailRows(answerRows),
-          ctaLabel: 'Open admin dashboard',
-          ctaHref: `${BASE_URL}/admin/crm`,
+            emailCard({ eyebrow: 'Area scores', title: 'Where they stand', inner: bars }) +
+            `<p style="margin:22px 0 0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};">Their answers</p>` +
+            answersByArea,
+          ctaLabel: `Email ${firstName}`,
+          ctaHref: `mailto:${email}?subject=${encodeURIComponent('Your ListWorx Business Growth Scorecard')}`,
+          secondaryCtaLabel: 'Open admin dashboard',
+          secondaryCtaHref: `${BASE_URL}/admin/crm`,
         }),
         email,
       ),
@@ -112,22 +163,20 @@ export async function POST(request: NextRequest) {
         subject: `Your ListWorx Business Growth Scorecard: ${result.pct}%`,
         html: brandedEmail({
           kicker: 'Business Growth Scorecard',
-          title: `${name.split(' ')[0]}, you scored ${result.pct}% · ${result.tier.label}`,
+          title: `${firstName}, here's your score`,
+          preheader: `You scored ${result.pct}% (${result.tier.label}). Here's what to work on first.`,
           body:
-            `<p>${esc(result.tier.summary)}</p>` +
-            detailRows(areaRows) +
-            result.focus
-              .map(
-                (f) =>
-                  `<p style="margin:20px 0 6px;font-weight:700;color:#1A1A1A;">Focus on: ${esc(f.area.name)}</p>` +
-                  `<p style="margin:0 0 8px;">${esc(f.area.gap)}</p>` +
-                  `<ul style="margin:0 0 8px;padding-left:18px;">${f.area.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` +
-                  `<p style="margin:0;color:#666;"><strong style="color:#E85000;">How ListWorx helps:</strong> ${esc(f.area.listworx)}</p>`,
-              )
-              .join('') +
-            `<p style="margin-top:22px;">Network membership is free. Questions? Reply to this email or call 615-362-4996.</p>`,
+            `<p style="margin:0;">Thanks for taking the ListWorx Business Growth Scorecard. Your score is based only on your own answers.</p>` +
+            scoreBlock +
+            emailCard({ eyebrow: 'Your six areas', title: 'How each part of your business scored', inner: bars }) +
+            `<p style="margin:26px 0 4px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};">Your action plan</p>` +
+            `<p style="margin:0;font-size:20px;font-weight:800;color:${C.ink};">Start with these two.</p>` +
+            focusCards +
+            `<p style="margin:22px 0 0;">Network membership is free, and every member gets equal consideration for referrals. Questions? Reply to this email or call Alex at 615-362-4996.</p>`,
           ctaLabel: 'Join ListWorx Free',
           ctaHref: `${BASE_URL}/apply`,
+          secondaryCtaLabel: 'See How It Works',
+          secondaryCtaHref: `${BASE_URL}/contractors`,
         }),
       }),
     ]);
