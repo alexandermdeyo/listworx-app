@@ -76,6 +76,22 @@ test('no email address: skipped, nothing claimed', async () => {
   assert.equal(claims, 0);
 });
 
+test('emails turned off: skipped, nothing claimed, referral untouched', async () => {
+  let claims = 0;
+  let sends = 0;
+  const out = await notifyReferredContractors(
+    [
+      { referralId: 'r3', email: 'c@x.com', ownerName: 'C', companyName: 'C Co', emailsEnabled: false },
+      { referralId: 'r4', email: 'd@x.com', ownerName: 'D', companyName: 'D Co', emailsEnabled: true },
+      { referralId: 'r5', email: 'e@x.com', ownerName: 'E', companyName: 'E Co' },
+    ],
+    { async claim() { claims++; return true; }, async release() {}, async send() { sends++; return true; } }
+  );
+  assert.deepEqual(out.map((r) => r.outcome), ['emails_off', 'sent', 'sent']);
+  assert.equal(claims, 2);
+  assert.equal(sends, 2);
+});
+
 test('job-request route delivers only recorded contractors, holds suspected spam, reports emailSent truthfully', () => {
   const src = readFileSync(new URL('../app/api/job-request/route.ts', import.meta.url), 'utf8');
   assert.match(src, /heldForReview\s*\?[\s\S]{0,160}delivered: \[\][\s\S]{0,120}: await recordReferrals\(/, 'held requests record nothing');
