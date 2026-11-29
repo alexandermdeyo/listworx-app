@@ -1,6 +1,7 @@
 // ListWorx Toolbox: tool list, access rules and calculator math. Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { TOOLS, checkToolAccess, dashboardTools, menuTools, tierHasPaidTools, getTool } from '../lib/toolbox/registry.ts';
 import { hasPaidResources } from '../lib/membership/benefits.ts';
 import {
@@ -23,10 +24,16 @@ test('owner decisions: which tools are free and which are paid', () => {
   assert.equal(new Set(TOOLS.map((t) => t.slug)).size, TOOLS.length, 'slugs are unique');
 });
 
-test('every tool starts as a draft until the owner publishes it', () => {
-  for (const t of TOOLS) assert.equal(t.status, 'draft', t.slug);
-  assert.deepEqual(menuTools('calculators'), []);
+test('only tools the owner approved are published (Labor Rate, Nov 28 2026)', () => {
+  const published = TOOLS.filter((t) => t.status === 'published').map((t) => t.slug);
+  assert.deepEqual(published, ['labor-rate']);
+  assert.deepEqual(menuTools('calculators').map((t) => t.slug), ['labor-rate']);
   assert.deepEqual(menuTools('checklists'), []);
+});
+
+test('Labor Rate is public: in the sitemap and the Business Tools menu', () => {
+  assert.match(readFileSync(new URL('../app/sitemap.xml/route.ts', import.meta.url), 'utf8'), /'\/tools\/labor-rate'/);
+  assert.match(readFileSync(new URL('../components/brand/BrandNavBar.tsx', import.meta.url), 'utf8'), /href: '\/tools\/labor-rate'/);
 });
 
 test('paid tool rule matches the membership rule', () => {
@@ -55,7 +62,7 @@ test('dashboard: contractor tools only, paid ones locked for Network', () => {
   assert.ok(!admin.some((t) => t.slug === 'hiring-a-contractor'), 'homeowner checklist is not in the contractor dashboard');
   assert.equal(admin.length, 10);
   assert.ok(admin.every((t) => !t.locked));
-  assert.equal(dashboardTools({ tier: 'network' }).length, 0, 'nothing shows until published');
+  assert.deepEqual(dashboardTools({ tier: 'network' }).map((t) => t.slug), ['labor-rate'], 'only published tools show');
 });
 
 /* ---------- calculators (hand-worked examples) ---------- */
