@@ -20,17 +20,24 @@ export default function ToolboxUpsell({ className = '' }: { className?: string }
           <h3 className="mb-3 text-2xl font-bold text-white">This is one of our free tools.</h3>
           <p className="mb-5 text-white/70">
             Members get the full Toolbox: job profitability, estimating, markup and margin and more, with new tools being
-            added. Included with Growth and Business Pro, with your own logo on every PDF.
+            added. Included with Growth and Business Pro. Business Pro puts your own logo on every PDF.
           </p>
-          <Link href="/pricing">
-            <Button className="w-full rounded-lg bg-lw-rust px-6 py-5 text-white hover:bg-lw-rust-hover sm:w-auto">
-              See membership plans <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/toolbox">
+              <Button className="w-full rounded-lg bg-lw-rust px-6 py-5 text-white hover:bg-lw-rust-hover sm:w-auto">
+                See the Toolbox <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+            <Link href="/pricing">
+              <Button variant="outline" className="w-full rounded-lg border-white/30 bg-transparent px-6 py-5 text-white hover:bg-white/10 hover:text-white sm:w-auto">
+                Membership plans
+              </Button>
+            </Link>
+          </div>
         </div>
         <ul className="grid gap-2">
           {paid.map((t) => (
-            <li key={t.slug} className="flex items-center gap-3 rounded-lg border border-mailer-border bg-mailer-black/40 px-4 py-3 text-sm text-white/85">
+            <li key={t.slug} className="flex items-center gap-3 rounded-lg border border-mailer-border bg-mailer-black/40 px-4 py-3 text-sm text-white/80">
               <Lock className="h-4 w-4 shrink-0 text-lw-rust" />
               {t.title}
             </li>

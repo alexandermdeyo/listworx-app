@@ -21,6 +21,7 @@ import ProfileTab from './ProfileTab';
 import DocumentsTab from './DocumentsTab';
 import SettingsTab from './SettingsTab';
 import AcademyTab from './AcademyTab';
+import ToolboxTab from './ToolboxTab';
 import { Toaster } from '@/components/ui/toaster';
 import { formatDateOnly, daysUntilDateOnly } from '@/lib/date-only';
 import {
@@ -41,10 +42,11 @@ import {
   Star,
   Zap,
   GraduationCap,
+  Wrench,
 } from 'lucide-react';
 import IroncladBadge from '@/components/site/IroncladBadge';
 
-type DashboardTab = 'overview' | 'profile' | 'documents' | 'academy' | 'settings';
+type DashboardTab = 'overview' | 'profile' | 'documents' | 'toolbox' | 'academy' | 'settings';
 type Role =
   | 'ADMIN'
   | 'CONTRACTOR'
@@ -545,6 +547,12 @@ export default function ContractorDashboard() {
       onClick: () => setActiveTab('documents'),
     },
     {
+      id: 'toolbox',
+      label: 'Toolbox',
+      icon: Wrench,
+      onClick: () => setActiveTab('toolbox'),
+    },
+    {
       id: 'reviews',
       label: 'Reviews',
       icon: Star,
@@ -627,6 +635,7 @@ export default function ContractorDashboard() {
   const activeNavId =
     activeTab === 'profile' ? 'profile' :
     activeTab === 'documents' ? 'documents' :
+    activeTab === 'toolbox' ? 'toolbox' :
     activeTab === 'academy' ? 'academy' :
     activeTab === 'settings' ? 'settings' :
     'overview';
@@ -642,6 +651,7 @@ export default function ContractorDashboard() {
       pageTitle={
         activeTab === 'profile' ? 'My Profile' :
         activeTab === 'documents' ? 'Documents' :
+        activeTab === 'toolbox' ? 'Toolbox' :
         activeTab === 'academy' ? 'ListWorx Academy' :
         activeTab === 'settings' ? (showApplicationForm ? 'Edit Application' : 'Settings') :
         'Dashboard'
@@ -754,6 +764,7 @@ export default function ContractorDashboard() {
             />
           )}
 
+          {activeTab === 'toolbox' && <ToolboxTab />}
           {activeTab === 'academy' && academyEnabled && <AcademyTab />}
 
           {activeTab === 'settings' && (

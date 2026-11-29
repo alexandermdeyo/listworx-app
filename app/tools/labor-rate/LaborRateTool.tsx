@@ -38,7 +38,7 @@ export const EMPTY_LABOR_FORM: LaborForm = {
 };
 
 const inputClass =
-  'h-12 w-full rounded-lg border !border-mailer-border !bg-mailer-black/60 px-4 text-base !text-white placeholder:text-white/35 focus:!border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/40';
+  'h-12 w-full rounded-lg border !border-mailer-border !bg-mailer-black/60 px-4 text-base !text-white placeholder:text-white/40 focus:!border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/40';
 
 export function toInputs(f: LaborForm): LaborInputs {
   const n = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(/[$,%\s]/g, '')));
@@ -131,7 +131,7 @@ export default function LaborRateTool({ initial = EMPTY_LABOR_FORM }: { initial?
           {/* Inputs */}
           <div className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
             <h2 className="mb-6 flex items-center gap-3 text-xl font-bold text-white">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-lw-rust/15">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-lw-rust/10">
                 <Calculator className="h-5 w-5 text-lw-rust" />
               </span>
               Your numbers
@@ -164,7 +164,7 @@ export default function LaborRateTool({ initial = EMPTY_LABOR_FORM }: { initial?
           <div className="flex flex-col gap-6">
             <div className="relative overflow-hidden rounded-2xl border border-mailer-border bg-mailer-ink p-6 md:p-8 lg:sticky lg:top-24">
               <div className="absolute left-0 top-0 h-1 w-full bg-lw-rust" />
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/55">Rate to bill</p>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/60">Rate to bill</p>
               {r && filled ? (
                 <>
                   <p className="mt-2 text-6xl font-bold tabular-nums text-lw-rust">
@@ -182,7 +182,7 @@ export default function LaborRateTool({ initial = EMPTY_LABOR_FORM }: { initial?
                       ['Total yearly cost', money(r.totalAnnualCost)],
                     ].map(([k, v]) => (
                       <div key={k} className="flex justify-between gap-4">
-                        <dt className="text-white/65">{k}</dt>
+                        <dt className="text-white/70">{k}</dt>
                         <dd className="font-bold tabular-nums text-white">{v}</dd>
                       </div>
                     ))}
@@ -207,7 +207,7 @@ export default function LaborRateTool({ initial = EMPTY_LABOR_FORM }: { initial?
                 </p>
               )}
             </div>
-            <p className="text-xs leading-relaxed text-white/45">
+            <p className="text-xs leading-relaxed text-white/40">
               Every figure comes from the numbers you enter. General business guidance only, not tax or accounting advice.
             </p>
           </div>
