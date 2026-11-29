@@ -50,59 +50,153 @@ export function priceForMarkup(cost: number, markupPct: number): CalcResult<numb
 
 /* ---------- Job Profitability ---------- */
 
+/**
+ * Two modes:
+ *  - 'price':  "What should I charge?" The price comes from the job's costs, overhead and the target margin.
+ *  - 'profit': "What will I actually make?" The contractor enters an agreed price and sees the profit.
+ *
+ * Nothing is counted twice: payroll burden is a percent of the labor wages entered (enter 0 if your labor
+ * figure already includes it), contingency is a percent of direct costs, and overhead is either a dollar
+ * share for this job or a percent of the price, never both. The target margin is the operating margin,
+ * the profit left after job costs AND overhead.
+ */
+export type JobMode = 'price' | 'profit';
+export type OverheadMode = 'amount' | 'percent';
+
 export type JobInputs = {
-  price: number;
+  mode: JobMode;
   materials: number;
-  laborHours: number;
-  /** What an hour of labor costs you (use the Labor Rate Calculator). */
-  laborCostPerHour: number;
+  /** Wages paid for the labor on this job, before payroll burden. */
+  laborWages: number;
+  /** Payroll taxes, workers' comp and benefits as a % of the wages above. */
+  payrollBurdenPct: number;
   subcontractors: number;
   equipment: number;
-  otherCosts: number;
-  /** Share of the job price set aside for overhead (rent, truck, insurance, office). */
-  overheadPct: number;
+  travelFuel: number;
+  permits: number;
+  disposal: number;
+  otherDirect: number;
+  /** Cushion for surprises, as a % of direct costs. */
+  contingencyPct: number;
+  overheadMode: OverheadMode;
+  /** Dollars for this job ('amount') or a % of the price ('percent'). */
+  overhead: number;
+  /** Operating profit margin wanted, after job costs and overhead. */
   targetMarginPct: number;
+  /** The agreed or quoted price. Needed in 'profit' mode; ignored in 'price' mode. */
+  price: number;
+  /** Optional. Crew hours on the job, for profit per labor hour. 0 = not shown. */
+  laborHours: number;
 };
+
+export type MarginRow = { marginPct: number; price: number; operatingProfit: number; markupPct: number };
 
 export type JobResult = {
+  payrollBurden: number;
   laborCost: number;
+  /** Every direct job cost, before contingency. */
   directCosts: number;
-  overhead: number;
-  totalCost: number;
+  contingency: number;
+  /** Direct costs plus contingency: what the job itself costs you. */
+  jobCost: number;
+  /** The price the analysis is for: the recommended price in 'price' mode, the entered price in 'profit' mode. */
+  price: number;
   grossProfit: number;
   grossMarginPct: number;
-  netProfit: number;
-  netMarginPct: number;
+  overhead: number;
+  /** Job cost plus overhead. */
+  totalBusinessCost: number;
+  operatingProfit: number;
+  operatingMarginPct: number;
+  /** Markup on job cost: (price - job cost) / job cost. */
+  markupPct: number;
+  /** The price that hits the target operating margin. */
+  recommendedPrice: number;
+  /** The price where operating profit is zero. */
+  breakEvenPrice: number;
+  losesMoney: boolean;
+  belowTarget: boolean;
+  /** 'profit' mode: how much more the price would need to be to hit the target (0 when it already does). */
+  shortOfTarget: number;
   /** null when no labor hours were entered. */
   profitPerLaborHour: number | null;
-  belowTarget: boolean;
+  /** Prices at other margins, for the comparison table. */
+  marginTable: MarginRow[];
 };
 
+const MARGIN_STEPS = [10, 15, 20, 25, 30, 35, 40];
+
 export function jobProfitability(i: JobInputs): CalcResult<JobResult> {
-  const v = [i.price, i.materials, i.laborHours, i.laborCostPerHour, i.subcontractors, i.equipment, i.otherCosts, i.overheadPct, i.targetMarginPct].map(num);
-  if (!allFinite(...v) || !nonNegative(...v)) return bad('Fill in every field with 0 or more.');
-  const [price, materials, hours, rate, subs, equipment, other, overheadPct, target] = v;
-  if (price <= 0) return bad('Enter the job price.');
-  const laborCost = hours * rate;
-  const directCosts = materials + laborCost + subs + equipment + other;
-  const overhead = price * (overheadPct / 100);
-  const totalCost = directCosts + overhead;
-  const grossProfit = price - directCosts;
-  const netProfit = price - totalCost;
-  const netMarginPct = (netProfit / price) * 100;
+  const v = [
+    i.materials, i.laborWages, i.payrollBurdenPct, i.subcontractors, i.equipment, i.travelFuel, i.permits,
+    i.disposal, i.otherDirect, i.contingencyPct, i.overhead, i.targetMarginPct, i.price, i.laborHours,
+  ].map(num);
+  if (!allFinite(...v)) return bad('Use numbers only. Leave a box blank or enter 0 if it does not apply.');
+  if (!nonNegative(...v)) return bad('Costs and percentages can not be negative.');
+  const [materials, wages, burdenPct, subs, equipment, travel, permits, disposal, other, contPct, overheadIn, target, priceIn, hours] = v;
+  const pctOverhead = i.overheadMode === 'percent';
+  if (target >= 100) return bad('The target margin has to be under 100%.');
+  if (pctOverhead && overheadIn >= 100) return bad('Overhead as a percent of the price has to be under 100%.');
+  if (pctOverhead && overheadIn + target >= 100) return bad('Overhead and the target margin together have to be under 100% of the price.');
+
+  const cents = (x: number) => Math.round(x * 100) / 100;
+  const payrollBurden = cents(wages * (burdenPct / 100));
+  const laborCost = cents(wages + payrollBurden);
+  const directCosts = cents(materials + laborCost + subs + equipment + travel + permits + disposal + other);
+  if (directCosts <= 0) return bad('Enter at least one job cost.');
+  const contingency = cents(directCosts * (contPct / 100));
+  const jobCost = cents(directCosts + contingency);
+
+  const priceFor = (marginPct: number) =>
+    cents(pctOverhead ? jobCost / (1 - (overheadIn + marginPct) / 100) : (jobCost + overheadIn) / (1 - marginPct / 100));
+  const overheadFor = (price: number) => cents(pctOverhead ? price * (overheadIn / 100) : overheadIn);
+
+  const recommendedPrice = priceFor(target);
+  const breakEvenPrice = priceFor(0);
+  let price: number;
+  if (i.mode === 'profit') {
+    if (priceIn <= 0) return bad('Enter the price you quoted or agreed on.');
+    price = cents(priceIn);
+  } else {
+    price = recommendedPrice;
+  }
+
+  const overhead = overheadFor(price);
+  const grossProfit = cents(price - jobCost);
+  const operatingProfit = cents(price - jobCost - overhead);
+  const operatingMarginPct = (operatingProfit / price) * 100;
+  const marginTable = Array.from(new Set([...MARGIN_STEPS, target]))
+    .filter((m) => m < 100 && (!pctOverhead || overheadIn + m < 100))
+    .sort((a, b) => a - b)
+    .map((m) => {
+      const p = priceFor(m);
+      return { marginPct: m, price: p, operatingProfit: cents(p - jobCost - overheadFor(p)), markupPct: ((p - jobCost) / jobCost) * 100 };
+    });
+
   return {
     ok: true,
     value: {
+      payrollBurden,
       laborCost,
       directCosts,
-      overhead,
-      totalCost,
+      contingency,
+      jobCost,
+      price,
       grossProfit,
       grossMarginPct: (grossProfit / price) * 100,
-      netProfit,
-      netMarginPct,
-      profitPerLaborHour: hours > 0 ? netProfit / hours : null,
-      belowTarget: netMarginPct < target,
+      overhead,
+      totalBusinessCost: cents(jobCost + overhead),
+      operatingProfit,
+      operatingMarginPct,
+      markupPct: ((price - jobCost) / jobCost) * 100,
+      recommendedPrice,
+      breakEvenPrice,
+      losesMoney: operatingProfit < 0,
+      // A cent of rounding on the recommended price is not "below target".
+      belowTarget: operatingMarginPct < target - 0.01,
+      shortOfTarget: i.mode === 'profit' ? Math.max(0, cents(recommendedPrice - price)) : 0,
+      profitPerLaborHour: hours > 0 ? operatingProfit / hours : null,
+      marginTable,
     },
   };
 }
