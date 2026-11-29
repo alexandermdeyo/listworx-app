@@ -152,6 +152,9 @@ export const getTool = (slug: string) => TOOLS.find((t) => t.slug === slug);
 /** Same rule as hasPaidResources in lib/membership/benefits.ts (a test keeps them in step). */
 export const tierHasPaidTools = (tier: string | null | undefined) => tier === 'growth' || tier === 'business_pro';
 
+/** Only Business Pro members get their own logo on Toolbox PDFs (owner decision, Nov 28 2026). Growth PDFs show their company name. */
+export const tierHasDocLogo = (tier: string | null | undefined) => tier === 'business_pro';
+
 export const isPublished = (tool: Tool) => tool.status === 'published';
 
 export type ToolViewer = {
