@@ -96,7 +96,9 @@ test('billing period is read from the subscription item (Stripe API 2025-03-31+)
 
 test('paused/suspended contractors cannot open a new checkout, and the dashboard hides Upgrade for them', () => {
   const checkout = readFileSync('app/api/create-checkout-session/route.ts', 'utf8');
-  assert.ok(checkout.includes("if (!['approved', 'active'].includes(status)) {"));
+  // Applicants (applied/under_review) may pay for their plan; paused and suspended never can.
+  assert.ok(checkout.includes("if (!['approved', 'active'].includes(status) && !applyingForPlan) {"));
+  assert.ok(checkout.includes("['applied', 'under_review'].includes(status)") && !/applyingForPlan[^\n]*(paused|suspended)/.test(checkout));
   const page = readFileSync('app/contractor-dashboard/page.tsx', 'utf8');
   assert.ok(page.includes("canUpgrade={profile?.partner_status === 'active' && profile?.archived !== true}"));
   assert.ok(readFileSync('app/contractor-dashboard/SubscriptionSection.tsx', 'utf8').includes("currentTier === 'Network' && canUpgrade &&"));

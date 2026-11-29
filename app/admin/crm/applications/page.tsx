@@ -64,6 +64,7 @@ export default function ApplicationsPage() {
   const supabaseRef = useRef(createClient());
   const supabase = supabaseRef.current;
   const [profiles, setProfiles] = useState<ContractorProfile[]>([]);
+  const [plans, setPlans] = useState<Record<string, { planName: string | null; source: string | null; chosenPlan: string | null }>>({});
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
   const [declineReason, setDeclineReason] = useState<{ [key: string]: string }>({});
@@ -150,6 +151,12 @@ export default function ApplicationsPage() {
       })) as ContractorProfile[];
 
       setProfiles(enriched);
+      if (enriched.length) {
+        fetch(`/api/admin/contractor-membership?ids=${enriched.map((p: any) => p.id).join(',')}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : { plans: {} }))
+          .then((d) => setPlans(d.plans || {}))
+          .catch(() => {});
+      }
     } catch (error) {
       console.error('Error loading profiles:', error);
     } finally {
@@ -158,7 +165,17 @@ export default function ApplicationsPage() {
   };
 
   const approveApplication = async (profile: ContractorProfile) => {
-    if (!confirm(`Approve ${profile.company_name}?\n\nThis will set their status to APPROVED and send an approval email.`)) {
+    const picked = plans[profile.id]?.chosenPlan;
+    const paid = plans[profile.id]?.source === 'stripe';
+    const plan = picked === 'network' ? 'free Network' : picked === 'growth' ? 'Growth' : picked === 'business_pro' ? 'Business Pro' : '';
+    const what = paid
+      ? `They already paid for ${plans[profile.id]?.planName}. Approving activates them now so they start getting referrals.`
+      : picked === 'network'
+        ? 'They picked free Network. Approving activates them now so they start getting referrals.'
+        : picked
+          ? `They picked ${plan} but have not paid yet. Approving lets them finish payment from their dashboard.`
+          : 'This sets their status to APPROVED and emails them to choose a membership.';
+    if (!confirm(`Approve ${profile.company_name}?\n\n${what}`)) {
       return;
     }
 
@@ -177,10 +194,11 @@ export default function ApplicationsPage() {
         throw new Error(data.error || 'Failed to approve application');
       }
 
+      const head = data.activated ? `${data.message}. They will now get referrals.` : 'Application approved!';
       if (data.emailError) {
-        alert(`Application approved!\n\nNote: Approval email could not be sent.\nError: ${data.emailError}`);
+        alert(`${head}\n\nNote: the email could not be sent.\nError: ${data.emailError}`);
       } else {
-        alert('Application approved! Approval email sent successfully.');
+        alert(`${head}\n\n${data.activated ? 'Welcome email sent.' : 'Approval email sent.'}`);
       }
 
       await loadProfiles();
@@ -303,6 +321,16 @@ export default function ApplicationsPage() {
                profile.partner_status}
             </Badge>
           </div>
+          {(plans[profile.id]?.planName || plans[profile.id]?.chosenPlan) && (
+            <p className="-mt-2 mb-4 text-sm text-zinc-300">
+              Membership:{' '}
+              <span className="font-semibold text-lw-rust">
+                {plans[profile.id]?.planName ||
+                  (plans[profile.id]?.chosenPlan === 'network' ? 'Network (free)' : plans[profile.id]?.chosenPlan === 'growth' ? 'Growth' : 'Business Pro')}
+              </span>
+              {plans[profile.id]?.source === 'stripe' ? ' · paid' : plans[profile.id]?.planName ? '' : plans[profile.id]?.chosenPlan === 'network' ? ' · picked when applying' : ' · picked, not paid yet'}
+            </p>
+          )}
 
           <div className="space-y-3 mb-6">
             <div className="flex items-center gap-2 text-sm">

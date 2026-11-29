@@ -477,6 +477,11 @@ export default function ApplicationForm({
       facebook_url: form.facebook_url.trim() || null,
       instagram_url: form.instagram_url.trim() || null,
       agreed_to_standards: form.agreed_to_standards,
+      // The public profile and partner pages read ironclad_accepted; keep it in
+      // step with the IronClad Standards checkbox on this form.
+      ...(form.agreed_to_standards && !existingProfile?.ironclad_accepted
+        ? { ironclad_accepted: true, ironclad_accepted_at: new Date().toISOString() }
+        : {}),
       agreed_to_communications: form.agreed_to_communications,
       agreed_to_privacy_policy: form.agreed_to_privacy_policy,
       service_area_state: form.selectedState,

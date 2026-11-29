@@ -22,13 +22,14 @@ export async function getVerifiedMembership(userId: string): Promise<VerifiedMem
   if (contractor?.id) {
     const { data: subs } = await db
       .from('subscriptions')
-      .select('status, stripe_subscription_id, current_period_end, tiers(name)')
+      .select('*, tiers(name)')
       .eq('contractor_id', contractor.id);
     tier = currentMembership(
       (subs || []).map((s: any) => ({
         status: s.status,
         stripe_subscription_id: s.stripe_subscription_id,
         current_period_end: s.current_period_end,
+        admin_granted: s.admin_granted === true,
         tier_name: Array.isArray(s.tiers) ? s.tiers[0]?.name : s.tiers?.name,
       })),
     );

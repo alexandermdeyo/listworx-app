@@ -80,7 +80,7 @@ export function tierIdFromName(name: string | null | undefined): MembershipTierI
  * Expired, cancelled, past-due, and historical rows never grant paid access.
  */
 export function currentMembership(
-  rows: Array<{ status?: string | null; stripe_subscription_id?: string | null; current_period_end?: string | null; tier_name?: string | null }>,
+  rows: Array<{ status?: string | null; stripe_subscription_id?: string | null; current_period_end?: string | null; tier_name?: string | null; admin_granted?: boolean | null }>,
   now: Date = new Date(),
 ): MembershipTierId | null {
   let best: MembershipTierId | null = null;
@@ -90,7 +90,9 @@ export function currentMembership(
     if (!tier) continue;
     if (String(r.status || '').toLowerCase() !== 'active') continue;
     if (tier !== 'network') {
-      if (!r.stripe_subscription_id) continue;
+      // Paid tiers need a Stripe subscription, or an admin grant (comp or manual
+      // activation from the CRM), and count only until their end date.
+      if (!r.stripe_subscription_id && r.admin_granted !== true) continue;
       if (r.current_period_end && Date.parse(r.current_period_end) < now.getTime()) continue;
     }
     if (!best || rank[tier] > rank[best]) best = tier;

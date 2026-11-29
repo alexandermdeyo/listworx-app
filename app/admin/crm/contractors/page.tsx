@@ -20,7 +20,7 @@ import type { NavItem } from '@/components/DashboardLayout';
 import Link from 'next/link';
 import Image from 'next/image';
 import AdminContractorDocuments from './AdminContractorDocuments';
-import SubscriptionOverride from './SubscriptionOverride';
+import MembershipControl, { PLAN_LABELS, type PlanInfo } from './MembershipControl';
 
 interface Contractor {
   id: string;
@@ -74,6 +74,17 @@ export default function ContractorsPage() {
   const supabaseRef = useRef(createClient());
   const supabase = supabaseRef.current;
   const [contractors, setContractors] = useState<Contractor[]>([]);
+  const [plans, setPlans] = useState<Record<string, PlanInfo>>({});
+
+  const loadPlans = async (ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      const res = await fetch(`/api/admin/contractor-membership?ids=${ids.join(',')}`, { cache: 'no-store' });
+      if (res.ok) setPlans((await res.json()).plans || {});
+    } catch {
+      /* plan badges are optional */
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -219,6 +230,7 @@ export default function ContractorsPage() {
       );
 
       setContractors(enriched);
+      loadPlans(enriched.map((c) => c.id));
     } catch (err) {
       console.error('Error loading contractors:', err);
     } finally {
@@ -640,9 +652,18 @@ export default function ContractorsPage() {
                           <Badge variant={statusBadgeVariant(contractor.partner_status)} className="capitalize text-xs">
                             {contractor.partner_status}
                           </Badge>
-                          {contractor.tier && contractor.tier !== 'none' && (
-                            <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs capitalize">
-                              {contractor.tier}
+                          {plans[contractor.id]?.planName ? (
+                            <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs">
+                              {plans[contractor.id].planName}
+                              {plans[contractor.id].source === 'admin' ? ' (given by admin)' : ''}
+                            </Badge>
+                          ) : plans[contractor.id]?.chosenPlan ? (
+                            <Badge variant="outline" className="text-gray-600 border-gray-300 bg-white text-xs">
+                              Picked {PLAN_LABELS[plans[contractor.id].chosenPlan!]}
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-gray-500 border-gray-200 bg-gray-50 text-xs">
+                              No plan yet
                             </Badge>
                           )}
                           {contractor.subscription_status && (
@@ -1084,12 +1105,12 @@ export default function ContractorsPage() {
                         <AdminContractorDocuments contractorId={contractor.id} />
                       </div>
 
-                      <SubscriptionOverride
+                      <MembershipControl
+                        key={`${contractor.id}-${contractor.partner_status}-${plans[contractor.id]?.plan || ''}`}
                         contractorId={contractor.id}
-                        contractorName={contractor.company_name}
-                        currentStatus={contractor.partner_status}
-                        currentTier={contractor.tier || null}
-                        adminUserId={adminUserId}
+                        partnerStatus={contractor.partner_status}
+                        info={plans[contractor.id]}
+                        onChanged={loadContractors}
                       />
                     </div>
                   )}
