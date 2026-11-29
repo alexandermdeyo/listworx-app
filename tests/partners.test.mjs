@@ -89,6 +89,9 @@ test('partner pricing matches the approved brief and never mentions the private 
   assert.equal(PARTNER_PACKAGE.founding.price, '$2,500');
   assert.equal(PARTNER_PACKAGE.standard.price, '$3,600/year');
   assert.equal(PARTNER_PACKAGE.monthly.price, '$229/month');
+  // Bought separately = 13 x $150 + $600 + $900 + 4 x $200 + $400 + $300.
+  assert.equal(13 * 150 + 600 + 900 + 4 * 200 + 400 + 300, 4950);
+  assert.equal(PARTNER_PACKAGE.boughtSeparately, 'about $4,950/year');
   for (const f of ['lib/partners/pricing.ts', 'components/partners/PartnerPricing.tsx', 'app/become-a-supplier-partner/page.tsx']) {
     assert.ok(!/trial/i.test(readFileSync(f, 'utf8').replace(/private media-partner trial/, '')), f);
   }

@@ -31,9 +31,8 @@ export const PARTNER_PACKAGE = {
     'One newsletter spotlight article a year',
     'One blog feature a year',
   ],
-  // "Bought separately: about $X/year" is held back until Alexander confirms the
-  // figure: the menu prices above add up to $4,950 for this package, not $4,650.
-  boughtSeparately: null as string | null,
+  // Confirmed by Alexander 2026-11-29: the menu prices above add up to $4,950 for this package.
+  boughtSeparately: 'about $4,950/year' as string | null,
   founding: { label: 'Founding Partner Package', price: '$2,500', per: '/year', terms: 'first 10 partners, rate locked for 12 months' },
   standard: { label: 'Standard package price after the founding group', price: '$3,600/year' },
   monthly: { label: 'Monthly option', price: '$229/month' },
