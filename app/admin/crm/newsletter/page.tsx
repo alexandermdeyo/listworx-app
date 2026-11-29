@@ -18,9 +18,12 @@ interface Subscriber {
   email: string;
   name: string | null;
   source: string | null;
+  role: string | null;
   active: boolean;
   subscribed_at: string;
 }
+
+const ROLE_NAMES: Record<string, string> = { contractor: 'Contractor', realtor: 'Realtor', homeowner: 'Homeowner', property_manager: 'Property Manager' };
 
 export default function NewsletterAdminPage() {
   const supabaseRef = useRef(createClient());
@@ -65,10 +68,11 @@ export default function NewsletterAdminPage() {
 
   const exportCSV = () => {
     const rows = [
-      ['Email', 'Name', 'Source', 'Active', 'Subscribed At'],
+      ['Email', 'Name', 'Role', 'Source', 'Active', 'Subscribed At'],
       ...subscribers.map((s) => [
         s.email,
         s.name || '',
+        s.role ? ROLE_NAMES[s.role] || s.role : '',
         s.source || '',
         s.active ? 'Yes' : 'No',
         new Date(s.subscribed_at).toLocaleDateString(),
@@ -135,7 +139,10 @@ export default function NewsletterAdminPage() {
       hasNotifications={false}
     >
       <div className="p-6 space-y-6">
-        <NewsletterCampaigns activeCount={subscribers.filter((s) => s.active).length} />
+        <NewsletterCampaigns
+          activeCount={subscribers.filter((s) => s.active).length}
+          roleCounts={subscribers.filter((s) => s.active && s.role).reduce((acc: Record<string, number>, s) => ({ ...acc, [s.role!]: (acc[s.role!] || 0) + 1 }), {})}
+        />
 
         <div className="flex items-center justify-between flex-wrap gap-4 pt-4 border-t border-gray-200">
           <div>
@@ -160,6 +167,7 @@ export default function NewsletterAdminPage() {
               <tr>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Email</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Name</th>
+                <th className="px-4 py-3 text-left font-semibold text-gray-600">Role</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Subscribed At</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Source</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Active</th>
@@ -168,7 +176,7 @@ export default function NewsletterAdminPage() {
             <tbody className="divide-y divide-gray-100 bg-white">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
                     {searchQuery ? 'No subscribers match your search.' : 'No subscribers yet.'}
                   </td>
                 </tr>
@@ -177,6 +185,7 @@ export default function NewsletterAdminPage() {
                   <tr key={s.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 text-gray-900">{s.email}</td>
                     <td className="px-4 py-3 text-gray-600">{s.name || '—'}</td>
+                    <td className="px-4 py-3 text-gray-600">{s.role ? ROLE_NAMES[s.role] || s.role : '—'}</td>
                     <td className="px-4 py-3 text-gray-500">{new Date(s.subscribed_at).toLocaleDateString()}</td>
                     <td className="px-4 py-3 text-gray-500">{s.source || '—'}</td>
                     <td className="px-4 py-3">
