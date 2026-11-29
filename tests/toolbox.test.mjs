@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { TOOLS, checkToolAccess, dashboardTools, menuTools, tierHasPaidTools, getTool } from '../lib/toolbox/registry.ts';
 import { hasPaidResources } from '../lib/membership/benefits.ts';
 import {
-  markupToMargin, marginToMarkup, priceForMargin, priceForMarkup, jobProfitability, laborRate, breakEven, estimate,
+  markupToMargin, marginToMarkup, priceForMargin, priceForMarkup, jobProfitability, laborRate, breakEven, estimate, splitCents,
 } from '../lib/toolbox/calculators.ts';
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} != ${b}`);
@@ -128,5 +128,25 @@ test('estimate: contingency, markup and materials tax', () => {
   close(r.materialsTax, 70, 'tax');
   close(r.price, 2820, 'price');
   close(r.marginPct, 20, 'margin');
+  close(r.linePrices[0], 1375, 'materials line at selling price');
+  assert.equal(Math.round(r.linePrices.reduce((a, b) => a + b, 0) * 100), Math.round((r.price - r.materialsTax) * 100), 'line prices add up to the cent');
+});
+
+test('estimate: printed amounts add up to the cent (bathroom sample)', () => {
+  const lines = [
+    ['materials', 1, 640], ['materials', 55, 6.5], ['materials', 1, 285],
+    ['labor', 32, 48], ['subcontractor', 1, 450], ['disposal', 1, 175],
+  ].map(([category, quantity, unitCost]) => ({ description: 'x', category, quantity, unitCost }));
+  const res = estimate({ lines, contingencyPct: 5, markupPct: 30, materialsTaxPct: 9.75 });
+  assert.ok(res.ok);
+  const r = res.value;
+  const c = (v) => Math.round(v * 100);
+  assert.equal(c(r.linePrices.reduce((a, b) => a + b, 0)), c(r.price - r.materialsTax));
+  assert.equal(c(r.costSubtotal) + c(r.contingency), c(r.costWithContingency));
+  assert.equal(c(r.costWithContingency) + c(r.markup) + c(r.materialsTax), c(r.price));
+  assert.equal(c(r.price), 482542);
+  for (const p of r.linePrices) assert.ok(Math.abs(p * 100 - Math.round(p * 100)) < 1e-6, 'whole cents');
+  const big = splitCents([0.005, 0.005, 0.005], 0.02);
+  assert.equal(c(big.reduce((a, b) => a + b, 0)), 2);
   assert.equal(estimate({ lines: [], contingencyPct: 0, markupPct: 0, materialsTaxPct: 0 }).ok, false);
 });
