@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { TOOLS, checkToolAccess, dashboardTools, menuTools, tierHasPaidTools, tierHasDocLogo, getTool } from '../lib/toolbox/registry.ts';
 import { hasPaidResources } from '../lib/membership/benefits.ts';
 import {
-  markupToMargin, marginToMarkup, priceForMargin, priceForMarkup, jobProfitability, laborRate, breakEven, estimate, splitCents,
+  markupToMargin, marginToMarkup, priceForMargin, priceForMarkup, jobProfitability, laborRate, breakEven, estimate, splitCents, cleaningEstimate,
 } from '../lib/toolbox/calculators.ts';
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} != ${b}`);
@@ -20,15 +20,21 @@ test('owner decisions: which tools are free and which are paid', () => {
   const free = TOOLS.filter((t) => t.access === 'free').map((t) => t.slug).sort();
   const paid = TOOLS.filter((t) => t.access === 'paid').map((t) => t.slug).sort();
   assert.deepEqual(free, ['before-after-photos', 'break-even', 'final-walkthrough', 'hiring-a-contractor', 'ironclad-self-assessment', 'labor-rate']);
-  assert.deepEqual(paid, ['hiring-helper-or-sub', 'job-profitability', 'jobsite-quality-control', 'markup-vs-margin', 'project-estimating']);
+  assert.deepEqual(paid, ['cleaning-checklist', 'cleaning-estimator', 'commercial-cleaning-checklist', 'hiring-helper-or-sub', 'job-profitability', 'jobsite-quality-control', 'markup-vs-margin', 'project-estimating']);
   assert.equal(new Set(TOOLS.map((t) => t.slug)).size, TOOLS.length, 'slugs are unique');
 });
 
-test('only tools the owner approved are published (Labor Rate, Nov 28 2026)', () => {
-  const published = TOOLS.filter((t) => t.status === 'published').map((t) => t.slug);
-  assert.deepEqual(published, ['labor-rate']);
-  assert.deepEqual(menuTools('calculators').map((t) => t.slug), ['labor-rate']);
-  assert.deepEqual(menuTools('checklists'), []);
+test('owner approved publishing every tool (Nov 28 2026); free ones are in the menu and sitemap', () => {
+  assert.ok(TOOLS.every((t) => t.status === 'published'));
+  assert.deepEqual(menuTools('calculators').map((t) => t.slug), ['labor-rate', 'break-even']);
+  assert.deepEqual(menuTools('checklists').map((t) => t.slug).sort(), ['before-after-photos', 'final-walkthrough', 'ironclad-self-assessment']);
+  const sitemap = readFileSync(new URL('../app/sitemap.xml/route.ts', import.meta.url), 'utf8');
+  const nav = readFileSync(new URL('../components/brand/BrandNavBar.tsx', import.meta.url), 'utf8');
+  for (const t of TOOLS.filter((x) => x.access === 'free')) {
+    assert.ok(sitemap.includes(`'/tools/${t.slug}'`), `${t.slug} in sitemap`);
+    assert.ok(nav.includes(`href: '/tools/${t.slug}'`), `${t.slug} in the menu`);
+  }
+  for (const t of TOOLS.filter((x) => x.access === 'paid')) assert.ok(!sitemap.includes(`'/tools/${t.slug}'`), `${t.slug} (members only) stays out of the sitemap`);
 });
 
 test('Labor Rate is public: in the sitemap and the Business Tools menu', () => {
@@ -43,7 +49,7 @@ test('paid tool rule matches the membership rule', () => {
 });
 
 test('access: drafts are admin-only, free is open, paid needs Growth or Business Pro', () => {
-  const draftPaid = getTool('job-profitability');
+  const draftPaid = { ...getTool('job-profitability'), status: 'draft' };
   assert.deepEqual(checkToolAccess(draftPaid, { signedIn: true, tier: 'business_pro' }), { ok: false, reason: 'not_found' });
   assert.deepEqual(checkToolAccess(draftPaid, { signedIn: true, tier: null, isAdmin: true }), { ok: true });
   assert.deepEqual(checkToolAccess(undefined, { signedIn: true, tier: 'growth' }), { ok: false, reason: 'not_found' });
@@ -60,9 +66,12 @@ test('access: drafts are admin-only, free is open, paid needs Growth or Business
 test('dashboard: contractor tools only, paid ones locked for Network', () => {
   const admin = dashboardTools({ tier: null, isAdmin: true });
   assert.ok(!admin.some((t) => t.slug === 'hiring-a-contractor'), 'homeowner checklist is not in the contractor dashboard');
-  assert.equal(admin.length, 10);
+  assert.equal(admin.length, 13);
   assert.ok(admin.every((t) => !t.locked));
-  assert.deepEqual(dashboardTools({ tier: 'network' }).map((t) => t.slug), ['labor-rate'], 'only published tools show');
+  const network = dashboardTools({ tier: 'network' });
+  assert.equal(network.length, 13);
+  assert.deepEqual(network.filter((t) => !t.locked).map((t) => t.slug).sort(), ['before-after-photos', 'break-even', 'final-walkthrough', 'ironclad-self-assessment', 'labor-rate'], 'Network gets the free tools only');
+  assert.ok(dashboardTools({ tier: 'growth' }).every((t) => !t.locked), 'Growth unlocks everything');
 });
 
 /* ---------- calculators (hand-worked examples) ---------- */
@@ -214,6 +223,55 @@ test('estimate: printed amounts add up to the cent (bathroom sample)', () => {
 test('owner decision: only Business Pro gets their logo on PDFs', () => {
   assert.equal(tierHasDocLogo('business_pro'), true);
   for (const t of ['growth', 'network', null, undefined, '']) assert.equal(tierHasDocLogo(t), false, String(t));
-  const page = readFileSync(new URL('../app/tools/project-estimating/page.tsx', import.meta.url), 'utf8');
-  assert.match(page, /member=\{tierHasDocLogo\(viewer\.tier\)\}/);
+  const helper = readFileSync(new URL('../lib/server/toolbox-page.ts', import.meta.url), 'utf8');
+  assert.match(helper, /logoOnPdfs: tierHasDocLogo\(tier\)/, 'logo flag comes from the verified tier');
+  for (const p of ['project-estimating', 'job-profitability', 'markup-vs-margin', 'break-even', 'cleaning-estimator', '[slug]']) {
+    const page = readFileSync(new URL(`../app/tools/${p}/page.tsx`, import.meta.url), 'utf8');
+    assert.match(page, /requireToolPage\(/, `${p} checks access on the server`);
+    assert.match(page, /viewer\.logoOnPdfs/, `${p} only shows a logo for Business Pro`);
+  }
+});
+
+test('cleaning estimator, worked by hand (biweekly, deep clean, crew of 2)', () => {
+  const base = { frequency: 'biweekly', hoursMode: 'rate', squareFeet: 2000, sqftPerHour: 500, laborHours: 0, extraTimePct: 50, crewSize: 2, laborCostPerHour: 20, suppliesPerVisit: 10, travelPerVisit: 15, overheadPct: 10, targetMarginPct: 20 };
+  const r = val(cleaningEstimate(base));
+  close(r.laborHours, 6, '2,000 / 500 = 4 hrs, +50% = 6');
+  close(r.onSiteHours, 3, 'crew of 2');
+  close(r.laborCost, 120, '6 x $20');
+  close(r.visitCost, 145, '+ supplies + travel');
+  close(r.pricePerVisit, 207.14, '145 / 0.70');
+  close(r.overhead, 20.71, '10% of price');
+  close(r.profitPerVisit, 41.43, 'price - cost - overhead');
+  close(r.yearlyRevenue, 5385.64, '26 visits');
+  close(r.monthlyRevenue, 448.8, '26 / 12 visits a month');
+  assert.equal(r.visitsPerYear, 26);
+  // hours mode: the cleaner's own estimate
+  const h = val(cleaningEstimate({ ...base, hoursMode: 'hours', laborHours: 3, extraTimePct: 0, frequency: 'one-time' }));
+  close(h.laborCost, 60, '3 x $20');
+  assert.equal(h.visitsPerYear, 1);
+  assert.equal(cleaningEstimate({ ...base, overheadPct: 50, targetMarginPct: 50 }).ok, false);
+  assert.equal(cleaningEstimate({ ...base, sqftPerHour: 0 }).ok, false);
+  assert.equal(cleaningEstimate({ ...base, laborCostPerHour: 0 }).ok, false);
+  assert.equal(cleaningEstimate({ ...base, squareFeet: -1 }).ok, false);
+});
+
+test('every checklist tool has its content, and every checklist is a tool', async () => {
+  const { CHECKLISTS } = await import('../lib/toolbox/checklists.ts');
+  const checklistTools = TOOLS.filter((t) => t.kind === 'checklist').map((t) => t.slug).sort();
+  assert.deepEqual(CHECKLISTS.map((c) => c.slug).sort(), checklistTools);
+  for (const c of CHECKLISTS) {
+    assert.ok(c.sections.length && c.sections.every((s) => s.items.length), c.slug);
+    const text = JSON.stringify(c);
+    assert.ok(!/\u2014|—/.test(text), `${c.slug}: no em dashes`);
+  }
+});
+
+test('Toolbox screens only use opacity steps Tailwind 3.3 actually generates', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = new URL('..', import.meta.url).pathname;
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+  const files = [...walk(join(root, 'app/tools')), ...walk(join(root, 'components/toolbox')), join(root, 'app/toolbox/page.tsx'), join(root, 'app/contractor-dashboard/ToolboxTab.tsx')].filter((f) => f.endsWith('.tsx'));
+  const bad = /(?:text|bg|border|ring|decoration)-[a-zA-Z0-9-]+\/(15|35|45|55|65|85)(?![0-9])/;
+  for (const f of files) assert.ok(!bad.test(readFileSync(f, 'utf8')), `${f} uses an opacity step that does not exist (e.g. /55)`);
 });

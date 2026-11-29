@@ -209,7 +209,7 @@ export function JobProfitabilityDocument({ form, r, brand, preview }: { form: Jo
 /* ---------- screen ---------- */
 
 const inputClass =
-  'h-12 w-full rounded-lg border !border-mailer-border !bg-mailer-black/60 px-4 text-base !text-white placeholder:text-white/35 focus:!border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/40';
+  'h-12 w-full rounded-lg border !border-mailer-border !bg-mailer-black/60 px-4 text-base !text-white placeholder:text-white/40 focus:!border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/40';
 
 function NumberField({ label, unit, value, onChange, help }: { label: string; unit: '$' | '%' | 'hrs'; value: string; onChange: (v: string) => void; help?: string }) {
   return (
@@ -240,7 +240,7 @@ function Toggle<T extends string>({ value, options, onChange, label }: { value: 
           role="radio"
           aria-checked={value === v}
           onClick={() => onChange(v)}
-          className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors ${value === v ? 'bg-lw-rust text-white' : 'text-white/65 hover:text-white'}`}
+          className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors ${value === v ? 'bg-lw-rust text-white' : 'text-white/70 hover:text-white'}`}
         >
           {text}
         </button>
@@ -267,7 +267,7 @@ function PriceBar({ r }: { r: JobResult }) {
           <div key={p.label} className={p.cls} style={{ width: w(p.value) }} />
         ))}
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/65">
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/70">
         {parts.map((p) => (
           <li key={p.label} className="flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${p.cls}`} />
@@ -324,7 +324,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
 
             <div className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
               <h2 className="mb-1 text-lg font-bold text-white">Job costs</h2>
-              <p className="mb-5 text-sm text-white/55">What this job costs you. Leave a box blank if it doesn&apos;t apply.</p>
+              <p className="mb-5 text-sm text-white/60">What this job costs you. Leave a box blank if it doesn&apos;t apply.</p>
               <div className="grid gap-5 sm:grid-cols-2">
                 {COSTS.map((c) => (
                   <NumberField key={c.key} label={c.label} unit={c.unit} help={c.help} value={form[c.key]} onChange={(val) => set(c.key, val)} />
@@ -334,7 +334,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
 
             <div className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
               <h2 className="mb-1 text-lg font-bold text-white">Overhead and profit</h2>
-              <p className="mb-5 text-sm text-white/55">
+              <p className="mb-5 text-sm text-white/60">
                 Overhead is what it costs to run the business: truck, insurance, phone, office, your time selling.
               </p>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -395,7 +395,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
               <div className="absolute left-0 top-0 h-1 w-full bg-lw-rust" />
               {r && v ? (
                 <>
-                  <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/55">
+                  <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/60">
                     {form.mode === 'price' ? 'Charge at least' : 'You keep'}
                   </p>
                   <p className={`mt-2 text-5xl font-bold tabular-nums ${r.losesMoney ? 'text-red-400' : 'text-lw-rust'}`}>
@@ -417,7 +417,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
                     ) : (
                       <AlertTriangle className={`mt-0.5 h-5 w-5 shrink-0 ${v.tone === 'warn' ? 'text-amber-300' : 'text-red-300'}`} />
                     )}
-                    <p className="text-white/85">
+                    <p className="text-white/80">
                       <strong className="text-white">{v.title}.</strong> {v.text}
                     </p>
                   </div>
@@ -453,7 +453,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
                       ...(r.profitPerLaborHour !== null ? [['Profit per labor hour', money(r.profitPerLaborHour)]] : []),
                     ].map(([k, val]) => (
                       <div key={k} className="flex justify-between gap-4">
-                        <dt className="text-white/65">{k}</dt>
+                        <dt className="text-white/70">{k}</dt>
                         <dd className="font-bold tabular-nums text-white">{val}</dd>
                       </div>
                     ))}
@@ -474,7 +474,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/55">{form.mode === 'price' ? 'Charge at least' : 'You keep'}</p>
+                  <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/60">{form.mode === 'price' ? 'Charge at least' : 'You keep'}</p>
                   <p className="mt-3 flex gap-2 text-white/60">
                     <Info className="mt-0.5 h-5 w-5 shrink-0 text-lw-rust" />
                     {filled && !result.ok
@@ -494,7 +494,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
           {r && (
             <div className="min-w-0 rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
               <h2 className="mb-1 text-lg font-bold text-white">Price at other margins</h2>
-              <p className="mb-5 text-sm text-white/55">Same costs and overhead. Your target is highlighted.</p>
+              <p className="mb-5 text-sm text-white/60">Same costs and overhead. Your target is highlighted.</p>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[480px] border-collapse text-sm">
                   <thead>
@@ -507,7 +507,7 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
                   </thead>
                   <tbody>
                     {r.marginTable.map((m) => (
-                      <tr key={m.marginPct} className={`border-b border-mailer-border/60 ${m.marginPct === target ? 'bg-lw-rust/15 font-bold text-white' : 'text-white/80'}`}>
+                      <tr key={m.marginPct} className={`border-b border-mailer-border/60 ${m.marginPct === target ? 'bg-lw-rust/10 font-bold text-white' : 'text-white/80'}`}>
                         <td className="py-2.5 pr-4">{pct(m.marginPct, 0)}</td>
                         <td className="py-2.5 pr-4 text-right tabular-nums">{money(m.price)}</td>
                         <td className="py-2.5 pr-4 text-right tabular-nums">{money(m.operatingProfit)}</td>

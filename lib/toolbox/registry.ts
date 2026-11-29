@@ -7,6 +7,7 @@
  * - Paid tools need a verified Growth or Business Pro membership, checked on the server.
  * - Network (free) accounts get only the free tools.
  * - Nothing is shown to the public until Alex publishes it. Drafts are admin-only.
+ * - Nov 28 2026: Alex approved publishing every tool on this list.
  */
 
 export type ToolKind = 'calculator' | 'checklist';
@@ -29,6 +30,8 @@ export type Tool = {
   menu?: ToolMenu;
   /** Realtors may download it with their own branding for clients. */
   realtorCobrand?: boolean;
+  /** Made for one trade (shown first to contractors in that trade). Unset = every trade. */
+  trade?: 'cleaning';
 };
 
 export const TOOLS: Tool[] = [
@@ -39,7 +42,7 @@ export const TOOLS: Tool[] = [
     kind: 'calculator',
     audience: ['office'],
     access: 'paid',
-    status: 'draft',
+    status: 'published',
   },
   {
     slug: 'markup-vs-margin',
@@ -48,7 +51,7 @@ export const TOOLS: Tool[] = [
     kind: 'calculator',
     audience: ['office'],
     access: 'paid',
-    status: 'draft',
+    status: 'published',
   },
   {
     slug: 'labor-rate',
@@ -67,7 +70,7 @@ export const TOOLS: Tool[] = [
     kind: 'calculator',
     audience: ['office', 'customer'],
     access: 'paid',
-    status: 'draft',
+    status: 'published',
   },
   {
     slug: 'break-even',
@@ -76,7 +79,7 @@ export const TOOLS: Tool[] = [
     kind: 'calculator',
     audience: ['office'],
     access: 'free',
-    status: 'draft',
+    status: 'published',
     menu: 'calculators',
   },
   {
@@ -86,7 +89,7 @@ export const TOOLS: Tool[] = [
     kind: 'checklist',
     audience: ['office'],
     access: 'paid',
-    status: 'draft',
+    status: 'published',
   },
   {
     slug: 'hiring-a-contractor',
@@ -95,7 +98,7 @@ export const TOOLS: Tool[] = [
     kind: 'checklist',
     audience: ['homeowner'],
     access: 'free',
-    status: 'draft',
+    status: 'published',
     menu: 'homeowner',
     realtorCobrand: true,
   },
@@ -106,7 +109,7 @@ export const TOOLS: Tool[] = [
     kind: 'checklist',
     audience: ['field'],
     access: 'paid',
-    status: 'draft',
+    status: 'published',
   },
   {
     slug: 'final-walkthrough',
@@ -115,7 +118,7 @@ export const TOOLS: Tool[] = [
     kind: 'checklist',
     audience: ['field', 'customer'],
     access: 'free',
-    status: 'draft',
+    status: 'published',
     menu: 'checklists',
   },
   {
@@ -125,7 +128,7 @@ export const TOOLS: Tool[] = [
     kind: 'checklist',
     audience: ['field'],
     access: 'free',
-    status: 'draft',
+    status: 'published',
     menu: 'checklists',
   },
   {
@@ -135,8 +138,38 @@ export const TOOLS: Tool[] = [
     kind: 'checklist',
     audience: ['office'],
     access: 'free',
-    status: 'draft',
+    status: 'published',
     menu: 'checklists',
+  },
+  {
+    slug: 'cleaning-estimator',
+    title: 'Cleaning Job Estimator',
+    summary: 'Price residential and commercial cleans, one-time or recurring, from your own rates and hours.',
+    kind: 'calculator',
+    audience: ['office'],
+    access: 'paid',
+    status: 'published',
+    trade: 'cleaning',
+  },
+  {
+    slug: 'cleaning-checklist',
+    title: 'Room-by-Room Cleaning Checklist',
+    summary: 'Standard, deep, move-in and move-out cleaning, room by room, with a final inspection.',
+    kind: 'checklist',
+    audience: ['field'],
+    access: 'paid',
+    status: 'published',
+    trade: 'cleaning',
+  },
+  {
+    slug: 'commercial-cleaning-checklist',
+    title: 'Commercial Cleaning Checklist',
+    summary: 'Offices, restrooms, break rooms and closing up, with an issue log for the client.',
+    kind: 'checklist',
+    audience: ['field'],
+    access: 'paid',
+    status: 'published',
+    trade: 'cleaning',
   },
 ];
 
@@ -185,6 +218,11 @@ export function dashboardTools(viewer: ToolViewer) {
   return TOOLS.filter((t) => t.audience.some((a) => a !== 'homeowner'))
     .filter((t) => viewer.isAdmin || isPublished(t))
     .map((t) => ({ ...t, locked: t.access === 'paid' && !viewer.isAdmin && !tierHasPaidTools(viewer.tier) }));
+}
+
+/** Which trade-specific tools fit a contractor, from their category names (e.g. "Residential Cleaning"). */
+export function tradesFromCategories(names: string[]): Array<NonNullable<Tool['trade']>> {
+  return names.some((n) => /clean/i.test(n) && !/gutter|chimney|window|clean-?out/i.test(n)) ? ['cleaning'] : [];
 }
 
 /** Free tools for the public menu, by menu group. Only published tools appear. */

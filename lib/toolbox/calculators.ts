@@ -292,6 +292,103 @@ export function breakEven(i: BreakEvenInputs): CalcResult<BreakEvenResult> {
   };
 }
 
+/* ---------- Cleaning Job Estimator ---------- */
+
+/**
+ * Prices a cleaning visit from the cleaner's OWN numbers: their production rate or their
+ * own hour estimate, their labor cost, supplies, travel, overhead and target margin.
+ * No industry prices are built in.
+ */
+export type CleaningFrequency = 'one-time' | 'weekly' | 'biweekly' | 'monthly';
+export const VISITS_PER_YEAR: Record<CleaningFrequency, number> = { 'one-time': 1, weekly: 52, biweekly: 26, monthly: 12 };
+
+export type CleaningInputs = {
+  frequency: CleaningFrequency;
+  /** 'rate': hours come from square feet and your production rate. 'hours': you enter the labor hours. */
+  hoursMode: 'rate' | 'hours';
+  squareFeet: number;
+  /** Square feet one cleaner finishes in an hour, from your own jobs. */
+  sqftPerHour: number;
+  /** Labor hours for the visit (all cleaners combined), when hoursMode is 'hours'. */
+  laborHours: number;
+  /** Extra time for deep, move-in or move-out cleans, as a %. */
+  extraTimePct: number;
+  crewSize: number;
+  /** What an hour of a cleaner's time costs you, with payroll taxes and insurance. */
+  laborCostPerHour: number;
+  suppliesPerVisit: number;
+  travelPerVisit: number;
+  /** Overhead as a % of the price. */
+  overheadPct: number;
+  targetMarginPct: number;
+};
+
+export type CleaningResult = {
+  laborHours: number;
+  onSiteHours: number;
+  laborCost: number;
+  visitCost: number;
+  pricePerVisit: number;
+  overhead: number;
+  profitPerVisit: number;
+  marginPct: number;
+  pricePerLaborHour: number;
+  /** null when square feet were not entered. */
+  pricePerSqft: number | null;
+  visitsPerYear: number;
+  monthlyRevenue: number;
+  monthlyProfit: number;
+  yearlyRevenue: number;
+  yearlyProfit: number;
+};
+
+export function cleaningEstimate(i: CleaningInputs): CalcResult<CleaningResult> {
+  const v = [i.squareFeet, i.sqftPerHour, i.laborHours, i.extraTimePct, i.crewSize, i.laborCostPerHour, i.suppliesPerVisit, i.travelPerVisit, i.overheadPct, i.targetMarginPct].map(num);
+  if (!allFinite(...v)) return bad('Use numbers only. Leave a box blank or enter 0 if it does not apply.');
+  if (!nonNegative(...v)) return bad('Numbers can not be negative.');
+  const [sqft, rate, hoursIn, extraPct, crewIn, costHr, supplies, travel, ohPct, target] = v;
+  if (target >= 100 || ohPct >= 100 || ohPct + target >= 100) return bad('Overhead and the target margin together have to be under 100% of the price.');
+  if (costHr <= 0) return bad("Enter what an hour of a cleaner's time costs you.");
+  let baseHours: number;
+  if (i.hoursMode === 'rate') {
+    if (sqft <= 0) return bad('Enter the square footage.');
+    if (rate <= 0) return bad('Enter how many square feet a cleaner finishes in an hour.');
+    baseHours = sqft / rate;
+  } else {
+    if (hoursIn <= 0) return bad('Enter the labor hours for the visit.');
+    baseHours = hoursIn;
+  }
+  const crew = crewIn >= 1 ? Math.floor(crewIn) : 1;
+  const cents = (x: number) => Math.round(x * 100) / 100;
+  const laborHours = Math.round(baseHours * (1 + extraPct / 100) * 100) / 100;
+  const laborCost = cents(laborHours * costHr);
+  const visitCost = cents(laborCost + supplies + travel);
+  const pricePerVisit = cents(visitCost / (1 - (ohPct + target) / 100));
+  const overhead = cents(pricePerVisit * (ohPct / 100));
+  const profitPerVisit = cents(pricePerVisit - visitCost - overhead);
+  const visitsPerYear = VISITS_PER_YEAR[i.frequency];
+  return {
+    ok: true,
+    value: {
+      laborHours,
+      onSiteHours: laborHours / crew,
+      laborCost,
+      visitCost,
+      pricePerVisit,
+      overhead,
+      profitPerVisit,
+      marginPct: (profitPerVisit / pricePerVisit) * 100,
+      pricePerLaborHour: pricePerVisit / laborHours,
+      pricePerSqft: sqft > 0 ? pricePerVisit / sqft : null,
+      visitsPerYear,
+      monthlyRevenue: cents((pricePerVisit * visitsPerYear) / 12),
+      monthlyProfit: cents((profitPerVisit * visitsPerYear) / 12),
+      yearlyRevenue: cents(pricePerVisit * visitsPerYear),
+      yearlyProfit: cents(profitPerVisit * visitsPerYear),
+    },
+  };
+}
+
 /* ---------- Project Estimating ---------- */
 
 export type EstimateCategory = 'materials' | 'labor' | 'subcontractor' | 'permits' | 'disposal' | 'equipment' | 'other';

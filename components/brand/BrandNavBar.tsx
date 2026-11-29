@@ -22,6 +22,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
       items: [
         { label: 'Request a Contractor', href: '/request' },
         { label: 'How It Works', href: '/#how-it-works' },
+        { label: 'Hiring a Contractor Checklist', href: '/tools/hiring-a-contractor' },
         { label: 'For Realtors', href: '/realtors' },
         { label: 'IronClad Standards', href: '/ironclad' },
       ],
@@ -46,10 +47,13 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
     {
       label: 'Business Tools',
       items: [
+        { label: 'The Toolbox: all tools', href: '/toolbox' },
         { label: 'Business Growth Scorecard', href: '/scorecard' },
         { label: 'Labor Rate Calculator', href: '/tools/labor-rate' },
-        { label: 'Calculators & Worksheets', soon: true },
-        { label: 'Checklists & Forms', soon: true },
+        { label: 'Break-Even Calculator', href: '/tools/break-even' },
+        { label: 'Final Walkthrough Checklist', href: '/tools/final-walkthrough' },
+        { label: 'Before and After Photo Checklist', href: '/tools/before-after-photos' },
+        { label: 'IronClad Self-Assessment', href: '/tools/ironclad-self-assessment' },
       ],
     },
     {

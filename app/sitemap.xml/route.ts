@@ -10,7 +10,7 @@ export async function GET() {
     '', '/request', '/contractors', '/realtors', '/ironclad', '/about', '/faq', '/blog',
     '/media-partners', '/become-a-supplier-partner', '/become-a-brokerage-partner', '/contact', '/apply',
     '/academy', '/listing-studio', '/partners/aces',
-    '/pricing', '/scorecard', '/tools/labor-rate', '/media-services', '/faith-and-purpose', '/learning-center',
+    '/pricing', '/scorecard', '/toolbox', '/tools/labor-rate', '/tools/break-even', '/tools/final-walkthrough', '/tools/before-after-photos', '/tools/ironclad-self-assessment', '/tools/hiring-a-contractor', '/media-services', '/faith-and-purpose', '/learning-center',
     '/learning-center/how-to-hire-a-contractor', '/learning-center/ironclad-standards-explained',
     '/learning-center/realtor-pre-listing-repairs', '/learning-center/getting-started-on-listworx',
     // Not listed yet: /terms and /privacy (pending owner review of the address

@@ -295,7 +295,7 @@ export function EstimateJobSheetDocument({ form, r, brand, preview, date = new D
 /* ---------- the tool ---------- */
 
 const inputClass =
-  'h-11 w-full rounded-lg border !border-mailer-border !bg-mailer-black/60 px-3 text-base !text-white placeholder:text-white/35 focus:!border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/40';
+  'h-11 w-full rounded-lg border !border-mailer-border !bg-mailer-black/60 px-3 text-base !text-white placeholder:text-white/40 focus:!border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/40';
 const areaClass = inputClass.replace('h-11', 'min-h-[96px] py-2');
 
 function Field({ label, children, hint, className = '' }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
@@ -407,7 +407,7 @@ export default function EstimatingTool({ profile, member, initial }: { profile?:
             </Card>
 
             <Card step={3} title="Line items at your cost">
-              <p className="-mt-2 mb-5 text-sm text-white/55">Enter what each item costs you. Your markup is added in step 4.</p>
+              <p className="-mt-2 mb-5 text-sm text-white/60">Enter what each item costs you. Your markup is added in step 4.</p>
               <div className="grid gap-4">
                 {form.lines.map((l, i) => (
                   <div key={i} className="grid grid-cols-3 items-end gap-3 rounded-xl border border-mailer-border bg-mailer-black/40 p-4 sm:grid-cols-[9rem_1fr_1fr_1fr_2.75rem]">
@@ -485,7 +485,7 @@ export default function EstimatingTool({ profile, member, initial }: { profile?:
                     aria-checked={form.itemized === v}
                     onClick={() => set('itemized', v as boolean)}
                     className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
-                      form.itemized === v ? 'border-lw-rust bg-lw-rust/15 text-white' : 'border-mailer-border text-white/65 hover:border-white/40'
+                      form.itemized === v ? 'border-lw-rust bg-lw-rust/10 text-white' : 'border-mailer-border text-white/70 hover:border-white/40'
                     }`}
                   >
                     {label as string}
@@ -499,7 +499,7 @@ export default function EstimatingTool({ profile, member, initial }: { profile?:
           <div>
             <div className="relative overflow-hidden rounded-2xl border border-mailer-border bg-mailer-ink p-6 md:p-8 lg:sticky lg:top-24">
               <div className="absolute left-0 top-0 h-1 w-full bg-lw-rust" />
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/55">Customer price</p>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/60">Customer price</p>
               {r ? (
                 <>
                   <p className="mt-2 text-5xl font-bold tabular-nums text-lw-rust">{money(r.price)}</p>
@@ -511,7 +511,7 @@ export default function EstimatingTool({ profile, member, initial }: { profile?:
                       ...(r.materialsTax > 0 ? [['Sales tax on materials', money(r.materialsTax)]] : []),
                     ].map(([k, v]) => (
                       <div key={k} className="flex justify-between gap-4">
-                        <dt className="text-white/65">{k}</dt>
+                        <dt className="text-white/70">{k}</dt>
                         <dd className="font-bold tabular-nums text-white">{v}</dd>
                       </div>
                     ))}
