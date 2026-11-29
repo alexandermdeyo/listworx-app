@@ -37,7 +37,7 @@ export function PrintStyles() {
 
 export function DocSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-6 break-inside-avoid">
+    <section className="mb-5 break-inside-avoid">
       <h2 className="mb-2 border-b-2 border-brand-orange pb-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
         {title}
       </h2>
@@ -73,8 +73,26 @@ export default function ToolDocument({
   children,
   date = new Date(),
   preview,
+  eyebrow = 'ListWorx Toolbox',
+  footer,
+  banner,
+  headerNote,
+  companyLead,
+  aside,
 }: {
+  /** Shown to the right of the title, for example who a quote is prepared for. */
+  aside?: ReactNode;
+  /** Replaces "Contractor Toolbox" on the right of the header. */
+  headerNote?: ReactNode;
+  /** Customer-facing documents: with no logo, the company name leads the header instead of the ListWorx wordmark. */
+  companyLead?: boolean;
   title: string;
+  /** Small orange label above the title. */
+  eyebrow?: string;
+  /** Replaces the footer text (the IronClad Standards shield stays). */
+  footer?: ReactNode;
+  /** A strip under the header, for example "Internal: do not send to the customer". */
+  banner?: ReactNode;
   subtitle?: string;
   brand?: DocBrand;
   /** Free tools print the Toolbox line in the footer. */
@@ -96,19 +114,23 @@ export default function ToolDocument({
   const doc = (
     <div id={preview ? undefined : PRINT_ROOT_ID} className={`${preview ? 'block' : 'hidden'} bg-white font-sans text-brand-ink`}>
       {/* Header */}
-      <div className="flex items-center justify-between gap-6 rounded-t-lg bg-brand-navy px-7 py-5">
+      <div className="flex items-center justify-between gap-6 rounded-t-lg bg-brand-navy px-7 py-4">
         {logo ? (
           <div className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logo} alt={company || 'Company logo'} className="h-12 w-auto max-w-[180px] rounded bg-white object-contain p-1" />
             {company && <span className="text-lg font-extrabold text-white">{company}</span>}
           </div>
+        ) : companyLead && company ? (
+          <span className="text-xl font-extrabold text-white">{company}</span>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src="/brand/badge-kit/listworx-wordmark-for-dark-backgrounds-560.png" alt="ListWorx" className="h-8 w-auto" />
         )}
         <div className="text-right text-[11px] leading-snug text-white/75">
-          {logo ? (
+          {headerNote ? (
+            headerNote
+          ) : logo || (companyLead && company) ? (
             <>
               <div className="font-bold text-white">ListWorx member</div>
               <div>listworx.co</div>
@@ -122,25 +144,31 @@ export default function ToolDocument({
         </div>
       </div>
       <div className="h-1 bg-brand-orange" />
+      {banner && <div className="bg-[#FFF4EE] px-7 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#B4441A]">{banner}</div>}
 
       {/* Title */}
-      <div className="px-7 pb-2 pt-6">
-        <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">ListWorx Toolbox</p>
-        <h1 className="text-2xl font-extrabold leading-tight text-brand-ink">{title}</h1>
-        <p className="mt-1 text-[12px] text-[#6B7686]">
-          {subtitle ? `${subtitle} · ` : ''}
-          {dateText}
-        </p>
+      <div className="flex items-start justify-between gap-6 px-7 pb-1 pt-5">
+        <div>
+          <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">{eyebrow}</p>
+          <h1 className="text-2xl font-extrabold leading-tight text-brand-ink">{title}</h1>
+          <p className="mt-1 text-[12px] text-[#6B7686]">
+            {subtitle ? `${subtitle} · ` : ''}
+            {dateText}
+          </p>
+        </div>
+        {aside}
       </div>
 
       <div className="px-7 pt-4">{children}</div>
 
       {/* Footer */}
-      <div className="mx-7 mt-6 flex items-center gap-4 border-t border-brand-line pb-6 pt-4">
+      <div className="mx-7 mt-4 flex break-inside-avoid items-center gap-4 border-t border-brand-line pb-4 pt-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/badge-kit/ironclad-standards-240.png" alt="IronClad Standards" className="h-12 w-12" />
         <div className="text-[11px] leading-relaxed text-[#6B7686]">
-          {freeTool ? (
+          {footer ? (
+            footer
+          ) : freeTool ? (
             <>
               <strong className="text-brand-ink">This is one of ListWorx&apos;s free tools.</strong> Members get the full
               Toolbox: job profitability, estimating, markup and margin and more, with new tools being added.{' '}
