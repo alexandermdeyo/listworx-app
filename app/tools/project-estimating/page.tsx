@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase-server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
-import { checkToolAccess, getTool, tierHasPaidTools } from '@/lib/toolbox/registry';
+import { checkToolAccess, getTool, tierHasDocLogo } from '@/lib/toolbox/registry';
 import { pageMetadata } from '@/lib/seo';
 import EstimatingTool, { type ContractorProfile } from './EstimatingTool';
 
@@ -48,5 +48,5 @@ export default async function ProjectEstimatingPage() {
     /* signed out */
   }
   if (!checkToolAccess(tool, viewer as Parameters<typeof checkToolAccess>[1]).ok) notFound();
-  return <EstimatingTool profile={profile} member={tierHasPaidTools(viewer.tier as never)} />;
+  return <EstimatingTool profile={profile} member={tierHasDocLogo(viewer.tier)} />;
 }
