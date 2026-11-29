@@ -139,15 +139,18 @@ export default function NewsletterAdminPage() {
       hasNotifications={false}
     >
       <div className="p-6 space-y-6">
-        <NewsletterCampaigns
-          activeCount={subscribers.filter((s) => s.active).length}
-          roleCounts={subscribers.filter((s) => s.active && s.role).reduce((acc: Record<string, number>, s) => ({ ...acc, [s.role!]: (acc[s.role!] || 0) + 1 }), {})}
-        />
+        <NewsletterCampaigns activeCount={subscribers.filter((s) => s.active).length} />
 
         <div className="flex items-center justify-between flex-wrap gap-4 pt-4 border-t border-gray-200">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Subscribers</h1>
             <p className="text-sm text-gray-500 mt-1">{subscribers.length} total subscriber{subscribers.length !== 1 ? 's' : ''}</p>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {Object.entries(ROLE_NAMES)
+                .map(([k, label]) => `${label}s: ${subscribers.filter((s) => s.active && s.role === k).length}`)
+                .join(' · ')}
+              {` · Not tagged: ${subscribers.filter((s) => s.active && !s.role).length}`}
+            </p>
           </div>
           <Button onClick={exportCSV} className="text-white" style={{ backgroundColor: '#F26A21' }}>
             Export CSV

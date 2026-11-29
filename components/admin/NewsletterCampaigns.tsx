@@ -29,23 +29,7 @@ interface PostOption {
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
 
-const AUDIENCE_OPTIONS: Array<{ value: string; label: string; cta: string }> = [
-  { value: 'all', label: 'Everyone', cta: '' },
-  { value: 'contractor', label: 'Contractors', cta: 'CTA: listworx.co/apply' },
-  { value: 'realtor', label: 'Realtors', cta: 'CTA: listworx.co/request' },
-  { value: 'homeowner', label: 'Homeowners', cta: 'CTA: listworx.co/request' },
-  { value: 'property_manager', label: 'Property Managers', cta: 'CTA: listworx.co/request' },
-];
-
-export default function NewsletterCampaigns({
-  activeCount,
-  roleCounts = {},
-}: {
-  activeCount: number;
-  /** Active subscribers per role, for the audience picker. */
-  roleCounts?: Record<string, number>;
-}) {
-  const [audience, setAudience] = useState<Record<string, string>>({});
+export default function NewsletterCampaigns({ activeCount }: { activeCount: number }) {
   const supabase = useRef(createClient()).current;
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [posts, setPosts] = useState<PostOption[]>([]);
@@ -134,12 +118,9 @@ export default function NewsletterCampaigns({
   };
 
   const send = async (c: Campaign) => {
-    const aud = audience[c.id] || 'all';
-    const opt = AUDIENCE_OPTIONS.find((o) => o.value === aud)!;
-    const count = aud === 'all' ? activeCount : roleCounts[aud] || 0;
-    if (!window.confirm(`Send "${c.subject}" to ${aud === 'all' ? 'all' : ''} ${count} active ${aud === 'all' ? 'subscribers' : opt.label.toLowerCase()} now? This can't be undone.`)) return;
+    if (!window.confirm(`Send "${c.subject}" to all ${activeCount} active subscribers now? This can't be undone.`)) return;
     setBusy(c.id);
-    const json = await call({ campaignId: c.id, audience: aud }).catch(() => ({ error: 'Network error' }));
+    const json = await call({ campaignId: c.id }).catch(() => ({ error: 'Network error' }));
     setMessage({ id: c.id, text: json.success ? `Sent to ${json.sent} subscribers.` : `Error: ${json.error}`, error: !json.success });
     setBusy(null);
     load();
@@ -253,19 +234,6 @@ export default function NewsletterCampaigns({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button onClick={() => { setPreview(false); setEditing(c); }} className="p-2 text-gray-400 hover:text-gray-800" title="Edit"><Pencil className="h-4 w-4" /></button>
                   <Button variant="outline" size="sm" disabled={busy === c.id} onClick={() => test(c)}>Test</Button>
-                  <select
-                    aria-label="Send to"
-                    value={audience[c.id] || 'all'}
-                    onChange={(e) => setAudience((a) => ({ ...a, [c.id]: e.target.value }))}
-                    className="h-8 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-700"
-                    title={AUDIENCE_OPTIONS.find((o) => o.value === (audience[c.id] || 'all'))?.cta || 'Every active subscriber'}
-                  >
-                    {AUDIENCE_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label} ({o.value === 'all' ? activeCount : roleCounts[o.value] || 0})
-                      </option>
-                    ))}
-                  </select>
                   <Button size="sm" disabled={busy === c.id || activeCount === 0 || !broadcastsEnabled} onClick={() => send(c)} className="text-white" style={{ backgroundColor: '#F26A21' }}>
                     {busy === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5 mr-1" />} Send
                   </Button>

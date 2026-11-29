@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { welcomeEmail, ROLE_CTA } from '../lib/newsletter-welcome.ts';
+import { welcomeEmail } from '../lib/newsletter-welcome.ts';
 import { normalizeNewsletterRole } from '../lib/newsletter-roles.ts';
 
 test('roles normalize; anything else is untagged', () => {
@@ -32,10 +32,6 @@ test('no name falls back to "there"; names are escaped in HTML', () => {
   assert.match(welcomeEmail('homeowner', '<b>x</b>').bodyHtml, /Hi &lt;b&gt;x&lt;\/b&gt;,/);
 });
 
-test('calls to action: contractors to /apply, everyone else to /request', () => {
-  assert.equal(ROLE_CTA.contractor.url, 'https://listworx.co/apply');
-  for (const r of ['realtor', 'homeowner', 'property_manager']) assert.equal(ROLE_CTA[r].url, 'https://listworx.co/request');
-});
 
 test('page and form use the approved copy; issue PDF is hosted unchanged', () => {
   const page = readFileSync('app/newsletter/page.tsx', 'utf8');
@@ -49,9 +45,11 @@ test('page and form use the approved copy; issue PDF is hosted unchanged', () =>
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
 });
 
-test('welcome email is sent once and role-targeted sends filter by role', () => {
+test('welcome email is sent once; every issue goes identical to the whole list', () => {
   const sub = readFileSync('app/api/newsletter/subscribe/route.ts', 'utf8');
   assert.ok(sub.includes(".is('welcome_sent_at', null)"));
   const send = readFileSync('app/api/admin/newsletter/send/route.ts', 'utf8');
-  assert.ok(send.includes("if (role) subQuery = subQuery.eq('role', role);"));
+  assert.ok(!send.includes("eq('role'"), 'issue sends must not filter by role');
+  assert.ok(send.includes(".from('newsletter_subscribers')\n      .select('email, unsubscribe_token')\n      .eq('active', true);"));
+  assert.ok(!readFileSync('components/admin/NewsletterCampaigns.tsx', 'utf8').includes('AUDIENCE_OPTIONS'));
 });
