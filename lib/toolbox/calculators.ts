@@ -214,6 +214,8 @@ export type EstimateInputs = {
 
 export type EstimateResult = {
   lineTotals: number[];
+  /** Each line at its selling price (cost plus its share of contingency and markup), before tax. Adds up to the price before tax. */
+  linePrices: number[];
   costByCategory: Partial<Record<EstimateCategory, number>>;
   costSubtotal: number;
   contingency: number;
@@ -225,6 +227,16 @@ export type EstimateResult = {
   /** Margin on the price before tax. */
   marginPct: number;
 };
+
+/** Rounds each amount to cents so they add up to exactly `total` (largest remainders get the leftover cents). */
+export function splitCents(raw: number[], total: number): number[] {
+  const floors = raw.map((v) => Math.floor(Math.round(v * 1e6) / 1e4));
+  let left = Math.round(total * 100) - floors.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => [v * 100 - floors[i], i] as const).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; left > 0 && order.length; k = (k + 1) % order.length, left--) floors[order[k][1]] += 1;
+  for (let k = 0; left < 0 && order.length; k = (k + 1) % order.length, left++) floors[order[order.length - 1 - k][1]] -= 1;
+  return floors.map((c) => c / 100);
+}
 
 export function estimate(i: EstimateInputs): CalcResult<EstimateResult> {
   const pcts = [i.contingencyPct, i.markupPct, i.materialsTaxPct].map(num);
@@ -242,23 +254,27 @@ export function estimate(i: EstimateInputs): CalcResult<EstimateResult> {
     costByCategory[l.category] = (costByCategory[l.category] || 0) + t;
   }
   const [contPct, markupPct, taxPct] = pcts;
-  const costSubtotal = lineTotals.reduce((a, b) => a + b, 0);
-  const contingency = costSubtotal * (contPct / 100);
-  const costWithContingency = costSubtotal + contingency;
-  const markup = costWithContingency * (markupPct / 100);
-  const materialsTax = (costByCategory.materials || 0) * (taxPct / 100);
-  const beforeTax = costWithContingency + markup;
+  // Money amounts are kept in whole cents so every printed column adds up exactly.
+  const cents = (v: number) => Math.round(v * 100) / 100;
+  const costSubtotal = cents(lineTotals.reduce((a, b) => a + b, 0));
+  const contingency = cents(costSubtotal * (contPct / 100));
+  const costWithContingency = cents(costSubtotal + contingency);
+  const markup = cents(costWithContingency * (markupPct / 100));
+  const materialsTax = cents((costByCategory.materials || 0) * (taxPct / 100));
+  const beforeTax = cents(costWithContingency + markup);
+  const factor = (1 + contPct / 100) * (1 + markupPct / 100);
   return {
     ok: true,
     value: {
       lineTotals,
+      linePrices: splitCents(lineTotals.map((t) => t * factor), beforeTax),
       costByCategory,
       costSubtotal,
       contingency,
       costWithContingency,
       markup,
       materialsTax,
-      price: beforeTax + materialsTax,
+      price: cents(beforeTax + materialsTax),
       marginPct: beforeTax > 0 ? (markup / beforeTax) * 100 : 0,
     },
   };
