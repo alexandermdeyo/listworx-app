@@ -157,9 +157,9 @@ export default function AdminSettingsPage() {
           <div className="flex items-start gap-3 mb-1">
             <GraduationCap className="h-5 w-5 text-lw-rust mt-0.5" />
             <div>
-              <h2 className="text-lg font-bold text-gray-900">Academy / ACES Integration</h2>
+              <h2 className="text-lg font-bold text-gray-900">ListWorx Academy</h2>
               <p className="text-sm text-gray-500 mt-0.5">
-                Enables Academy tab for all contractors and makes the ACES partner page visible sitewide.
+                Shows the Academy page and the dashboard Academy tab. The ACES partner page stays off until a partnership is signed (lib/flags.ts).
               </p>
             </div>
           </div>

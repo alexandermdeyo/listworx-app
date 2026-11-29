@@ -1,120 +1,92 @@
 'use client';
 
-import { useState } from 'react';
-import {
-  GraduationCap,
-  Shield,
-  DollarSign,
-  HardHat,
-  TrendingUp,
-  Scale,
-  ExternalLink,
-} from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, BookOpen, DollarSign, HardHat, Lock, Scale, Shield, TrendingUp, Wrench } from 'lucide-react';
+import { LIB } from '@/lib/brand/photos';
+import { LEARNING_RESOURCES } from '@/lib/learning/resources';
 
-interface AcademyCategory {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ElementType;
-}
+/**
+ * Dashboard Academy tab: the Manual Library (Playbook + guides), the Toolbox, and planned courses.
+ * No outside training partner is shown until one is signed (owner decision, Nov 28 2026).
+ */
 
-const COMING_SOON_CATEGORIES: AcademyCategory[] = [
-  { id: 'insurance', name: 'Insurance Basics for Contractors', description: 'What every contractor needs to know about coverage minimums and claims.', icon: Shield },
-  { id: 'accounting', name: 'Accounting and Bookkeeping', description: 'Track job costs, invoices, and expenses without the headache.', icon: DollarSign },
-  { id: 'osha', name: 'OSHA and Jobsite Safety', description: 'Core jobsite safety training for contractors and crews.', icon: HardHat },
-  { id: 'marketing', name: 'Marketing and Business Growth', description: 'Win more referrals and grow your business on ListWorx.', icon: TrendingUp },
-  { id: 'legal', name: 'Legal and Contracts', description: 'Contract basics and lien rights every contractor should know.', icon: Scale },
+const COMING_SOON = [
+  { name: 'Insurance Basics for Contractors', text: 'What coverage your trade needs and how certificates work.', icon: Shield },
+  { name: 'Bookkeeping and Job Costing', text: 'Track every job so you know what you actually made.', icon: DollarSign },
+  { name: 'Jobsite Safety', text: 'Safety habits for you, your crew and the customer’s home.', icon: HardHat },
+  { name: 'Marketing and Reviews', text: 'Get found, get reviews and turn customers into referrals.', icon: TrendingUp },
+  { name: 'Contracts and Getting Paid', text: 'Estimates, change orders and payment terms that protect you.', icon: Scale },
 ];
 
-function AcesLogo() {
-  const [imageError, setImageError] = useState(false);
-
-  if (imageError) {
-    return (
-      <div className="h-14 w-14 rounded-lg bg-white border border-lw-rust/30 flex items-center justify-center flex-shrink-0">
-        <span className="text-sm font-black text-lw-rust">ACES</span>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src="/aces-logo.jpg"
-      alt="American Contractors Exam Services"
-      className="h-14 w-auto rounded-lg border border-lw-rust/30 bg-white p-1 flex-shrink-0"
-      onError={() => setImageError(true)}
-    />
-  );
-}
-
 export default function AcademyTab() {
+  const guides = LEARNING_RESOURCES.filter((r) => r.audience === 'Contractors' || r.audience === 'Everyone');
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">ListWorx Academy</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          Free training built for contractors, licensing, insurance, bookkeeping, safety, marketing, and legal essentials.
-        </p>
+    <div className="grid gap-6">
+      <div className="relative grid items-center gap-6 overflow-hidden rounded-2xl bg-brand-navy p-6 text-white md:grid-cols-[180px_1fr] md:p-8">
+        <div className="absolute left-0 top-0 h-1 w-full bg-brand-orange" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={LIB.playbookBook.src} alt={LIB.playbookBook.alt} className="mx-auto w-36 rounded-lg shadow-xl md:w-full" />
+        <div>
+          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-brand-orange">The Manual Library · Flagship</p>
+          <h2 className="text-2xl font-bold">The Contractor Business Playbook</h2>
+          <p className="mt-2 text-white/80">
+            Pricing, estimating, cash flow, hiring and growth, written for contractors. It&apos;s in production now, chapter by chapter, and
+            members get it first as a download and in print.
+          </p>
+        </div>
       </div>
 
-      {/* Featured ACES card */}
-      <div className="rounded-2xl border-2 border-lw-rust bg-white shadow-sm overflow-hidden">
-        <div className="bg-orange-50 px-5 py-4 border-b border-lw-rust/20 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <AcesLogo />
-            <div>
-              <h2 className="font-bold text-gray-900 flex items-center gap-2">
-                <GraduationCap className="h-4 w-4 text-lw-rust" /> Licensing and Exam Prep
-              </h2>
-              <p className="text-xs font-bold uppercase tracking-wide text-lw-rust mt-0.5">Official Licensing Partner</p>
-            </div>
-          </div>
-          <span className="text-xs font-bold px-3 py-1 rounded-full text-white" style={{ backgroundColor: '#F26A21' }}>
-            Powered by ACES
+      <section>
+        <h3 className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-ink/60">Guides you can read now</h3>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {guides.map((g) => (
+            <Link key={g.slug} href={`/learning-center/${g.slug}`} className="flex flex-col rounded-2xl border border-brand-line bg-white p-5 shadow-sm hover:border-brand-orange">
+              <div className="flex items-start justify-between gap-3">
+                <span className="rounded-lg bg-brand-orange/10 p-2.5">
+                  <BookOpen className="h-5 w-5 text-brand-orange" />
+                </span>
+                <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${g.access === 'free' ? 'bg-brand-mist text-brand-ink/70' : 'bg-brand-navy text-white'}`}>
+                  {g.access !== 'free' && <Lock className="h-3 w-3" />}
+                  {g.access === 'free' ? 'Free' : 'Growth & Business Pro'}
+                </span>
+              </div>
+              <h4 className="mt-4 font-bold text-brand-ink">{g.title}</h4>
+              <span className="mt-auto inline-flex items-center pt-3 text-sm font-semibold text-brand-orange">
+                Read it <ArrowRight className="ml-1 h-4 w-4" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <Link href="/toolbox" className="flex items-center justify-between gap-4 rounded-2xl border border-brand-line bg-white p-5 shadow-sm hover:border-brand-orange">
+        <span className="flex items-center gap-3">
+          <span className="rounded-lg bg-brand-orange/10 p-2.5">
+            <Wrench className="h-5 w-5 text-brand-orange" />
           </span>
-        </div>
+          <span>
+            <span className="block font-bold text-brand-ink">Put it to work in the Toolbox</span>
+            <span className="text-sm text-brand-ink/60">Calculators, checklists and print-and-fill forms.</span>
+          </span>
+        </span>
+        <ArrowRight className="h-5 w-5 shrink-0 text-brand-orange" />
+      </Link>
 
-        <div className="p-5">
-          <h3 className="text-lg font-bold text-gray-900 mb-1">Contractor License Prep</h3>
-          <p className="text-sm text-gray-600 mb-4">Official exam prep partner for all 50 states.</p>
-
-          <div className="grid gap-3 sm:grid-cols-3 mb-5">
-            {['Contractor License Prep', 'Business Law Exam Prep', 'Exam Resources and Study Guides'].map((course) => (
-              <div key={course} className="rounded-lg border border-gray-200 p-3">
-                <p className="text-sm font-semibold text-gray-900">{course}</p>
+      <section>
+        <h3 className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-ink/60">Courses on the way</h3>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {COMING_SOON.map((c) => (
+            <div key={c.name} className="rounded-2xl border border-brand-line bg-white/70 p-5">
+              <div className="flex items-start justify-between">
+                <c.icon className="h-5 w-5 text-brand-ink/40" />
+                <span className="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-bold text-gray-600">Coming soon</span>
               </div>
-            ))}
-          </div>
-
-          <a
-            href="https://examprep.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-lw-rust px-5 py-2.5 text-sm font-semibold text-white hover:bg-lw-rust-hover transition-colors"
-          >
-            Visit ACES <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      </div>
-
-      {/* Coming soon categories */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {COMING_SOON_CATEGORIES.map((category) => {
-          const Icon = category.icon;
-          return (
-            <div key={category.id} className="rounded-xl border border-gray-200 bg-gray-50 p-5 opacity-70">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-gray-100 border border-gray-200">
-                  <Icon className="h-4 w-4 text-gray-400" />
-                </div>
-                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-gray-200 text-gray-500">Coming Soon</span>
-              </div>
-              <h3 className="text-sm font-bold text-gray-500">{category.name}</h3>
-              <p className="text-xs text-gray-400 mt-1">{category.description}</p>
+              <h4 className="mt-3 font-bold text-brand-ink/80">{c.name}</h4>
+              <p className="mt-1 text-sm text-brand-ink/60">{c.text}</p>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

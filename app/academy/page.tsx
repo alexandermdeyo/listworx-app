@@ -1,148 +1,158 @@
-'use client';
-
 import Link from 'next/link';
-import {
-  GraduationCap,
-  Shield,
-  Calculator,
-  HardHat,
-  TrendingUp,
-  FileText,
-  ArrowRight,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowRight, BookOpen, Calculator, FileText, HardHat, Lock, Scale, Shield, TrendingUp, Wrench } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { PageShell } from '@/components/design-system';
 import { Reveal } from '@/components/motion';
 import HeroPhoto from '@/components/brand/HeroPhoto';
-import { LIB } from '@/lib/brand/photos';
 import Brushstroke from '@/components/brand/Brushstroke';
 import IroncladBadge from '@/components/site/IroncladBadge';
+import { LIB } from '@/lib/brand/photos';
+import { LEARNING_RESOURCES } from '@/lib/learning/resources';
+import { TOOLS } from '@/lib/toolbox/registry';
 
-const COURSE_CATEGORIES = [
-  {
-    icon: GraduationCap,
-    title: 'Licensing and Exam Prep',
-    description: 'State contractor license prep for all 50 states, powered by ACES, the national standard for contractor licensing and exam preparation.',
-    status: 'Available Now',
-    poweredByAces: true,
-  },
-  {
-    icon: Shield,
-    title: 'Insurance Essentials',
-    description: 'Understanding COI, liability coverage, and requirements',
-    status: 'Coming Soon',
-  },
-  {
-    icon: Calculator,
-    title: 'Accounting and Bookkeeping',
-    description: 'Job costing, invoicing, and managing contractor finances',
-    status: 'Coming Soon',
-  },
-  {
-    icon: HardHat,
-    title: 'OSHA and Jobsite Safety',
-    description: 'Safety compliance, OSHA 10/30 prep, and site protocols',
-    status: 'Coming Soon',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Marketing and Business Growth',
-    description: 'Building your brand, getting reviews, and growing referrals',
-    status: 'Coming Soon',
-  },
-  {
-    icon: FileText,
-    title: 'Legal and Contracts',
-    description: 'Contract basics, lien rights, and protecting your business',
-    status: 'Coming Soon',
-  },
+/**
+ * ListWorx Academy: the business-side education for contractors. Home of the Manual Library
+ * (the Contractor Business Playbook and the Learning Center guides), the Toolbox, and planned
+ * courses. No outside training partner is named here until one is signed (owner decision, Nov 28 2026).
+ */
+
+const PLANNED = [
+  { icon: Shield, title: 'Insurance Essentials', text: 'Certificates of insurance, liability coverage and what your trade needs.' },
+  { icon: Calculator, title: 'Bookkeeping and Job Costing', text: 'Tracking every job so you know what you actually made.' },
+  { icon: HardHat, title: 'Jobsite Safety', text: 'Safety habits and site protection that keep crews and customers safe.' },
+  { icon: TrendingUp, title: 'Marketing and Reviews', text: 'Getting found, getting reviews and turning customers into referrals.' },
+  { icon: Scale, title: 'Contracts and Getting Paid', text: 'Written estimates, change orders and payment terms that protect you.' },
+  { icon: FileText, title: 'Licensing', text: 'What licensing your trade needs where you work, and how to keep it current.' },
 ];
 
 export default function AcademyPage() {
+  const guides = LEARNING_RESOURCES.filter((r) => r.audience === 'Contractors' || r.audience === 'Everyone');
+  const toolCount = TOOLS.filter((t) => !t.audience.includes('homeowner')).length;
+
   return (
     <PageShell surface="marketing">
       <Navigation variant="light" />
 
-      {/* SECTION 1 — HERO */}
       <section className="relative isolate overflow-hidden bg-brand-navy py-14 text-white md:py-20">
         <HeroPhoto src={LIB.hvacMentor.src} position="60% 30%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
         <div className="container relative mx-auto px-4">
           <Reveal immediate delay={0}>
-            <h1 className="mb-6 max-w-2xl text-4xl font-bold md:text-6xl">We&apos;re Committed to Making You a Better Contractor.</h1>
+            <p className="lw-label mb-3 pl-[72px] md:pl-0">ListWorx Academy</p>
+            <h1 className="mb-6 max-w-2xl text-4xl font-bold md:text-6xl">Learn the business side of the trade.</h1>
           </Reveal>
           <Reveal immediate delay={100}>
-            <p className="max-w-xl text-lg text-white/85 md:text-xl">
-              ListWorx isn&apos;t just a referral network. We&apos;re building something bigger, a platform where American tradespeople get the resources, credentials, and connections they need to build a business that lasts. ListWorx Academy is part of that commitment.
+            <p className="max-w-xl text-lg text-white/90 md:text-xl">
+              You already know how to do the work. The Academy is where you learn to price it, run it and grow it: manuals written for
+              contractors, tools you can use on the job, and courses on the way.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* SECTION 2 — FEATURED PARTNER */}
+      {/* The Playbook */}
       <section className="bg-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
-          <Reveal as="div" className="max-w-4xl mx-auto rounded-2xl border-2 border-lw-rust bg-orange-50/40 p-8 md:p-12 text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-lw-rust mb-6">Official Licensing Partner</p>
-            <img src="/aces-logo.jpg" alt="American Contractors Exam Services" className="h-14 w-auto mx-auto mb-8 rounded-md bg-white p-1.5 border border-lw-rust/20" />
-            <p className="text-lg text-lw-text/80 leading-relaxed max-w-2xl mx-auto mb-8">
-              Getting licensed is the foundation of a professional contracting career. American Contractors Exam Services has spent 25 years helping contractors pass their state licensing exams, across all 50 states, with a 95% pass rate and 60,000+ contractors served. We partnered with ACES because we believe your license isn&apos;t just a requirement. It&apos;s your credential. It&apos;s what separates you from the guy who just shows up with a truck.
-              <br /><br />
-              When you get licensed through ACES and IronClad certified through ListWorx, you don&apos;t chase work anymore. Work finds you.
+        <div className="container mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-[1fr_1.1fr]">
+          <Reveal>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LIB.playbookBook.src} alt={LIB.playbookBook.alt} className="mx-auto w-full max-w-sm rounded-xl shadow-[0_24px_60px_-28px_rgba(15,35,66,0.55)]" />
+          </Reveal>
+          <Reveal delay={80}>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-orange">The Manual Library · Flagship</p>
+            <h2 className="mb-4 text-3xl font-bold text-brand-ink md:text-4xl">The Contractor Business Playbook</h2>
+            <p className="mb-4 text-lg leading-relaxed text-brand-ink/80">
+              From skilled tradesperson to successful business owner. A full-length manual on pricing, estimating, cash flow, hiring,
+              marketing and the habits that keep customers coming back, with worked examples and worksheets you can use.
             </p>
-            <IroncladBadge variant="standards" href="/ironclad" className="mx-auto mb-6 h-24" />
-            <a href="https://examprep.org" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="text-base px-8 py-6 mb-6">
-                Visit ACES
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </a>
-            <p className="text-sm text-lw-text/50">
-              ListWorx members get access to ACES courses directly inside their contractor dashboard.
+            <p className="mb-6 text-brand-ink/70">
+              The Playbook is in production now, chapter by chapter. Members will get it first, as a download and in print.
             </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/pricing" className="inline-flex items-center justify-center rounded-lg bg-brand-orange px-6 py-3 font-semibold text-white hover:bg-brand-orange-hover">
+                See membership plans <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+              <Link href="/apply" className="inline-flex items-center justify-center rounded-lg border border-brand-ink/20 px-6 py-3 font-semibold text-brand-ink hover:bg-brand-mist">
+                Join the network free
+              </Link>
+            </div>
           </Reveal>
         </div>
       </section>
 
-      {/* SECTION 3 — COURSE CATEGORIES */}
-      <section className="bg-white pb-12 md:pb-16">
-        <div className="container mx-auto px-4">
-          <Reveal as="h2" className="text-3xl md:text-5xl font-bold text-lw-text text-center mb-8">
-            What You Will Learn
+      {/* Guides */}
+      <section className="bg-brand-mist py-12 md:py-16">
+        <div className="container mx-auto max-w-6xl px-4">
+          <Reveal as="h2" className="mb-2 text-3xl font-bold text-brand-ink md:text-4xl">
+            Guides in the Manual Library
           </Reveal>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
-            {COURSE_CATEGORIES.map((category, index) => (
-              <Reveal key={category.title} delay={index * 70}>
-                <div
-                  className={`lw-hover-lift rounded-xl border p-6 flex flex-col ${
-                    category.poweredByAces ? 'border-lw-rust border-2 bg-orange-50/30' : 'border-lw-border-light bg-white'
-                  }`}
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="p-2.5 rounded-lg bg-white border border-lw-border-light">
-                      <category.icon className="h-6 w-6 text-lw-rust" />
-                    </div>
-                    <span
-                      className={`text-xs font-bold px-3 py-1 rounded-full ${
-                        category.status === 'Available Now'
-                          ? 'bg-lw-rust text-white'
-                          : 'bg-gray-200 text-gray-600'
-                      }`}
-                    >
-                      {category.status}
+          <p className="mb-8 max-w-2xl text-brand-ink/70">Short, practical manuals you can read today. Some are free for everyone, some come with Growth and Business Pro.</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {guides.map((g, i) => (
+              <Reveal key={g.slug} delay={i * 60}>
+                <Link href={`/learning-center/${g.slug}`} className="lw-hover-lift flex h-full flex-col rounded-xl border border-brand-line bg-white p-6">
+                  <div className="mb-4 flex items-start justify-between">
+                    <span className="rounded-lg bg-brand-orange/10 p-2.5">
+                      <BookOpen className="h-5 w-5 text-brand-orange" />
+                    </span>
+                    <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${g.access === 'free' ? 'bg-brand-mist text-brand-ink/70' : 'bg-brand-navy text-white'}`}>
+                      {g.access !== 'free' && <Lock className="h-3 w-3" />}
+                      {g.access === 'free' ? 'Free' : 'Growth & Business Pro'}
                     </span>
                   </div>
+                  <h3 className="mb-2 font-bold text-brand-ink">{g.title}</h3>
+                  <span className="mt-auto inline-flex items-center pt-3 text-sm font-semibold text-brand-orange">
+                    Read it <ArrowRight className="ml-1 h-4 w-4" />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+          <Link href="/learning-center" className="mt-8 inline-flex items-center font-semibold text-brand-orange hover:underline">
+            Browse the whole Learning Center <ArrowRight className="ml-1 h-4 w-4" />
+          </Link>
+        </div>
+      </section>
 
-                  {category.poweredByAces && (
-                    <span className="inline-block text-[11px] font-bold uppercase tracking-wide text-lw-rust mb-1.5">
-                      Powered by ACES
+      {/* Toolbox */}
+      <section className="bg-brand-navy py-12 text-white md:py-16">
+        <div className="container mx-auto grid max-w-6xl items-center gap-8 px-4 md:grid-cols-[1.4fr_1fr]">
+          <Reveal>
+            <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand-orange">
+              <Wrench className="h-4 w-4" /> Put it to work
+            </p>
+            <h2 className="mb-3 text-3xl font-bold md:text-4xl">The ListWorx Toolbox</h2>
+            <p className="text-lg text-white/80">
+              {toolCount} calculators, checklists and print-and-fill forms that turn what you learn into numbers and habits: labor rate,
+              break-even, job profitability, estimating, jobsite checklists and more.
+            </p>
+          </Reveal>
+          <Reveal delay={80} className="flex flex-col gap-3 sm:flex-row md:justify-end">
+            <Link href="/toolbox" className="inline-flex items-center justify-center rounded-lg bg-brand-orange px-6 py-3 font-semibold text-white hover:bg-brand-orange-hover">
+              Open the Toolbox <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Courses on the way */}
+      <section className="bg-white py-12 md:py-16">
+        <div className="container mx-auto max-w-6xl px-4">
+          <Reveal as="h2" className="mb-2 text-3xl font-bold text-brand-ink md:text-4xl">
+            Courses on the way
+          </Reveal>
+          <p className="mb-8 max-w-2xl text-brand-ink/70">The topics we hear about most from contractors. They&apos;ll be added here as each one is ready.</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {PLANNED.map((c, i) => (
+              <Reveal key={c.title} delay={i * 60}>
+                <div className="flex h-full flex-col rounded-xl border border-brand-line bg-white p-6">
+                  <div className="mb-4 flex items-start justify-between">
+                    <span className="rounded-lg border border-brand-line bg-white p-2.5">
+                      <c.icon className="h-5 w-5 text-brand-orange" />
                     </span>
-                  )}
-
-                  <h3 className="font-bold text-lw-text mb-2">{category.title}</h3>
-                  <p className="text-sm text-lw-text/60 flex-1">{category.description}</p>
+                    <span className="rounded-full bg-gray-200 px-3 py-1 text-xs font-bold text-gray-600">Coming soon</span>
+                  </div>
+                  <h3 className="mb-2 font-bold text-brand-ink">{c.title}</h3>
+                  <p className="text-sm text-brand-ink/70">{c.text}</p>
                 </div>
               </Reveal>
             ))}
@@ -150,23 +160,19 @@ export default function AcademyPage() {
         </div>
       </section>
 
-      {/* SECTION 4 — CTA */}
-      <Reveal as="section" className="bg-mkt-navy py-12 md:py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-5xl font-bold text-white mb-8">
-            Your License Is the Start. We Help You Build the Rest.
-          </h2>
-          <Link href="/apply">
-            <Button size="lg" className="text-base px-8 py-6">
-              Apply to Join
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
-          <p className="text-sm text-white/60 mt-6">
-            Already a ListWorx member? Access Academy from your contractor dashboard.
+      <section className="bg-brand-mist py-12 md:py-16">
+        <div className="container mx-auto flex max-w-4xl flex-col items-center px-4 text-center">
+          <IroncladBadge variant="standards" href="/ironclad" className="mb-6 h-24" />
+          <h2 className="mb-3 text-3xl font-bold text-brand-ink">Built on the IronClad Standards</h2>
+          <p className="mb-6 max-w-2xl text-brand-ink/75">
+            Everything in the Academy points the same direction: answer fast, price in writing, protect the customer&apos;s home and do
+            the work right. That&apos;s what the IronClad Standards ask of every ListWorx contractor.
           </p>
+          <Link href="/tools/ironclad-self-assessment" className="inline-flex items-center rounded-lg bg-brand-orange px-6 py-3 font-semibold text-white hover:bg-brand-orange-hover">
+            Take the free IronClad Self-Assessment <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
         </div>
-      </Reveal>
+      </section>
     </PageShell>
   );
 }

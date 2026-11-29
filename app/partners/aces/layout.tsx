@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation';
+import { ACES_PARTNER_ENABLED } from '@/lib/flags';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -8,5 +10,7 @@ export const metadata = pageMetadata({
 });
 
 export default function AcesPartnerLayout({ children }: { children: React.ReactNode }) {
+  // Off until ACES is a signed partner (owner decision, Nov 28 2026).
+  if (!ACES_PARTNER_ENABLED) notFound();
   return children;
 }
