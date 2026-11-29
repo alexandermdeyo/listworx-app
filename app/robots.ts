@@ -5,7 +5,7 @@ import type { MetadataRoute } from 'next';
 // Production leaves it unset and keeps the normal rules below.
 const NOINDEX = process.env.SITE_NOINDEX === 'true';
 
-const PRIVATE_PATHS = ['/admin', '/api', '/aces-demo'];
+const PRIVATE_PATHS = ['/admin', '/api', '/aces-demo', '/go/', '/partner-dashboard'];
 
 /**
  * Crawler policy (owner decision, Nov 2026):
