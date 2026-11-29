@@ -40,6 +40,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
     {
       label: 'Manual Library',
       items: [
+        ...(academyEnabled ? [{ label: 'ListWorx Academy', href: '/academy' }] : []),
         { label: 'The Contractor Business Playbook', soon: true },
         { label: 'Learning Center', href: '/learning-center' },
       ],

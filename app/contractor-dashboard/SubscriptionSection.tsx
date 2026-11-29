@@ -1104,7 +1104,7 @@ export default function SubscriptionSection({
                   {academyEnabled && (
                     <div className="flex items-start gap-2">
                       <CheckCircle className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                      <span className="text-sm text-lw-text/80">ListWorx Academy access, powered by ACES</span>
+                      <span className="text-sm text-lw-text/80">ListWorx Academy: guides, manuals and courses as they're added</span>
                     </div>
                   )}
                   {tier.unavailableFeatures?.map((feature) => (

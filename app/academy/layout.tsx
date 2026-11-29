@@ -1,9 +1,9 @@
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'ListWorx Academy: Training for Contractors',
+  title: 'ListWorx Academy: The Business Side of the Trade',
   description:
-    'Training to help contractors grow: state contractor license and exam prep powered by ACES, with insurance, bookkeeping, and business courses coming soon.',
+    'Learn the business side of contracting: the Contractor Business Playbook, practical guides, the ListWorx Toolbox, and courses on the way.',
   path: '/academy',
 });
 
