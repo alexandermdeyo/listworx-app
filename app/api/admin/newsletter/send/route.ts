@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { newsletterEmailHtml, sendNewsletterBatch, newsletterBroadcastsEnabled, NEWSLETTER_PAUSED_MESSAGE } from '@/lib/newsletter';
-import { normalizeNewsletterRole } from '@/lib/newsletter-roles';
 
 async function requireAdmin(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || '';
@@ -32,11 +31,9 @@ export async function POST(request: NextRequest) {
   const { supabase } = auth;
 
   try {
-    const { campaignId, testTo, audience } = await request.json();
-    // Each issue can be sent in a version per role (contractor, realtor, homeowner,
-    // property manager). 'all' or nothing sends to every active subscriber.
-    const role = audience && audience !== 'all' ? normalizeNewsletterRole(audience) : null;
-    if (audience && audience !== 'all' && !role) return NextResponse.json({ error: 'Unknown audience' }, { status: 400 });
+    // One newsletter, sent identical to every active subscriber. Role is only
+    // used for the welcome email and for list reporting (owner decision 2026-11-29).
+    const { campaignId, testTo } = await request.json();
     if (!campaignId) return NextResponse.json({ error: 'campaignId required' }, { status: 400 });
 
     const { data: campaign } = await supabase.from('newsletter_campaigns').select('*').eq('id', campaignId).maybeSingle();
@@ -69,9 +66,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'This campaign was already sent or is sending.' }, { status: 409 });
     }
 
-    let subQuery = supabase.from('newsletter_subscribers').select('email, unsubscribe_token').eq('active', true);
-    if (role) subQuery = subQuery.eq('role', role);
-    const { data: subscribers, error: subError } = await subQuery;
+    const { data: subscribers, error: subError } = await supabase
+      .from('newsletter_subscribers')
+      .select('email, unsubscribe_token')
+      .eq('active', true);
     if (subError || !subscribers) {
       await supabase.from('newsletter_campaigns').update({ status: 'draft' }).eq('id', campaignId);
       return NextResponse.json({ error: 'Could not load subscribers' }, { status: 500 });

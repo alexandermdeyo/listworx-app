@@ -71,13 +71,7 @@ export default function NewsletterPage() {
               One email, twice a month. Real numbers, real standards, and the contractors and partners raising the bar in Middle Tennessee.
               No spam, no selling your address, unsubscribe anytime.
             </p>
-            <ul className="mt-6 space-y-2 text-mkt-ink/75">
-              {['Contractors', 'Realtors and Property Managers', 'Homeowners'].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-lw-rust" /> A version written for {t.toLowerCase()}
-                </li>
-              ))}
-            </ul>
+
           </Reveal>
           <div id="signup" className="scroll-mt-24">
             <Reveal immediate delay={120}>

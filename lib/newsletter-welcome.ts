@@ -1,5 +1,7 @@
 /**
  * The ListWorx Insider: welcome emails, one per role, sent once on signup.
+ * The role picks the welcome email (and feeds list reporting). Issues are one
+ * newsletter sent identical to everyone.
  * Copy is word for word from "Newsletter Signup and Welcome Pack" section 2
  * (approved by Alexander 2026-11-29). Only two things are filled in here:
  * [First Name] (falls back to "there" when no name is given) and the
@@ -12,13 +14,6 @@ import type { NewsletterRole } from './newsletter-roles';
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-/** Each issue's call to action by role: contractors join, everyone else requests work. */
-export const ROLE_CTA: Record<NewsletterRole, { label: string; url: string }> = {
-  contractor: { label: 'Apply to join ListWorx', url: 'https://listworx.co/apply' },
-  realtor: { label: 'Request a contractor', url: 'https://listworx.co/request' },
-  homeowner: { label: 'Request a contractor', url: 'https://listworx.co/request' },
-  property_manager: { label: 'Request a contractor', url: 'https://listworx.co/request' },
-};
 
 const SCORECARD_URL = 'https://listworx.co/scorecard';
 const GUIDE_URL = 'https://listworx.co/blog/7-questions-before-hiring-a-contractor';
