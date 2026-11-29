@@ -9,9 +9,10 @@ import { createPortal } from 'react-dom';
  * and "Save as PDF" makes the file. No PDF software on the server.
  *
  * Free tools carry ListWorx branding (plus the company name the visitor types).
- * Paid members' PDFs carry their own logo and company name with a small
- * "ListWorx member" mark (owner decision, Nov 28 2026).
+ * Business Pro members' PDFs carry their own logo and company name with a small
+ * "ListWorx member" mark; Growth PDFs show the company name only (owner decision, Nov 28 2026).
  */
+/** `member`: true only when the viewer's plan includes their logo on PDFs (Business Pro). */
 export type DocBrand = { companyName?: string; logoUrl?: string | null; member?: boolean };
 
 export const PRINT_ROOT_ID = 'lw-print-doc';
