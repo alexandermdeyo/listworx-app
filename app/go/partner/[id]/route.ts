@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { getRequestUser } from '@/lib/server/require-admin';
 import { isBotUserAgent, isPartnerLive, normalizePlacement, safePartnerLink } from '@/lib/partners/rules';
+import { BASE_URL } from '@/lib/server/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,8 @@ export const dynamic = 'force-dynamic';
  * go back to the ListWorx home page. Counting never blocks the redirect.
  */
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  const home = new URL('/', request.url);
+  // Behind Netlify, request.url can be the internal deploy host; send people to the real site.
+  const home = new URL('/', BASE_URL);
   const id = String(params.id || '');
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.redirect(home, 302);
 
