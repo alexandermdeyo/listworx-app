@@ -47,6 +47,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
       label: 'Business Tools',
       items: [
         { label: 'Business Growth Scorecard', href: '/scorecard' },
+        { label: 'Labor Rate Calculator', href: '/tools/labor-rate' },
         { label: 'Calculators & Worksheets', soon: true },
         { label: 'Checklists & Forms', soon: true },
       ],
