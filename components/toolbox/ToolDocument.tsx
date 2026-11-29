@@ -48,7 +48,8 @@ export function DocSection({ title, children }: { title: string; children: React
 }
 
 /** Label / value rows. The last row can be shown as the total. */
-export function DocRows({ rows, totalLast }: { rows: Array<[string, string]>; totalLast?: boolean }) {
+export function DocRows({ rows, totalLast, compact }: { rows: Array<[string, string]>; totalLast?: boolean; compact?: boolean }) {
+  const py = compact ? 'py-1.5' : 'py-2';
   return (
     <table className="w-full border-collapse text-[13px]">
       <tbody>
@@ -56,8 +57,8 @@ export function DocRows({ rows, totalLast }: { rows: Array<[string, string]>; to
           const total = totalLast && i === rows.length - 1;
           return (
             <tr key={k} className={total ? 'border-t-2 border-brand-navy' : 'border-b border-brand-line'}>
-              <td className={`py-2 pr-4 ${total ? 'font-extrabold text-brand-ink' : 'text-[#3B4656]'}`}>{k}</td>
-              <td className={`py-2 text-right tabular-nums ${total ? 'text-base font-extrabold text-brand-ink' : 'font-semibold text-brand-ink'}`}>{v}</td>
+              <td className={`${py} pr-4 ${total ? 'font-extrabold text-brand-ink' : 'text-[#3B4656]'}`}>{k}</td>
+              <td className={`${py} text-right tabular-nums ${total ? 'text-base font-extrabold text-brand-ink' : 'font-semibold text-brand-ink'}`}>{v}</td>
             </tr>
           );
         })}
