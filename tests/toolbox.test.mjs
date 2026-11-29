@@ -77,19 +77,79 @@ test('markup and margin convert both ways', () => {
   assert.equal(markupToMargin(-5).ok, false);
 });
 
-test('job profitability: $10,000 job', () => {
-  const r = val(jobProfitability({ price: 10000, materials: 3000, laborHours: 40, laborCostPerHour: 50, subcontractors: 1000, equipment: 200, otherCosts: 300, overheadPct: 10, targetMarginPct: 30 }));
-  close(r.laborCost, 2000, 'labor');
-  close(r.directCosts, 6500, 'direct');
-  close(r.overhead, 1000, 'overhead');
-  close(r.grossProfit, 3500, 'gross');
-  close(r.grossMarginPct, 35, 'gross margin');
-  close(r.netProfit, 2500, 'net');
-  close(r.netMarginPct, 25, 'net margin');
-  close(r.profitPerLaborHour, 62.5, 'per hour');
+const JOB = {
+  mode: 'price', materials: 3000, laborWages: 2000, payrollBurdenPct: 20, subcontractors: 1000, equipment: 200,
+  travelFuel: 150, permits: 100, disposal: 50, otherDirect: 100, contingencyPct: 5,
+  overheadMode: 'amount', overhead: 1500, targetMarginPct: 20, price: 0, laborHours: 0,
+};
+
+test('job profitability, "what should I charge" (overhead in dollars), worked by hand', () => {
+  const r = val(jobProfitability(JOB));
+  close(r.payrollBurden, 400, 'burden = 20% of $2,000 wages');
+  close(r.laborCost, 2400, 'labor with burden');
+  close(r.directCosts, 7000, 'direct costs');
+  close(r.contingency, 350, 'contingency 5%');
+  close(r.jobCost, 7350, 'job cost');
+  close(r.recommendedPrice, 11062.5, '(7,350 + 1,500) / 0.80');
+  close(r.price, 11062.5, 'price mode prices at the recommendation');
+  close(r.overhead, 1500, 'overhead');
+  close(r.grossProfit, 3712.5, 'gross profit');
+  close(r.operatingProfit, 2212.5, 'operating profit');
+  close(r.operatingMarginPct, 20, 'operating margin hits target');
+  close(r.totalBusinessCost, 8850, 'job cost + overhead');
+  close(r.breakEvenPrice, 8850, 'break-even = job cost + overhead');
+  assert.ok(Math.abs(r.markupPct - 50.5102) < 1e-3, 'markup on job cost');
+  assert.equal(r.losesMoney, false);
+  assert.equal(r.belowTarget, false);
+  assert.equal(r.shortOfTarget, 0);
+  assert.equal(r.profitPerLaborHour, null);
+  assert.deepEqual(r.marginTable.map((m) => m.marginPct), [10, 15, 20, 25, 30, 35, 40]);
+  close(r.marginTable.find((m) => m.marginPct === 20).price, 11062.5, 'table matches');
+  // gross profit = operating profit + overhead: overhead is counted once
+  close(r.grossProfit, r.operatingProfit + r.overhead, 'no double count');
+});
+
+test('job profitability, "what will I make" (overhead as % of price), worked by hand', () => {
+  const r = val(jobProfitability({ ...JOB, mode: 'profit', overheadMode: 'percent', overhead: 15, price: 10000, laborHours: 40 }));
+  close(r.overhead, 1500, '15% of $10,000');
+  close(r.grossProfit, 2650, 'gross');
+  close(r.operatingProfit, 1150, 'operating');
+  close(r.operatingMarginPct, 11.5, 'operating margin');
+  close(r.recommendedPrice, 11307.69, '7,350 / (1 - 0.15 - 0.20)');
+  close(r.shortOfTarget, 1307.69, 'how much more to charge');
+  close(r.breakEvenPrice, 8647.06, '7,350 / 0.85');
+  close(r.profitPerLaborHour, 28.75, '1,150 / 40 hrs');
   assert.equal(r.belowTarget, true);
-  assert.equal(val(jobProfitability({ price: 1000, materials: 0, laborHours: 0, laborCostPerHour: 0, subcontractors: 0, equipment: 0, otherCosts: 0, overheadPct: 0, targetMarginPct: 0 })).profitPerLaborHour, null);
-  assert.equal(jobProfitability({ price: 0, materials: 0, laborHours: 0, laborCostPerHour: 0, subcontractors: 0, equipment: 0, otherCosts: 0, overheadPct: 0, targetMarginPct: 0 }).ok, false);
+  assert.equal(r.losesMoney, false);
+  const loss = val(jobProfitability({ ...JOB, mode: 'profit', overheadMode: 'percent', overhead: 15, price: 8000 }));
+  close(loss.operatingProfit, -550, '8,000 - 7,350 - 1,200');
+  assert.equal(loss.losesMoney, true);
+  assert.ok(loss.grossProfit > 0, 'gross profit can be positive while the job loses money after overhead');
+});
+
+test('job profitability rejects bad input instead of showing wrong numbers', () => {
+  const err = (o) => {
+    const r = jobProfitability({ ...JOB, ...o });
+    assert.equal(r.ok, false, JSON.stringify(o));
+    return r.error;
+  };
+  err({ targetMarginPct: 100 });
+  err({ overheadMode: 'percent', overhead: 100 });
+  err({ overheadMode: 'percent', overhead: 85, targetMarginPct: 20 });
+  err({ materials: -5 });
+  err({ laborWages: NaN });
+  err({ mode: 'profit', price: 0 });
+  err({ materials: 0, laborWages: 0, subcontractors: 0, equipment: 0, travelFuel: 0, permits: 0, disposal: 0, otherDirect: 0 });
+  // percent overhead: the table leaves out margins that would need 100% or more of the price
+  const r = val(jobProfitability({ ...JOB, overheadMode: 'percent', overhead: 55, targetMarginPct: 20 }));
+  assert.deepEqual(r.marginTable.map((m) => m.marginPct), [10, 15, 20, 25, 30, 35, 40]);
+  const r2 = val(jobProfitability({ ...JOB, overheadMode: 'percent', overhead: 62, targetMarginPct: 20 }));
+  assert.deepEqual(r2.marginTable.map((m) => m.marginPct), [10, 15, 20, 25, 30, 35]);
+  // zero margin and zero overhead: price = job cost
+  const z = val(jobProfitability({ ...JOB, overhead: 0, targetMarginPct: 0 }));
+  close(z.price, 7350, 'price = job cost');
+  close(z.operatingProfit, 0, 'no profit');
+  assert.equal(z.losesMoney, false);
 });
 
 test('labor rate: $25/hr employee', () => {
