@@ -133,7 +133,7 @@ export default function BrokeragePartnerPage() {
       </section>
 
       {/* ================= SOCIAL PROOF (homepage splash, hides when empty) ===== */}
-      <HomepageTrustBars />
+      <HomepageTrustBars placement="partner_page" />
 
       {/* ================= INQUIRY FORM ================= */}
       <section id="inquire" className="container mx-auto scroll-mt-24 px-4 py-12 md:py-16">

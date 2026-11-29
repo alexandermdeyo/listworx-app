@@ -21,6 +21,7 @@ import ProfileTab from './ProfileTab';
 import DocumentsTab from './DocumentsTab';
 import SettingsTab from './SettingsTab';
 import AcademyTab from './AcademyTab';
+import SupplierPartnersTab from './SupplierPartnersTab';
 import ToolboxTab from './ToolboxTab';
 import { Toaster } from '@/components/ui/toaster';
 import { formatDateOnly, daysUntilDateOnly } from '@/lib/date-only';
@@ -43,10 +44,11 @@ import {
   Zap,
   GraduationCap,
   Wrench,
+  Handshake,
 } from 'lucide-react';
 import IroncladBadge from '@/components/site/IroncladBadge';
 
-type DashboardTab = 'overview' | 'profile' | 'documents' | 'toolbox' | 'academy' | 'settings';
+type DashboardTab = 'overview' | 'profile' | 'documents' | 'toolbox' | 'partners' | 'academy' | 'settings';
 type Role =
   | 'ADMIN'
   | 'CONTRACTOR'
@@ -553,6 +555,12 @@ export default function ContractorDashboard() {
       onClick: () => setActiveTab('toolbox'),
     },
     {
+      id: 'partners',
+      label: 'Supplier Partners',
+      icon: Handshake,
+      onClick: () => setActiveTab('partners'),
+    },
+    {
       id: 'reviews',
       label: 'Reviews',
       icon: Star,
@@ -636,6 +644,7 @@ export default function ContractorDashboard() {
     activeTab === 'profile' ? 'profile' :
     activeTab === 'documents' ? 'documents' :
     activeTab === 'toolbox' ? 'toolbox' :
+    activeTab === 'partners' ? 'partners' :
     activeTab === 'academy' ? 'academy' :
     activeTab === 'settings' ? 'settings' :
     'overview';
@@ -652,6 +661,7 @@ export default function ContractorDashboard() {
         activeTab === 'profile' ? 'My Profile' :
         activeTab === 'documents' ? 'Documents' :
         activeTab === 'toolbox' ? 'Toolbox' :
+        activeTab === 'partners' ? 'Supplier Partners' :
         activeTab === 'academy' ? 'ListWorx Academy' :
         activeTab === 'settings' ? (showApplicationForm ? 'Edit Application' : 'Settings') :
         'Dashboard'
@@ -765,6 +775,7 @@ export default function ContractorDashboard() {
           )}
 
           {activeTab === 'toolbox' && <ToolboxTab />}
+          {activeTab === 'partners' && <SupplierPartnersTab />}
           {activeTab === 'academy' && academyEnabled && <AcademyTab />}
 
           {activeTab === 'settings' && (

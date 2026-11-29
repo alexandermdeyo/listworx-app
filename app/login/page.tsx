@@ -20,6 +20,7 @@ type Role =
   | 'REALTOR'
   | 'HOMEOWNER'
   | 'PROPERTY_MANAGER'
+  | 'PARTNER'
   | null;
 
 function normalizePartnerStatus(status?: string | null) {
@@ -147,6 +148,11 @@ export default function LoginPage() {
 
       if (role === 'ADMIN') {
         window.location.href = '/admin/crm';
+        return;
+      }
+
+      if (role === 'PARTNER') {
+        window.location.href = '/partner-dashboard';
         return;
       }
 

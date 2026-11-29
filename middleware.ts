@@ -7,6 +7,7 @@ type Role =
   | 'REALTOR'
   | 'HOMEOWNER'
   | 'PROPERTY_MANAGER'
+  | 'PARTNER'
   | null;
 
 function isRequestor(role: Role) {
@@ -25,7 +26,8 @@ function normalizeRole(role?: string | null): Role {
     normalized === 'CONTRACTOR' ||
     normalized === 'REALTOR' ||
     normalized === 'HOMEOWNER' ||
-    normalized === 'PROPERTY_MANAGER'
+    normalized === 'PROPERTY_MANAGER' ||
+    normalized === 'PARTNER'
   ) {
     return normalized as Role;
   }
@@ -107,6 +109,7 @@ export async function middleware(req: NextRequest) {
     '/contractor-dashboard',
     '/requestor-dashboard',
     '/billing',
+    '/partner-dashboard',
   ];
 
   const isProtected = protectedRoutes.some((route) => path.startsWith(route));
@@ -146,6 +149,15 @@ export async function middleware(req: NextRequest) {
       contractorStatus: contractorStatus || null,
       contractorDestination,
     });
+  }
+
+  if (path.startsWith('/partner-dashboard') && !user) {
+    // Partners sign in with an emailed link, not a password.
+    return NextResponse.redirect(new URL('/partner-portal', req.url));
+  }
+
+  if (path.startsWith('/partner-dashboard') && role !== 'PARTNER' && role !== 'ADMIN') {
+    return NextResponse.redirect(new URL('/', req.url));
   }
 
   if (isProtected && !user) {

@@ -33,6 +33,7 @@ import IroncladBadge from '@/components/site/IroncladBadge';
 import { useAcademyEnabled } from '@/lib/useAcademyEnabled';
 import MembershipComparison from '@/components/membership/MembershipComparison';
 import FaqSection from '@/components/site/FaqSection';
+import HomepageTrustBars from '@/components/site/HomepageTrustBars';
 import Brushstroke from '@/components/brand/Brushstroke';
 
 const CONTRACTOR_FAQS = [
@@ -782,6 +783,9 @@ export default function ContractorsPage() {
         variant="inline"
         headline="Sound like a fit? It's free to apply, and takes just a few minutes."
       />
+
+      {/* ================= PARTNERS (logo strip, hidden until partners are added) ================= */}
+      <HomepageTrustBars placement="contractors" partnersOnly partnersTitle="Partners who support ListWorx contractors" />
 
       {/* ================= FAQ ================= */}
       <FaqSection

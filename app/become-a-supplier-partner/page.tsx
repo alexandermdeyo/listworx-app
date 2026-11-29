@@ -7,7 +7,7 @@ import { PageShell } from '@/components/design-system';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import PartnerInquiryForm from '@/components/site/PartnerInquiryForm';
-import HomepageTrustBars from '@/components/site/HomepageTrustBars';
+import PartnerCards from '@/components/partners/PartnerCards';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Become a Supplier Partner | ListWorx',
@@ -121,8 +121,11 @@ export default function SupplierPartnerPage() {
         </div>
       </section>
 
-      {/* ================= SOCIAL PROOF (homepage splash, hides when empty) ===== */}
-      <HomepageTrustBars />
+      {/* ================= CURRENT PARTNERS (cards, hidden until partners are added) ===== */}
+      <PartnerCards
+        title="Current ListWorx partners"
+        intro="These businesses support ListWorx contractors with products, services and member perks."
+      />
 
       {/* ================= INQUIRY FORM ================= */}
       <section id="inquire" className="container mx-auto scroll-mt-24 px-4 py-12 md:py-16">

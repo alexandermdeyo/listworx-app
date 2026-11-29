@@ -1,16 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
+import { isPartnerLive, normalizePartnerType as normalizeType } from '@/lib/partners/rules';
 
+// Public: no contact details or member discount codes (those live in
+// promo_partner_private and are only shown to signed-in contractors).
 const PUBLIC_COLUMNS =
-  'id, name, logo_url, link_url, is_featured, display_order, partner_type';
+  'id, name, logo_url, link_url, is_featured, display_order, partner_type, description, category, member_perk, trades, is_visible, starts_at, ends_at';
 const ADMIN_COLUMNS =
-  'id, name, logo_url, link_url, is_visible, is_featured, display_order, partner_type, created_at, updated_at';
+  'id, name, logo_url, link_url, is_visible, is_featured, display_order, partner_type, description, category, member_perk, trades, starts_at, ends_at, created_at, updated_at';
 
-const PARTNER_TYPES = ['supplier', 'brokerage', 'other'] as const;
-const normalizeType = (v: unknown) =>
-  PARTNER_TYPES.includes(String(v) as (typeof PARTNER_TYPES)[number])
-    ? (String(v) as (typeof PARTNER_TYPES)[number])
-    : 'other';
+const text = (v: unknown, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) || null : null);
+const dateOrNull = (v: unknown) => {
+  if (!v) return null;
+  const d = new Date(String(v));
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+};
+const tradesList = (v: unknown) =>
+  Array.isArray(v) ? Array.from(new Set(v.map((t) => String(t).trim()).filter(Boolean))).slice(0, 40) : [];
+
+/** Optional fields shared by create and update. */
+function detailFields(raw: Record<string, any>) {
+  const out: Record<string, unknown> = {};
+  if ('description' in raw) out.description = text(raw.description, 400);
+  if ('category' in raw) out.category = text(raw.category, 80);
+  if ('member_perk' in raw) out.member_perk = text(raw.member_perk, 200);
+  if ('trades' in raw) out.trades = tradesList(raw.trades);
+  if ('starts_at' in raw) out.starts_at = dateOrNull(raw.starts_at);
+  if ('ends_at' in raw) out.ends_at = dateOrNull(raw.ends_at);
+  return out;
+}
+
+async function savePrivate(supabase: ReturnType<typeof createSupabaseAdminClient>, id: string, raw: Record<string, any>) {
+  if (!('perk_code' in raw) && !('contact_name' in raw) && !('contact_email' in raw)) return;
+  const row: Record<string, unknown> = { partner_id: id, updated_at: new Date().toISOString() };
+  if ('perk_code' in raw) row.perk_code = text(raw.perk_code, 80);
+  if ('contact_name' in raw) row.contact_name = text(raw.contact_name, 120);
+  if ('contact_email' in raw) row.contact_email = text(raw.contact_email, 200)?.toLowerCase() || null;
+  await supabase.from('promo_partner_private').upsert(row, { onConflict: 'partner_id' });
+}
 
 /**
  * Confirms the caller is an admin via the `Authorization: Bearer <access_token>`
@@ -55,7 +82,39 @@ export async function GET(request: NextRequest) {
         .order('display_order', { ascending: true })
         .order('created_at', { ascending: true });
       if (error) throw error;
-      return NextResponse.json({ partners: data || [] });
+      const ids = (data || []).map((p: any) => p.id);
+      const since = new Date(Date.now() - 30 * 86400000).toISOString();
+      const [{ data: priv }, { data: logins }] = ids.length
+        ? await Promise.all([
+            supabase.from('promo_partner_private').select('*').in('partner_id', ids),
+            supabase.from('promo_partner_users').select('partner_id, user_id').in('partner_id', ids),
+          ])
+        : [{ data: [] }, { data: [] }];
+      // Exact counts per partner (not row downloads, which cap at 1,000).
+      const counts = await Promise.all(
+        ids.map(async (pid: string) => {
+          const [all, recent] = await Promise.all([
+            supabase.from('promo_partner_clicks').select('id', { count: 'exact', head: true }).eq('partner_id', pid),
+            supabase.from('promo_partner_clicks').select('id', { count: 'exact', head: true }).eq('partner_id', pid).gte('clicked_at', since),
+          ]);
+          return [pid, { total: all.count || 0, recent: recent.count || 0 }] as const;
+        }),
+      );
+      const countMap = new Map(counts);
+      const partners = (data || []).map((p: any) => {
+        const pr = (priv || []).find((x: any) => x.partner_id === p.id) || {};
+        return {
+          ...p,
+          perk_code: pr.perk_code || '',
+          contact_name: pr.contact_name || '',
+          contact_email: pr.contact_email || '',
+          clicks_total: countMap.get(p.id)?.total || 0,
+          clicks_30d: countMap.get(p.id)?.recent || 0,
+          login_count: (logins || []).filter((l: any) => l.partner_id === p.id).length,
+          is_live: isPartnerLive(p),
+        };
+      });
+      return NextResponse.json({ partners });
     }
 
     const supabase = createSupabaseAdminClient();
@@ -69,7 +128,10 @@ export async function GET(request: NextRequest) {
       .order('display_order', { ascending: true })
       .order('created_at', { ascending: true });
     if (error) throw error;
-    return NextResponse.json({ partners: data || [] });
+    const partners = (data || [])
+      .filter((p: any) => isPartnerLive(p))
+      .map(({ is_visible, starts_at, ends_at, ...p }: any) => p);
+    return NextResponse.json({ partners }, { headers: { 'Cache-Control': 'public, max-age=60' } });
   } catch {
     // Fail closed — the homepage section renders nothing on an empty list.
     return NextResponse.json({ partners: [] }, { status: 200 });
@@ -97,11 +159,13 @@ export async function POST(request: NextRequest) {
       is_featured: Boolean(body.is_featured),
       display_order: Number.isFinite(body.display_order) ? Math.trunc(body.display_order) : 0,
       partner_type: normalizeType(body.partner_type),
+      ...detailFields(body),
     })
     .select(ADMIN_COLUMNS)
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await savePrivate(supabase, data.id, body);
   return NextResponse.json(data, { status: 201 });
 }
 
@@ -123,6 +187,7 @@ export async function PATCH(request: NextRequest) {
   if ('display_order' in raw && Number.isFinite(raw.display_order)) {
     updates.display_order = Math.trunc(raw.display_order);
   }
+  Object.assign(updates, detailFields(raw));
 
   const { data, error } = await supabase
     .from('promo_partners')
@@ -132,6 +197,7 @@ export async function PATCH(request: NextRequest) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await savePrivate(supabase, id, raw);
   return NextResponse.json(data);
 }
 

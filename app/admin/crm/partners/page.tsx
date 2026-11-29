@@ -27,12 +27,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Navigation from '@/components/Navigation';
 import Link from 'next/link';
+import { PartnerLogins, PendingPartnerEdits } from './PartnerPanels';
+import { PARTNER_CATEGORIES } from '@/lib/partners/rules';
 
-type PartnerType = 'supplier' | 'brokerage' | 'other';
+type PartnerType = 'supplier' | 'brokerage' | 'media' | 'other';
 
 const PARTNER_TYPE_OPTIONS: { value: PartnerType; label: string }[] = [
   { value: 'supplier', label: 'Supplier' },
   { value: 'brokerage', label: 'Brokerage' },
+  { value: 'media', label: 'Media' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -45,9 +48,24 @@ interface PromoPartner {
   is_featured: boolean;
   display_order: number;
   partner_type: PartnerType;
+  description: string | null;
+  category: string | null;
+  member_perk: string | null;
+  trades: string[];
+  starts_at: string | null;
+  ends_at: string | null;
+  perk_code: string;
+  contact_name: string;
+  contact_email: string;
+  clicks_total: number;
+  clicks_30d: number;
+  login_count: number;
+  is_live: boolean;
   created_at: string;
   updated_at: string;
 }
+
+const toDateInput = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 
 const EMPTY_FORM = {
   name: '',
@@ -57,6 +75,15 @@ const EMPTY_FORM = {
   is_featured: false,
   display_order: 0,
   partner_type: 'other' as PartnerType,
+  description: '',
+  category: '',
+  member_perk: '',
+  perk_code: '',
+  trades: [] as string[],
+  starts_at: '',
+  ends_at: '',
+  contact_name: '',
+  contact_email: '',
 };
 
 export default function AdminPartnersPage() {
@@ -75,6 +102,17 @@ export default function AdminPartnersPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [tradeOptions, setTradeOptions] = useState<string[]>([]);
+  const [openLogins, setOpenLogins] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from('categories')
+      .select('name')
+      .order('name')
+      .then(({ data }) => setTradeOptions((data || []).map((c: any) => c.name).filter(Boolean)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     checkAuth();
@@ -155,6 +193,15 @@ export default function AdminPartnersPage() {
       is_featured: p.is_featured,
       display_order: p.display_order,
       partner_type: p.partner_type || 'other',
+      description: p.description || '',
+      category: p.category || '',
+      member_perk: p.member_perk || '',
+      perk_code: p.perk_code || '',
+      trades: p.trades || [],
+      starts_at: toDateInput(p.starts_at),
+      ends_at: toDateInput(p.ends_at),
+      contact_name: p.contact_name || '',
+      contact_email: p.contact_email || '',
     });
     setEditingId(p.id);
     setShowForm(true);
@@ -185,6 +232,16 @@ export default function AdminPartnersPage() {
         is_featured: form.is_featured,
         display_order: Number(form.display_order) || 0,
         partner_type: form.partner_type,
+        description: form.description,
+        category: form.category,
+        member_perk: form.member_perk,
+        perk_code: form.perk_code,
+        trades: form.trades,
+        // Dates are whole days in Central time: start at the beginning, end at the end of the day.
+        starts_at: form.starts_at ? `${form.starts_at}T00:00:00-06:00` : null,
+        ends_at: form.ends_at ? `${form.ends_at}T23:59:59-06:00` : null,
+        contact_name: form.contact_name,
+        contact_email: form.contact_email,
       };
       const res = await fetch('/api/promo-partners', {
         method: editingId ? 'PATCH' : 'POST',
@@ -427,6 +484,79 @@ export default function AdminPartnersPage() {
                 </div>
               </div>
 
+              {/* Details shown on partner cards and the contractor dashboard */}
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-1.5 block">
+                  What they offer <span className="text-zinc-600 font-normal">(one or two sentences, shown on cards)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={400}
+                  value={form.description}
+                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust"
+                />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Category (dashboard filter)</label>
+                  <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust">
+                    <option value="">Choose…</option>
+                    {PARTNER_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Member perk <span className="text-zinc-600 font-normal">(public, e.g. 10% off paint)</span></label>
+                  <input value={form.member_perk} maxLength={200} onChange={(e) => setForm((f) => ({ ...f, member_perk: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust" />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Discount code <span className="text-zinc-600 font-normal">(only active contractors see it)</span></label>
+                  <input value={form.perk_code} maxLength={80} onChange={(e) => setForm((f) => ({ ...f, perk_code: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Starts</label>
+                    <input type="date" value={form.starts_at} onChange={(e) => setForm((f) => ({ ...f, starts_at: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Ends <span className="text-zinc-600 font-normal">(comes down after)</span></label>
+                    <input type="date" value={form.ends_at} onChange={(e) => setForm((f) => ({ ...f, ends_at: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust" />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Contact name <span className="text-zinc-600 font-normal">(private)</span></label>
+                  <input value={form.contact_name} onChange={(e) => setForm((f) => ({ ...f, contact_name: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust" />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-1.5 block">Contact email <span className="text-zinc-600 font-normal">(private)</span></label>
+                  <input type="email" value={form.contact_email} onChange={(e) => setForm((f) => ({ ...f, contact_email: e.target.value }))} className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust" />
+                </div>
+              </div>
+              {tradeOptions.length > 0 && (
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-1.5 block">
+                    Trades they serve <span className="text-zinc-600 font-normal">(shown first to contractors in these trades)</span>
+                  </label>
+                  <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-lw-dark-border p-2">
+                    {tradeOptions.map((t) => {
+                      const on = form.trades.includes(t);
+                      return (
+                        <button
+                          type="button"
+                          key={t}
+                          onClick={() => setForm((f) => ({ ...f, trades: on ? f.trades.filter((x) => x !== t) : [...f.trades, t] }))}
+                          className={`rounded-full border px-2.5 py-1 text-xs ${on ? 'border-lw-rust bg-lw-rust text-white' : 'border-lw-dark-border text-zinc-400 hover:text-white'}`}
+                        >
+                          {t}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Toggles */}
               <div className="flex flex-wrap gap-6 pt-1">
                 <label className="flex items-center gap-3 cursor-pointer">
@@ -460,6 +590,8 @@ export default function AdminPartnersPage() {
             </div>
           </div>
         )}
+
+        <PendingPartnerEdits token={token} onApplied={() => loadPartners()} />
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-8">
@@ -538,6 +670,17 @@ export default function AdminPartnersPage() {
                       {p.link_url}
                     </a>
                   )}
+                  <p className="mt-1 text-xs text-zinc-400">
+                    <span className="font-semibold text-white">{p.clicks_30d}</span> clicks in 30 days ·{' '}
+                    <span className="font-semibold text-white">{p.clicks_total}</span> all time
+                    {p.is_visible && !p.is_live && <span className="ml-2 text-amber-400">Outside its start/end dates</span>}
+                    {p.ends_at && <span className="ml-2 text-zinc-500">Ends {new Date(p.ends_at).toLocaleDateString()}</span>}
+                    {' · '}
+                    <button onClick={() => setOpenLogins(openLogins === p.id ? null : p.id)} className="text-lw-rust hover:underline">
+                      {p.login_count ? `${p.login_count} dashboard login${p.login_count > 1 ? 's' : ''}` : 'Invite to dashboard'}
+                    </button>
+                  </p>
+                  {openLogins === p.id && <PartnerLogins partnerId={p.id} token={token} />}
                 </div>
 
                 {/* actions */}

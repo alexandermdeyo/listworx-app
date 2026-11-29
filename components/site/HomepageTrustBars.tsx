@@ -20,7 +20,17 @@ interface LogoItem {
  * reduced motion — see .lw-marquee in globals.css). A row is hidden when it has
  * no logos; the whole section is hidden when both are empty.
  */
-export default function HomepageTrustBars() {
+export default function HomepageTrustBars({
+  placement = 'home',
+  partnersOnly = false,
+  partnersTitle = 'Our partners',
+}: {
+  /** Where this strip is, so partner clicks are counted by page. */
+  placement?: 'home' | 'contractors' | 'partner_page' | 'other';
+  /** Hide the featured-contractors row (e.g. on the contractor page). */
+  partnersOnly?: boolean;
+  partnersTitle?: string;
+} = {}) {
   const [partners, setPartners] = useState<LogoItem[]>([]);
   const [pros, setPros] = useState<LogoItem[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -28,7 +38,7 @@ export default function HomepageTrustBars() {
   useEffect(() => {
     Promise.allSettled([
       fetch('/api/promo-partners').then((r) => r.json()),
-      fetch('/api/featured-contractors').then((r) => r.json()),
+      partnersOnly ? Promise.resolve({ contractors: [] }) : fetch('/api/featured-contractors').then((r) => r.json()),
     ]).then(([p, c]) => {
       if (p.status === 'fulfilled' && Array.isArray(p.value?.partners)) {
         setPartners(
@@ -36,11 +46,12 @@ export default function HomepageTrustBars() {
             id: String(x.id),
             name: x.name ?? '',
             logo_url: x.logo_url,
-            link_url: x.link_url ?? null,
+            // Partner clicks go through the counter, then on to their website.
+            link_url: x.link_url ? `/go/partner/${x.id}?from=${placement}` : null,
           })),
         );
       }
-      if (c.status === 'fulfilled' && Array.isArray(c.value?.contractors)) {
+      if (!partnersOnly && c.status === 'fulfilled' && Array.isArray(c.value?.contractors)) {
         setPros(
           c.value.contractors.map((x: any) => ({
             id: String(x.id),
@@ -52,7 +63,7 @@ export default function HomepageTrustBars() {
       }
       setLoaded(true);
     });
-  }, []);
+  }, [placement, partnersOnly]);
 
   if (!loaded || (partners.length === 0 && pros.length === 0)) {
     return null;
@@ -64,7 +75,7 @@ export default function HomepageTrustBars() {
         {partners.length > 0 && (
           <Reveal className={pros.length > 0 ? 'mb-12' : ''}>
             <p className="mb-6 text-center text-xs font-semibold uppercase tracking-widest text-mkt-ink/50">
-              Trusted by local businesses across Tennessee
+              {partnersTitle}
             </p>
             <LogoMarquee items={partners} durationSeconds={Math.max(24, partners.length * 6)} />
           </Reveal>
@@ -110,7 +121,7 @@ function LogoMarquee({
             key={key}
             href={it.link_url}
             target="_blank"
-            rel="noreferrer noopener nofollow"
+            rel="noopener nofollow sponsored"
             className="inline-flex shrink-0"
             aria-label={it.name}
           >
