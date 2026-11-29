@@ -74,7 +74,7 @@ export default function PricingPage() {
             anytime.
           </p>
           <MembershipComparison
-            ctaFor={(id) => ({ href: '/apply', label: id === 'network' ? 'Join free' : id === 'growth' ? 'Apply for Growth' : 'Apply for Business Pro' })}
+            ctaFor={(id) => ({ href: `/apply?plan=${id}`, label: id === 'network' ? 'Join free' : id === 'growth' ? 'Apply for Growth' : 'Apply for Business Pro' })}
           />
           <IronCladCallout
             tone="dark"

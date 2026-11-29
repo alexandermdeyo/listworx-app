@@ -20,6 +20,9 @@ import Brushstroke from '@/components/brand/Brushstroke';
 import HeroPhoto from '@/components/brand/HeroPhoto';
 import { LIB } from '@/lib/brand/photos';
 import IroncladBadge from '@/components/site/IroncladBadge';
+import PlanPicker from '@/components/membership/PlanPicker';
+import { MEMBERSHIP_PLANS, type MembershipTierId } from '@/lib/membership/benefits';
+import { normalizePlan, isPaidPlan } from '@/lib/membership/admin-plan';
 
 export type FounderSelection = {
   tierId: string;
@@ -107,6 +110,30 @@ export default function ApplyPage() {
   const [state, setState] = useState<AuthenticatedContractorState | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [founderSelection, setFounderSelection] = useState<FounderSelection | null>(null);
+  const [chosenPlan, setChosenPlan] = useState<MembershipTierId | null>(null);
+  const [savingPlan, setSavingPlan] = useState<MembershipTierId | null>(null);
+  const [planError, setPlanError] = useState('');
+  const [startingCheckout, setStartingCheckout] = useState(false);
+
+  const savePlan = useCallback(async (plan: MembershipTierId) => {
+    setPlanError('');
+    setSavingPlan(plan);
+    try {
+      const res = await fetch('/api/contractor/plan-choice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not save your plan.');
+      setChosenPlan(plan);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: any) {
+      setPlanError(err.message || 'Could not save your plan.');
+    } finally {
+      setSavingPlan(null);
+    }
+  }, []);
 
   useEffect(() => {
     setFounderSelection(readFounderSelection(searchParams));
@@ -115,6 +142,34 @@ export default function ApplyPage() {
   const refreshFromApplication = useCallback(() => {
     setReloadTick((prev) => prev + 1);
   }, []);
+
+  // After the application is saved: a paid plan goes straight to Stripe so
+  // everything is done in one sitting. Free Network just finishes.
+  const afterApplication = useCallback(async () => {
+    if (!isPaidPlan(chosenPlan) || !state?.userId) {
+      refreshFromApplication();
+      return;
+    }
+    setStartingCheckout(true);
+    setPlanError('');
+    try {
+      const { data: profile } = await supabase.from('contractor_profiles').select('id').eq('user_id', state.userId).maybeSingle();
+      if (!profile?.id) throw new Error('Your application was saved, but we could not start payment.');
+      const plan = MEMBERSHIP_PLANS.find((p) => p.id === chosenPlan)!;
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contractorId: profile.id, tierId: plan.id, tierName: plan.name, billingPeriod: 'monthly' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) throw new Error(data.error || 'Could not start payment.');
+      window.location.assign(data.url);
+    } catch (err: any) {
+      setStartingCheckout(false);
+      setPlanError(`${err.message || 'Could not start payment.'} Your application is saved. You can pay from your dashboard, or email adeyo@listworx.co.`);
+      setTimeout(refreshFromApplication, 6000);
+    }
+  }, [chosenPlan, state?.userId, supabase, refreshFromApplication]);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,7 +185,8 @@ export default function ApplyPage() {
         if (!user?.id) {
           // No account yet — creating one is step 1. Send them straight to the
           // contractor create-account page instead of a scroll-to-a-card dance.
-          window.location.replace('/contractor-portal?intent=apply');
+          const wanted = normalizePlan(new URLSearchParams(window.location.search).get('plan'));
+          window.location.replace(`/contractor-portal?intent=apply${wanted ? `&plan=${wanted}` : ''}`);
           return;
         }
 
@@ -204,6 +260,13 @@ export default function ApplyPage() {
         }
 
         if (!cancelled) {
+          const fromUrl = normalizePlan(new URLSearchParams(window.location.search).get('plan'));
+          const saved = normalizePlan(user.user_metadata?.chosen_plan);
+          if (fromUrl && fromUrl !== saved) {
+            void savePlan(fromUrl);
+          } else {
+            setChosenPlan(saved);
+          }
           setState({
             userId: user.id,
             userEmail: user.email || '',
@@ -225,7 +288,7 @@ export default function ApplyPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadTick, supabase]);
+  }, [reloadTick, supabase, savePlan]);
 
   const scrollToForm = () => {
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -346,6 +409,45 @@ export default function ApplyPage() {
           </div>
         ) : !state ? null : (
           <div>
+            {planError && (
+              <Alert className="mb-6 border-red-200 bg-red-50">
+                <AlertCircle className="h-4 w-4 text-red-600" />
+                <AlertDescription className="text-red-700">{planError}</AlertDescription>
+              </Alert>
+            )}
+            {startingCheckout ? (
+              <div className="lw-card-light mx-auto max-w-xl p-8 text-center">
+                <Loader2 className="mx-auto h-8 w-8 animate-spin text-lw-rust" />
+                <p className="mt-4 font-semibold text-mkt-ink">Application saved. Taking you to secure payment...</p>
+              </div>
+            ) : !chosenPlan && !state.existingProfile ? (
+              <Reveal className="bg-lw-surface-card rounded-2xl border border-lw-border-light p-6 sm:p-8 shadow-sm">
+                <PlanPicker selected={chosenPlan} saving={savingPlan} onPick={savePlan} />
+              </Reveal>
+            ) : (
+            <>
+            {chosenPlan && !state.existingProfile && (
+              <Reveal className="mb-6 rounded-xl border border-lw-rust/40 bg-lw-rust/5 px-5 py-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-lw-rust">Step 2 of 2: Your application</p>
+                    <p className="text-sm text-lw-text mt-1">
+                      Membership: <span className="font-semibold">{MEMBERSHIP_PLANS.find((p) => p.id === chosenPlan)?.name}</span>{' '}
+                      {isPaidPlan(chosenPlan)
+                        ? `(${MEMBERSHIP_PLANS.find((p) => p.id === chosenPlan)?.priceLabel}/mo, you pay when you submit)`
+                        : '(free, no credit card)'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setChosenPlan(null)}
+                    className="text-xs text-lw-rust underline underline-offset-2 whitespace-nowrap self-start sm:self-center"
+                  >
+                    Change plan
+                  </button>
+                </div>
+              </Reveal>
+            )}
             {founderSelection && (
                 <Reveal className="mb-6 rounded-xl border border-lw-rust/40 bg-lw-rust/5 px-5 py-4">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -379,9 +481,11 @@ export default function ApplyPage() {
                 userEmail={state.userEmail}
                 existingProfile={state.existingProfile}
                 founderSelection={founderSelection ?? undefined}
-                onSuccess={refreshFromApplication}
+                onSuccess={afterApplication}
               />
             </Reveal>
+            </>
+            )}
           </div>
         )}
       </div>

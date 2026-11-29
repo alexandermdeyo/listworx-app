@@ -48,7 +48,12 @@ export async function POST(request: NextRequest) {
       .eq('id', contractorId)
       .maybeSingle();
     const status = String(statusRow?.partner_status || '');
-    if (!['approved', 'active'].includes(status)) {
+    // A new applicant may pay for the plan they picked as the last step of
+    // applying (Nov 29 2026). Payment still never activates them: the webhook
+    // only activates approved contractors, and approval activates a paid
+    // applicant. Add-ons stay limited to approved or active contractors.
+    const applyingForPlan = !isAddOn && !isFounderActivation && ['applied', 'under_review'].includes(status);
+    if (!['approved', 'active'].includes(status) && !applyingForPlan) {
       return NextResponse.json(
         {
           error: !status

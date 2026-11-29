@@ -51,7 +51,7 @@ test('welcome copy: free, no per-lead fees, max 3 contractors, trust and integri
   assert.ok(html.includes('.kit-tile{display:block!important'), 'tiles stack on phones');
 });
 
-test('sent once per contractor after activation; approval flow untouched', () => {
+test('sent once per contractor after activation, including approval that activates (Nov 29 2026)', () => {
   const helper = readFileSync('lib/server/badge-kit-email.ts', 'utf8');
   assert.ok(helper.includes(".eq('action', BADGE_KIT_SENT_ACTION)") && helper.includes("from('audit_logs').insert"));
   assert.ok(helper.includes("profile.partner_status !== 'active'"));
@@ -59,5 +59,8 @@ test('sent once per contractor after activation; approval flow untouched', () =>
   assert.ok(free.includes('await sendBadgeKitEmailOnce(admin, profile.id);'));
   const hook = readFileSync('app/api/stripe-webhook/route.ts', 'utf8');
   assert.equal((hook.match(/await sendBadgeKitEmailOnce\(getSupabase\(\), contractorId\);/g) || []).length, 2);
-  assert.ok(!readFileSync('app/api/approve-application/route.ts', 'utf8').includes('badge'));
+  // Approval activates free-Network and already-paid applicants and sends the
+  // welcome kit instead of the "choose your membership" email.
+  const approve = readFileSync('app/api/approve-application/route.ts', 'utf8');
+  assert.ok(approve.includes('if (activatedOn) {') && approve.includes('await sendBadgeKitEmailOnce(supabaseAdmin, contractorProfileId);'));
 });

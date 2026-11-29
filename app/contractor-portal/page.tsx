@@ -332,7 +332,9 @@ export default function ContractorPortalPage() {
         chosenDestination: '/apply',
         redirectTarget,
       });
-      window.location.assign('/apply');
+      // Keep the plan picked on the pricing page; /apply asks for one if missing.
+      const pickedPlan = (searchParams.get('plan') || '').replace(/[^a-z_]/g, '');
+      window.location.assign(pickedPlan ? `/apply?plan=${pickedPlan}` : '/apply');
       return;
     } catch (err: any) {
       setError(err.message || 'An error occurred');

@@ -149,6 +149,23 @@ async function resolveTierId(tierSlugOrId: string): Promise<string | null> {
 
 /** A payment arrived from a contractor an administrator has not approved (or has paused). */
 async function notifyAdminOfUnapprovedPayment(contractorId: string, partnerStatus: string | null | undefined, source: string) {
+  const status = String(partnerStatus || '').toLowerCase();
+  if (status === 'applied' || status === 'under_review') {
+    // Expected since Nov 29 2026: applicants pay for their chosen plan as the
+    // last step of applying. Approving them activates the paid plan.
+    await notifyAdmin(
+      'ListWorx: new applicant paid for their membership',
+      brandedEmail({
+        kicker: 'Admin, billing',
+        title: 'Applicant paid, waiting for your review',
+        body: `<p>A new applicant paid for their membership (${source}) as part of applying. They are not getting referrals yet.</p>
+               <p>Approving them in the CRM activates their paid plan right away. If you do not approve them, refund the payment in Stripe.</p>${detailRows([['Contractor ID', contractorId]])}`,
+        ctaLabel: 'Review applications',
+        ctaHref: `${SITE_BASE}/admin/crm/applications`,
+      })
+    );
+    return;
+  }
   await notifyAdmin(
     `ListWorx: payment received from a contractor who is "${partnerStatus || 'unknown'}"`,
     brandedEmail({
