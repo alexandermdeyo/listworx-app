@@ -8,6 +8,7 @@ import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import PartnerInquiryForm from '@/components/site/PartnerInquiryForm';
 import PartnerCards from '@/components/partners/PartnerCards';
+import PartnerPricing from '@/components/partners/PartnerPricing';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Become a Supplier Partner | ListWorx',
@@ -53,12 +54,19 @@ export default function SupplierPartnerPage() {
             </Reveal>
             <Reveal immediate delay={120}>
               <div className="mt-8">
-                <Link href="#inquire">
-                  <Button size="lg" className="bg-lw-rust text-white hover:bg-lw-rust-hover">
-                    Get in touch
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="#inquire">
+                    <Button size="lg" className="bg-lw-rust text-white hover:bg-lw-rust-hover">
+                      Become a Partner
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link href="#pricing">
+                    <Button size="lg" variant="outline" className="border-2 border-lw-rust bg-transparent text-lw-rust hover:bg-lw-rust/10">
+                      See pricing
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -106,18 +114,15 @@ export default function SupplierPartnerPage() {
         </div>
       </section>
 
-      {/* ================= PRICING TEASER + CONDITION ================= */}
-      <section className="border-y border-zinc-200 bg-lw-light-bg py-12 md:py-14">
+      {/* ================= PARTNER PRICING (approved 2026-11-29) ================= */}
+      <PartnerPricing />
+
+      {/* ================= CONDITION ================= */}
+      <section className="py-8">
         <div className="container mx-auto max-w-3xl px-4 text-center">
-          <Reveal>
-            <p className="text-2xl font-bold tracking-tight text-mkt-ink md:text-3xl">
-              Founding Supplier pricing available for a limited number of partners.
-            </p>
-            <p className="mx-auto mt-4 max-w-2xl text-mkt-ink/70">
-              Partners display ListWorx materials at their location. It&apos;s part of being a
-              partner, not an add-on.
-            </p>
-          </Reveal>
+          <p className="text-mkt-ink/70">
+            Partners display ListWorx materials at their location. It&apos;s part of being a partner, not an add-on.
+          </p>
         </div>
       </section>
 

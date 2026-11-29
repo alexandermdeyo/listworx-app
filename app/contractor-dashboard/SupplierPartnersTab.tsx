@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, ExternalLink, Sparkles, Star, Tag, CircleCheck as Check } from 'lucide-react';
 import { PARTNER_TYPE_LABELS, type PartnerType } from '@/lib/partners/rules';
+import { PartnerPackageCard } from '@/components/partners/PartnerPricing';
 
 type DashPartner = {
   id: string;
@@ -171,6 +172,17 @@ export default function SupplierPartnersTab() {
           )}
         </>
       )}
+
+      <section className="grid items-start gap-6 rounded-2xl border border-brand-line bg-white p-6 md:grid-cols-[1fr_1.2fr] md:p-8">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">Know a great supplier?</p>
+          <h3 className="mt-2 text-xl font-bold text-brand-ink">Your suppliers can partner with ListWorx too</h3>
+          <p className="mt-2 text-sm leading-relaxed text-brand-ink/70">
+            The suppliers you already buy from can put their business in front of ListWorx contractors, with member perks for you. Send them this.
+          </p>
+        </div>
+        <PartnerPackageCard compact />
+      </section>
     </div>
   );
 }
