@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOOLS, checkToolAccess, dashboardTools, menuTools, tierHasPaidTools, getTool } from '../lib/toolbox/registry.ts';
+import { TOOLS, checkToolAccess, dashboardTools, menuTools, tierHasPaidTools, tierHasDocLogo, getTool } from '../lib/toolbox/registry.ts';
 import { hasPaidResources } from '../lib/membership/benefits.ts';
 import {
   markupToMargin, marginToMarkup, priceForMargin, priceForMarkup, jobProfitability, laborRate, breakEven, estimate, splitCents,
@@ -149,4 +149,11 @@ test('estimate: printed amounts add up to the cent (bathroom sample)', () => {
   const big = splitCents([0.005, 0.005, 0.005], 0.02);
   assert.equal(c(big.reduce((a, b) => a + b, 0)), 2);
   assert.equal(estimate({ lines: [], contingencyPct: 0, markupPct: 0, materialsTaxPct: 0 }).ok, false);
+});
+
+test('owner decision: only Business Pro gets their logo on PDFs', () => {
+  assert.equal(tierHasDocLogo('business_pro'), true);
+  for (const t of ['growth', 'network', null, undefined, '']) assert.equal(tierHasDocLogo(t), false, String(t));
+  const page = readFileSync(new URL('../app/tools/project-estimating/page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /member=\{tierHasDocLogo\(viewer\.tier\)\}/);
 });
