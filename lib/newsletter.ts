@@ -1,9 +1,9 @@
 /**
- * "The ListWorx Standard" newsletter: email template + Resend batch sending.
+^ * "The ListWorx Insider" newsletter: email template + Resend batch sending.
  * Server-only (uses RESEND_API_KEY).
  */
 
-export const NEWSLETTER_NAME = process.env.NEXT_PUBLIC_NEWSLETTER_NAME || 'The ListWorx Standard';
+export const NEWSLETTER_NAME = process.env.NEXT_PUBLIC_NEWSLETTER_NAME || 'The ListWorx Insider';
 
 const BASE_URL = process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || 'https://listworx.co';
 const BUSINESS_ADDRESS = 'ListWorx LLC · 2147 Springdale Lane, Suite F104 · Gallatin, TN 37066';
