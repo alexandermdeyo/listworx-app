@@ -35,7 +35,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'job-profitability',
     title: 'Job Profitability Calculator',
-    summary: 'See the real profit, margin and profit per labor hour on a job before you send the price.',
+    summary: 'Know what to charge, or see what a job really leaves you after every cost and your overhead.',
     kind: 'calculator',
     audience: ['office'],
     access: 'paid',
