@@ -122,8 +122,8 @@ export default function BrandNavBar({
     <div className="border-b border-white/10 bg-brand-navy-deep text-white">
       <div className="mx-auto flex h-[76px] w-full max-w-[1600px] items-center justify-between gap-4 px-4 md:px-6">
         <Link href="/" aria-label="ListWorx home" className="flex shrink-0 flex-col justify-center">
-          <img src="/brand/listworx-wordmark-dark.png" alt="ListWorx" className="h-6 w-auto md:h-7 2xl:h-8" />
-          <span className="br-nav-font mt-1 hidden whitespace-nowrap text-[11px] leading-none text-white/85 xl:block 2xl:text-[13px]">{tagline}</span>
+          <img src="/brand/listworx-wordmark-dark.png" alt="ListWorx" className="h-6 w-auto md:h-7 min-[1700px]:h-8" />
+          <span className="br-nav-font mt-1 hidden whitespace-nowrap text-[11px] leading-none text-white/85 min-[1700px]:block min-[1700px]:text-[13px]">{tagline}</span>
         </Link>
 
         <nav aria-label="Main" className="br-nav-font hidden items-center xl:flex">
@@ -138,7 +138,7 @@ export default function BrandNavBar({
                 aria-expanded={openGroup === g.label}
                 onClick={() => setOpenGroup((cur) => (cur === g.label ? null : g.label))}
                 onMouseEnter={() => setOpenGroup(g.label)}
-                className="flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-2 text-[16px] font-medium text-white hover:text-brand-orange 2xl:px-2.5 2xl:text-[18px]"
+                className="flex items-center gap-0.5 whitespace-nowrap rounded-md px-1 py-2 text-[15px] font-medium text-white hover:text-brand-orange min-[1700px]:gap-1 min-[1700px]:px-2.5 min-[1700px]:text-[18px]"
               >
                 {g.label}
                 <ChevronDown className="h-4 w-4 opacity-80" />

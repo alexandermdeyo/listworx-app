@@ -178,13 +178,10 @@ function RequestPageContent() {
 
       const role = String(appUser?.role || '').toUpperCase();
 
-      if (role === 'CONTRACTOR') {
-        router.push('/contractor-dashboard');
-        return;
-      }
-
-      if (role === 'ADMIN') {
-        router.push('/admin/crm');
+      // Contractors and admins who click "Request a Contractor" get the form, not their dashboard.
+      // The request API takes the form fields as entered, so they submit like a guest.
+      if (role === 'CONTRACTOR' || role === 'ADMIN') {
+        setAuthReady(true);
         return;
       }
 
