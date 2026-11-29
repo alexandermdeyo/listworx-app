@@ -82,3 +82,14 @@ test('partner dashboard is protected and partner logins never take over other ac
   const me = readFileSync('app/api/partner/me/route.ts', 'utf8');
   assert.ok(me.includes("if (!viewer.partnerIds.includes(partnerId) && !viewer.isAdmin)"));
 });
+
+test('partner pricing matches the approved brief and never mentions the private media trial', async () => {
+  const { PARTNER_MENU, PARTNER_PACKAGE } = await import('../lib/partners/pricing.ts');
+  assert.deepEqual(PARTNER_MENU.map((r) => r.price), ['$150', '$250', '$600/year', '$900/year', '$200 each', '$400', '$300']);
+  assert.equal(PARTNER_PACKAGE.founding.price, '$2,500');
+  assert.equal(PARTNER_PACKAGE.standard.price, '$3,600/year');
+  assert.equal(PARTNER_PACKAGE.monthly.price, '$229/month');
+  for (const f of ['lib/partners/pricing.ts', 'components/partners/PartnerPricing.tsx', 'app/become-a-supplier-partner/page.tsx']) {
+    assert.ok(!/trial/i.test(readFileSync(f, 'utf8').replace(/private media-partner trial/, '')), f);
+  }
+});
