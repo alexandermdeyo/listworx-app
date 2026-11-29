@@ -57,7 +57,7 @@ export const TOOLS: Tool[] = [
     kind: 'calculator',
     audience: ['office'],
     access: 'free',
-    status: 'draft',
+    status: 'published',
     menu: 'calculators',
   },
   {
