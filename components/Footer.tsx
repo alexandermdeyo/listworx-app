@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Facebook, Instagram, Linkedin, Mail, Phone, Youtube, Music2, Lock } from 'lucide-react';
+import { Mail, Phone, Lock } from 'lucide-react';
+import SocialIcons from '@/components/brand/SocialIcons';
 import { cn } from '@/lib/utils';
 
 // Public marketing routes get the light theme; everything else (dashboards, admin,
@@ -44,14 +45,6 @@ function isMarketingPath(pathname: string) {
   return MARKETING_PREFIXES.some(prefix => pathname.startsWith(prefix));
 }
 
-const socials = [
-  { key: 'company_facebook_url', label: 'Facebook', icon: Facebook },
-  { key: 'company_instagram_url', label: 'Instagram', icon: Instagram },
-  { key: 'company_tiktok_url', label: 'TikTok', icon: Music2 },
-  { key: 'company_linkedin_url', label: 'LinkedIn', icon: Linkedin },
-  { key: 'company_youtube_url', label: 'YouTube', icon: Youtube },
-];
-
 type PublicContent = Record<string, { value: string | null; is_visible: boolean | null }>;
 
 function getContent(content: PublicContent, key: string, fallback = '') {
@@ -74,10 +67,6 @@ export default function Footer() {
   const supportEmail = getContent(content, 'company_support_email', 'adeyo@listworx.co');
   const phone = getContent(content, 'company_phone', '');
   const tagline = getContent(content, 'footer_tagline', 'The contractor network built on trust, not transactions.');
-  const visibleSocials = socials
-    .map(item => ({ ...item, url: getContent(content, item.key, '').trim() }))
-    .filter(item => item.url.length > 0);
-
   return (
     <footer className={cn(light ? 'bg-white text-mkt-ink/80' : 'bg-brand-navy-deep text-white/70')}>
       <div className="container mx-auto px-4 pt-14 pb-8">
@@ -108,18 +97,7 @@ export default function Footer() {
               )}
             </div>
 
-            {visibleSocials.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-3">
-                {visibleSocials.map(item => {
-                  const Icon = item.icon;
-                  return (
-                    <a key={item.key} href={item.url} target="_blank" rel="noreferrer" aria-label={item.label} className={cn('flex h-9 w-9 items-center justify-center rounded-full border hover:border-lw-rust hover:text-lw-rust transition-colors', light ? 'border-zinc-200 text-mkt-ink/70' : 'border-lw-dark-border text-zinc-400')}>
-                      <Icon className="h-4 w-4" />
-                    </a>
-                  );
-                })}
-              </div>
-            )}
+            <SocialIcons content={content} size="sm" className="mt-6" />
           </div>
 
           <div className="md:col-span-2 md:col-start-5">

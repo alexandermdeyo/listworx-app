@@ -20,6 +20,7 @@ import CountUp from '@/components/site/CountUp';
 import HomepageTrustBars from '@/components/site/HomepageTrustBars';
 import FaqSection from '@/components/site/FaqSection';
 import NewsletterSignupForm from '@/components/NewsletterSignupForm';
+import SocialFollow from '@/components/brand/SocialFollow';
 import HolidayBanner from '@/components/site/HolidayBanner';
 import ContractorRecruitBar from '@/components/site/ContractorRecruitBar';
 import { pageMetadata, homepageStructuredData } from '@/lib/seo';
@@ -475,6 +476,7 @@ export default function LandingPage() {
           <Reveal delay={80} className="mt-6">
             <NewsletterSignupForm />
           </Reveal>
+          <SocialFollow />
         </div>
       </section>
 
