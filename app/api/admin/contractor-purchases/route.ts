@@ -12,7 +12,8 @@ async function logAudit(
   await supabaseAdmin.from('audit_logs').insert({
     user_id: adminId,
     action,
-    contractor_id: contractorId,
+    table_name: 'contractor_profiles',
+    record_id: contractorId,
     changes: { admin_id: adminId, ...changes },
     created_at: new Date().toISOString(),
   });
@@ -25,17 +26,17 @@ export async function POST(request: NextRequest) {
   const supabaseAdmin = createSupabaseAdminClient();
 
   try {
-    const { contractorId, purchaseType, itemName, quantity, price, status, notes } = await request.json();
-    if (!contractorId || !purchaseType || !itemName) {
-      return NextResponse.json({ error: 'contractorId, purchaseType and itemName are required' }, { status: 400 });
+    const { contractorId, purchase_type, item_name, quantity, price, status, notes } = await request.json();
+    if (!contractorId || !purchase_type || !item_name) {
+      return NextResponse.json({ error: 'contractorId, purchase_type and item_name are required' }, { status: 400 });
     }
 
     const { data, error } = await supabaseAdmin
       .from('contractor_purchases')
       .insert({
         contractor_id: contractorId,
-        purchase_type: purchaseType,
-        item_name: itemName,
+        purchase_type,
+        item_name,
         quantity: quantity ?? 1,
         price: price ?? 0,
         status: status ?? 'pending',
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
       .single();
     if (error) throw error;
 
-    await logAudit(supabaseAdmin, adminId, contractorId, 'contractor_purchase_add', { purchaseId: data.id, itemName, purchaseType });
+    await logAudit(supabaseAdmin, adminId, contractorId, 'contractor_purchase_add', { purchaseId: data.id, item_name, purchase_type });
 
     return NextResponse.json({ purchase: data });
   } catch (err: any) {

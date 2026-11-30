@@ -88,6 +88,14 @@ create index if not exists contractor_project_photos_contractor_idx
 create index if not exists contractor_project_photos_pair_idx
   on public.contractor_project_photos (pair_id);
 
+-- This project revokes the usual default table grants (see
+-- test_env_match_production_table_grants / the roles-lockdown migration), so
+-- a brand-new table gets none of them automatically -- without this, even the
+-- service role is refused with "permission denied for table" before RLS is
+-- ever evaluated. Confirmed missing here; granted explicitly to match
+-- contractor_work_photos.
+grant select, insert, update, delete on public.contractor_project_photos to anon, authenticated, service_role;
+
 alter table public.contractor_project_photos enable row level security;
 
 drop policy if exists "project_photos_public_read" on public.contractor_project_photos;

@@ -195,8 +195,8 @@ export default function AdminContractorDetailPage() {
           <h1 className="text-xl font-bold text-gray-900">{profile.company_name || '(No name)'}</h1>
           <Badge variant="outline" className="capitalize text-xs">{profile.partner_status}</Badge>
           {profile.archived && <Badge variant="outline" className="text-xs text-gray-500">Archived</Badge>}
-          {profile.tier && profile.tier !== 'none' && (
-            <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs capitalize">{profile.tier}</Badge>
+          {profile.subscription_tier && profile.subscription_tier !== 'none' && (
+            <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs capitalize">{profile.subscription_tier}</Badge>
           )}
           <Badge variant="outline" className={`text-xs ${profile.ironclad_certified ? 'text-emerald-600 border-emerald-200 bg-emerald-50' : 'text-red-600 border-red-200 bg-red-50'}`}>
             <Shield className="h-3 w-3 mr-1" /> {profile.ironclad_certified ? 'IronClad' : 'IronClad Review'}
@@ -225,7 +225,7 @@ export default function AdminContractorDetailPage() {
               contractorId={contractorId}
               contractorName={profile.company_name}
               currentStatus={profile.partner_status}
-              currentTier={profile.tier || null}
+              currentTier={profile.subscription_tier || null}
               adminUserId={adminUserId}
             />
           </TabsContent>

@@ -31,7 +31,8 @@ export default function ActivityLogSection({ contractorId }: { contractorId: str
       const { data } = await supabase
         .from('audit_logs')
         .select('*')
-        .eq('contractor_id', contractorId)
+        .eq('table_name', 'contractor_profiles')
+        .eq('record_id', contractorId)
         .order('created_at', { ascending: false })
         .limit(100);
 

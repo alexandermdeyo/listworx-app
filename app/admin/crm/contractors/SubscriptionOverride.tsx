@@ -42,9 +42,9 @@ const OVERRIDE_TYPES = [
 ];
 
 const TIER_OPTIONS = [
-  { value: 'Basic Partner', label: 'Basic Partner' },
-  { value: 'Preferred Partner', label: 'Preferred Partner' },
-  { value: 'Elite Partner', label: 'Elite Partner' },
+  { value: 'Network', label: 'Network (Free)' },
+  { value: 'Growth', label: 'Growth' },
+  { value: 'Business Pro', label: 'Business Pro' },
 ];
 
 const DURATION_OPTIONS = [
@@ -89,7 +89,8 @@ export default function SubscriptionOverride({
         supabase
           .from('audit_logs')
           .select('*')
-          .eq('contractor_id', contractorId)
+          .eq('table_name', 'contractor_profiles')
+          .eq('record_id', contractorId)
           .order('created_at', { ascending: false })
           .limit(20),
       ]);

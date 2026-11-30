@@ -71,8 +71,8 @@ export async function POST(req: NextRequest) {
       partner_status: newStatus,
       updated_at: new Date().toISOString(),
     };
-    if (!isSuspend && tier) profileUpdate.tier = tier;
-    if (isSuspend) profileUpdate.tier = null;
+    if (!isSuspend && tier) profileUpdate.subscription_tier = tier;
+    if (isSuspend) profileUpdate.subscription_tier = null;
 
     const { error: profileErr } = await supabaseAdmin
       .from('contractor_profiles')
@@ -101,7 +101,8 @@ export async function POST(req: NextRequest) {
     const subPayload: Record<string, any> = {
       contractor_id: contractorId,
       status: subStatus,
-      note: adminNote.trim(),
+      admin_note: adminNote.trim(),
+      admin_granted: true,
       updated_at: new Date().toISOString(),
     };
     if (tierId) subPayload.tier_id = tierId;
@@ -127,7 +128,8 @@ export async function POST(req: NextRequest) {
     const auditPayload: Record<string, any> = {
       user_id: caller.userId,
       action: 'subscription_override',
-      contractor_id: contractorId,
+      table_name: 'contractor_profiles',
+      record_id: contractorId,
       changes: {
         admin_id: caller.userId,
         action_type: actionType,

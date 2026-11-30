@@ -32,7 +32,8 @@ async function logAudit(
   await supabaseAdmin.from('audit_logs').insert({
     user_id: adminId,
     action,
-    contractor_id: contractorId,
+    table_name: 'contractor_profiles',
+    record_id: contractorId,
     changes: { admin_id: adminId, ...changes },
     created_at: new Date().toISOString(),
   });

@@ -69,7 +69,7 @@ export default function StatusSection({ contractorId, profile, onChanged, showTo
     }
   }
 
-  const published = !profile.archived;
+  const published = Boolean(profile.profile_published);
 
   return (
     <div className="space-y-5">
@@ -107,7 +107,7 @@ export default function StatusSection({ contractorId, profile, onChanged, showTo
           <Switch
             checked={published}
             disabled={!!busy}
-            onCheckedChange={(checked) => runStatusAction(checked ? 'unarchive' : 'archive', checked ? undefined : 'Un-publish this contractor\'s profile? It will stop showing publicly.')}
+            onCheckedChange={(checked) => patchProfile({ profile_published: checked }, checked ? 'Profile published' : 'Profile un-published')}
           />
         </div>
 

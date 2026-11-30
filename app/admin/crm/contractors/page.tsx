@@ -30,7 +30,7 @@ interface Contractor {
   email: string;
   phone: string;
   partner_status: string;
-  tier: string;
+  subscription_tier: string;
   subscription_status?: string;
   stripe_customer_id?: string;
   total_referrals_sent: number;
