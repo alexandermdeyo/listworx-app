@@ -1,5 +1,6 @@
 'use client';
 
+import { REALTOR_HANDOUTS } from '@/lib/toolbox/realtor-handouts';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import type { NavItem } from '@/components/DashboardLayout';
@@ -24,6 +25,7 @@ import {
   Linkedin,
   Youtube,
   Sparkles,
+  Download,
 } from 'lucide-react';
 
 // ─── Nav ──────────────────────────────────────────────────────────────────────
@@ -600,6 +602,28 @@ export default function BrandKitPage() {
                 />
               </div>
             </Field>
+          </div>
+        </Section>
+
+        {/* ── Client handouts (co-branded PDFs) ───────────────────────────── */}
+        <Section title="Client handouts">
+          <p className="mb-4 text-sm text-zinc-400">
+            Print-and-fill checklists for your clients with your name, brokerage and phone on them. Save your Brand Kit first so the latest details are used.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {REALTOR_HANDOUTS.map((h) => (
+              <div key={h.slug} className="flex flex-col rounded-xl border border-lw-dark-border bg-lw-dark-surface/40 p-4">
+                <p className="font-semibold text-white">{h.title}</p>
+                <p className="mt-1 flex-1 text-sm text-zinc-400">{h.blurb}</p>
+                <a
+                  href={`/api/realtor/handouts/${h.slug}`}
+                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white"
+                  style={{ backgroundColor: '#F26A21' }}
+                >
+                  <Download className="h-4 w-4" /> Download with my branding
+                </a>
+              </div>
+            ))}
           </div>
         </Section>
 

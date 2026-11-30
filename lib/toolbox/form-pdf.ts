@@ -18,6 +18,11 @@ export type FormBrand = {
   wordmark?: Uint8Array | null;
   /** IronClad Standards shield (PNG bytes). */
   shield?: Uint8Array | null;
+  /**
+   * Realtor co-branding for client handouts: their name in the header (with
+   * their logo if they have one) and a "shared by" line in the footer.
+   */
+  sharedBy?: { name: string; detail?: string | null } | null;
 };
 
 const NAVY = rgb(15 / 255, 35 / 255, 66 / 255);
@@ -111,13 +116,19 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
     } else {
       text('ListWorx', M, mid - 7, first ? 20 : 13, bold, rgb(1, 1, 1));
     }
-    const right = logo ? ['ListWorx member', 'listworx.co'] : [company || 'Contractor Toolbox', company ? 'Contractor Toolbox' : 'listworx.co'];
+    const right = brand.sharedBy
+      ? ['Shared with you by', brand.sharedBy.name]
+      : logo
+        ? ['ListWorx member', 'listworx.co']
+        : [company || 'Contractor Toolbox', company ? 'Contractor Toolbox' : 'listworx.co'];
     if (!first) right.splice(1);
     right.forEach((r, i) => {
-      const size = i === 0 ? 9 : 7.5;
-      const f = i === 0 ? bold : font;
+      // Co-branded handouts: small "Shared with you by", then the realtor's name, bigger.
+      const lead = brand.sharedBy ? i === 1 : i === 0;
+      const size = lead ? (brand.sharedBy ? 11 : 9) : 7.5;
+      const f = lead ? bold : font;
       const w = f.widthOfTextAtSize(pdfSafe(r), size);
-      text(r, W - M - w, mid + (first ? 3 : -3) - i * 11, size, f, i === 0 ? rgb(1, 1, 1) : rgb(0.8, 0.84, 0.9));
+      text(r, W - M - w, mid + (first ? 3 : -3) - i * 12, size, f, lead ? rgb(1, 1, 1) : rgb(0.8, 0.84, 0.9));
     });
     y = H - h - 4 - (first ? 26 : 22);
   }
@@ -302,7 +313,16 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
       page.drawImage(shield, { x: M, y: FOOTER - 30, width: (shield.width / shield.height) * sh, height: sh });
     }
     text(`${c.title} · ${c.version}`, M + 30, FOOTER - 16, 7.5, bold, INK);
-    text('Made with the ListWorx Toolbox · listworx.co', M + 30, FOOTER - 26, 7, font, MUTED);
+    text(
+      brand.sharedBy
+        ? `Shared by ${[brand.sharedBy.name, brand.sharedBy.detail].filter(Boolean).join(' · ')} · Vetted contractors at listworx.co`
+        : 'Made with the ListWorx Toolbox · listworx.co',
+      M + 30,
+      FOOTER - 26,
+      7,
+      font,
+      MUTED,
+    );
     const pn = `Page ${i + 1} of ${pages.length}`;
     text(pn, M + CW - font.widthOfTextAtSize(pn, 7.5), FOOTER - 20, 7.5, font, MUTED);
   });

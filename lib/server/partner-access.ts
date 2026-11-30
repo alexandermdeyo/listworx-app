@@ -53,3 +53,32 @@ export async function sendPartnerSignInEmail(email: string, opts: { invited?: bo
     }),
   });
 }
+
+/**
+ * Gives an email a partner-dashboard login for one partner. Creates the login
+ * if needed. Never converts an existing contractor, homeowner, realtor or admin
+ * account into a partner login.
+ */
+export async function ensurePartnerLogin(opts: { partnerId: string; email: string; name?: string; partnerName: string }) {
+  const db = createSupabaseAdminClient();
+  const email = opts.email.trim().toLowerCase();
+  let userId: string;
+  const { data: existing } = await db.from('users').select('id, role').eq('email', email).maybeSingle();
+  if (existing) {
+    if (existing.role !== 'PARTNER') {
+      return { ok: false as const, status: 409, error: `That email already has a ListWorx ${String(existing.role).toLowerCase()} account. Use a different email for the partner login.` };
+    }
+    userId = existing.id;
+  } else {
+    const { data: created, error } = await db.auth.admin.createUser({ email, email_confirm: true, user_metadata: { name: opts.name || '', account_type: 'partner' } });
+    if (error || !created.user) {
+      return { ok: false as const, status: 409, error: error?.message?.includes('already') ? 'That email already has a login. Ask us to link it.' : error?.message || 'Could not create the login.' };
+    }
+    userId = created.user.id;
+    const { error: rowError } = await db.from('users').insert({ id: userId, role: 'PARTNER', name: opts.name || opts.partnerName, email });
+    if (rowError) return { ok: false as const, status: 500, error: `Login created, but the profile failed: ${rowError.message}` };
+  }
+  const { error: linkError } = await db.from('promo_partner_users').upsert({ user_id: userId, partner_id: opts.partnerId }, { onConflict: 'user_id,partner_id' });
+  if (linkError) return { ok: false as const, status: 500, error: linkError.message };
+  return { ok: true as const, userId };
+}

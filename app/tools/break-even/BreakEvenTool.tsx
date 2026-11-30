@@ -1,5 +1,6 @@
 'use client';
 
+import SavedCalcs from '@/components/toolbox/SavedCalcs';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Info, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -77,6 +78,9 @@ export default function BreakEvenTool({ brand }: { brand: DocBrand }) {
 
   return (
     <ToolPage free title="Break-Even" accent="Calculator" intro="Find out how many jobs, and how much in sales, it takes every month just to cover the cost of running your business.">
+      <div className="container mx-auto mb-6 max-w-6xl px-4">
+        <SavedCalcs tool="break-even" value={f} onLoad={(d) => setF((prev) => ({ ...prev, ...d }))} defaultName={''} />
+      </div>
       <div className="container mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[1.2fr_1fr]">
         <div className="grid min-w-0 content-start gap-6">
           <Card title="Monthly fixed costs" sub="Costs that come every month whether you work or not. Don't count materials or labor for specific jobs here.">

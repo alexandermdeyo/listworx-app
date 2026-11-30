@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { requireAdminRequest } from '@/lib/server/require-admin';
-import { sendPartnerSignInEmail } from '@/lib/server/partner-access';
+import { ensurePartnerLogin, sendPartnerSignInEmail } from '@/lib/server/partner-access';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,29 +32,8 @@ export async function POST(request: NextRequest) {
   const { data: partner } = await db.from('promo_partners').select('id, name').eq('id', partnerId).maybeSingle();
   if (!partner) return NextResponse.json({ error: 'Partner not found.' }, { status: 404 });
 
-  let userId: string;
-  const { data: existing } = await db.from('users').select('id, role').eq('email', email).maybeSingle();
-  if (existing) {
-    // Never turn a contractor, homeowner, realtor or admin account into a partner login.
-    if (existing.role !== 'PARTNER') {
-      return NextResponse.json(
-        { error: `That email already has a ListWorx ${String(existing.role).toLowerCase()} account. Use a different email for the partner login.` },
-        { status: 409 },
-      );
-    }
-    userId = existing.id;
-  } else {
-    const { data: created, error } = await db.auth.admin.createUser({ email, email_confirm: true, user_metadata: { name, account_type: 'partner' } });
-    if (error || !created.user) {
-      return NextResponse.json({ error: error?.message?.includes('already') ? 'That email already has a login. Ask us to link it.' : error?.message || 'Could not create the login.' }, { status: 409 });
-    }
-    userId = created.user.id;
-    const { error: rowError } = await db.from('users').insert({ id: userId, role: 'PARTNER', name: name || partner.name, email });
-    if (rowError) return NextResponse.json({ error: `Login created, but the profile failed: ${rowError.message}` }, { status: 500 });
-  }
-
-  const { error: linkError } = await db.from('promo_partner_users').upsert({ user_id: userId, partner_id: partnerId }, { onConflict: 'user_id,partner_id' });
-  if (linkError) return NextResponse.json({ error: linkError.message }, { status: 500 });
+  const login = await ensurePartnerLogin({ partnerId, email, name, partnerName: partner.name });
+  if (!login.ok) return NextResponse.json({ error: login.error }, { status: login.status });
 
   try {
     await sendPartnerSignInEmail(email, { invited: true, partnerName: partner.name });

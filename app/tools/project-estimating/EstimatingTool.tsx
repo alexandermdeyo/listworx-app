@@ -1,5 +1,6 @@
 'use client';
 
+import SavedCalcs from '@/components/toolbox/SavedCalcs';
 import { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, FileText, Info, Plus, Printer, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -361,6 +362,9 @@ export default function EstimatingTool({ profile, member, initial }: { profile?:
       </section>
 
       <section className="bg-mailer-black pb-16">
+      <div className="container mx-auto mb-6 max-w-6xl px-4">
+        <SavedCalcs tool="project-estimating" value={form} onLoad={(d) => setForm((prev) => ({ ...prev, ...d }))} defaultName={''} />
+      </div>
         <div className="container mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[1.6fr_1fr]">
           <div className="grid gap-6">
             <Card step={1} title="Your business">

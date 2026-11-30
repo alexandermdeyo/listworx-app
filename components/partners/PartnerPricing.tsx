@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, CircleCheck as CheckCircle, Star } from 'lucide-react';
+import PartnerCheckout from './PartnerCheckout';
 import { Reveal } from '@/components/motion';
 import {
   PARTNER_CTA,
@@ -48,9 +49,12 @@ export function PartnerPackageCard({ compact = false, ctaHref = PARTNER_CTA.href
           </div>
         </dl>
       )}
+      {!compact && <PartnerCheckout />}
       <Link
         href={ctaHref}
-        className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-lw-rust px-5 py-3 font-semibold text-white transition hover:bg-lw-rust-hover"
+        className={`mt-5 inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-semibold transition ${
+          compact ? 'bg-lw-rust text-white hover:bg-lw-rust-hover' : 'border-2 border-lw-rust text-lw-rust hover:bg-lw-rust/10'
+        }`}
       >
         {PARTNER_CTA.label} <ArrowRight className="h-4 w-4" />
       </Link>

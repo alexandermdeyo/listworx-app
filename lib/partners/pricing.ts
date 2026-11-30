@@ -41,3 +41,19 @@ export const PARTNER_PACKAGE = {
 };
 
 export const PARTNER_CTA = { label: 'Become a Partner', href: '/become-a-supplier-partner#inquire' };
+
+/** Partner Package checkout plans (Stripe, inline prices; no catalog changes). */
+export type PartnerPlan = 'founding_annual' | 'standard_annual' | 'monthly';
+export const FOUNDING_LIMIT = 10;
+export const PARTNER_PLANS: Record<PartnerPlan, { label: string; amountCents: number; interval: 'year' | 'month'; priceLabel: string }> = {
+  founding_annual: { label: 'Founding Partner Package', amountCents: 250000, interval: 'year', priceLabel: '$2,500/year' },
+  standard_annual: { label: 'Partner Package', amountCents: 360000, interval: 'year', priceLabel: '$3,600/year' },
+  monthly: { label: 'Partner Package, monthly', amountCents: 22900, interval: 'month', priceLabel: '$229/month' },
+};
+
+/** Annual price offered right now: founding while fewer than 10 founding partners have paid. */
+export const annualPlanFor = (paidFoundingCount: number): PartnerPlan =>
+  paidFoundingCount < FOUNDING_LIMIT ? 'founding_annual' : 'standard_annual';
+
+export const normalizePartnerPlan = (v: unknown): PartnerPlan | null =>
+  v === 'founding_annual' || v === 'standard_annual' || v === 'monthly' ? v : null;
