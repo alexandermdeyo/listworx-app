@@ -19,7 +19,7 @@ import PhotoDark from '@/components/site/PhotoDark';
 import CountUp from '@/components/site/CountUp';
 import HomepageTrustBars from '@/components/site/HomepageTrustBars';
 import FaqSection from '@/components/site/FaqSection';
-import NewsletterSignupForm from '@/components/NewsletterSignupForm';
+import InsiderSignupForm from '@/components/newsletter/InsiderSignupForm';
 import SocialFollow from '@/components/brand/SocialFollow';
 import HolidayBanner from '@/components/site/HolidayBanner';
 import ContractorRecruitBar from '@/components/site/ContractorRecruitBar';
@@ -462,21 +462,32 @@ export default function LandingPage() {
       {/* ============================================================= */}
       {/* NEWSLETTER — slim signup band                                */}
       {/* ============================================================= */}
-      <section id="newsletter" className="scroll-mt-24 border-b border-zinc-200 bg-brand-mist py-10 md:py-12">
-        <div className="container mx-auto max-w-3xl px-4 text-center">
-          <Reveal>
-            <p className="lw-label-lg mb-3 !text-brand-orange">Stay in the loop</p>
-            <h2 className="text-2xl font-bold tracking-tight text-brand-ink md:text-3xl">
-              Local contractor tips and network news.
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-brand-ink/65">
-              A short email now and then. No spam, unsubscribe anytime.
+      <section id="newsletter" className="scroll-mt-24 border-b border-zinc-200 bg-brand-mist py-12 md:py-16">
+        <div className="container mx-auto grid max-w-5xl items-center gap-10 px-4 md:grid-cols-[0.8fr_1.2fr]">
+          <Reveal className="text-center md:text-left">
+            <Link href="/newsletter" className="group mx-auto block w-48 md:mx-0 md:w-56" aria-label="See The ListWorx Insider">
+              <img
+                src="/newsletter/listworx-insider-issue-01-cover.webp"
+                alt="Cover of The ListWorx Insider newsletter"
+                width={1275}
+                height={1650}
+                loading="lazy"
+                className="w-full rounded-md border border-zinc-200 bg-white shadow-[0_24px_48px_-24px_rgba(10,34,55,0.45)] transition group-hover:-translate-y-1"
+              />
+            </Link>
+            <p className="lw-label-lg mt-6 mb-2 !text-brand-orange">The ListWorx Insider</p>
+            <h2 className="text-2xl font-bold tracking-tight text-brand-ink md:text-3xl">Our free newsletter</h2>
+            <p className="mt-3 text-brand-ink/70">
+              One email, twice a month. Real numbers, real standards, and the contractors and partners raising the bar in Middle Tennessee.
             </p>
+            <Link href="/newsletter" className="mt-4 inline-flex items-center gap-1.5 font-semibold text-brand-orange hover:underline">
+              See the current issue <ArrowRight className="h-4 w-4" />
+            </Link>
           </Reveal>
-          <Reveal delay={80} className="mt-6">
-            <NewsletterSignupForm />
+          <Reveal delay={80}>
+            <InsiderSignupForm source="homepage" />
+            <SocialFollow />
           </Reveal>
-          <SocialFollow />
         </div>
       </section>
 

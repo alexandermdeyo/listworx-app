@@ -69,6 +69,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
       label: 'Resources',
       items: [
         { label: 'Blog', href: '/blog' },
+        { label: 'The ListWorx Insider (newsletter)', href: '/newsletter' },
         { label: 'FAQ', href: '/faq' },
         { label: 'About', href: '/about' },
         { label: 'Faith & Purpose', href: '/faith-and-purpose' },
