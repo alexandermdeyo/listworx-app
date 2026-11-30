@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@/lib/supabase-browser';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   FileText,
   Eye,
@@ -27,16 +30,22 @@ import {
   FileBadge,
   FileCheck,
   CircleAlert,
+  Upload,
+  RotateCw,
+  Trash2,
 } from 'lucide-react';
 
 interface ContractorDocument {
   id: string;
   contractor_id: string;
-  document_type: 'LICENSE' | 'INSURANCE' | 'CERTIFICATION' | 'OTHER';
+  document_type: 'LICENSE' | 'INSURANCE' | 'CERTIFICATION' | 'AWARD' | 'OTHER';
   document_url: string;
+  storage_path: string | null;
   expiration_date: string | null;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED' | null;
   notes: string | null;
+  label: string | null;
+  is_public: boolean | null;
   created_at: string | null;
   updated_at: string | null;
   file_name: string | null;
@@ -120,6 +129,18 @@ export default function AdminContractorDocuments({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [licenseStatus, setLicenseStatus] = useState<string | null>(null);
   const [insuranceStatus, setInsuranceStatus] = useState<string | null>(null);
+
+  const [uploadDocType, setUploadDocType] = useState('LICENSE');
+  const [uploadLabel, setUploadLabel] = useState('');
+  const [uploadExpiration, setUploadExpiration] = useState('');
+  const [uploadStatus, setUploadStatus] = useState('PENDING');
+  const [uploadIsPublic, setUploadIsPublic] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [replacingId, setReplacingId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
+  const [replaceTargetId, setReplaceTargetId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchDocuments();
@@ -251,6 +272,108 @@ export default function AdminContractorDocuments({
     }
   }
 
+  async function handleUpload(file: File) {
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const formData = new FormData();
+      formData.append('contractorId', contractorId);
+      formData.append('file', file);
+      formData.append('documentType', uploadDocType);
+      formData.append('label', uploadLabel);
+      if (uploadExpiration) formData.append('expirationDate', uploadExpiration);
+      formData.append('status', uploadStatus);
+      formData.append('isPublic', String(uploadIsPublic));
+
+      const res = await fetch('/api/admin/contractor-documents', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+      setSuccessMessage('Document uploaded.');
+      setTimeout(() => setSuccessMessage(null), 3000);
+      setUploadLabel('');
+      setUploadExpiration('');
+      setUploadStatus('PENDING');
+      setUploadIsPublic(false);
+      await fetchDocuments();
+    } catch (err: any) {
+      setError(err.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleReplace(documentId: string, file: File) {
+    setReplacingId(documentId);
+    setError(null);
+
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const formData = new FormData();
+      formData.append('action', 'replace');
+      formData.append('contractorId', contractorId);
+      formData.append('documentId', documentId);
+      formData.append('file', file);
+
+      const res = await fetch('/api/admin/contractor-documents', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Replace failed');
+
+      setSuccessMessage('Document replaced.');
+      setTimeout(() => setSuccessMessage(null), 3000);
+      await fetchDocuments();
+    } catch (err: any) {
+      setError(err.message || 'Replace failed');
+    } finally {
+      setReplacingId(null);
+    }
+  }
+
+  async function handleDelete(documentId: string) {
+    setActionLoading('delete-' + documentId);
+    setError(null);
+
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const res = await fetch('/api/admin/contractor-documents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: 'delete', documentId, contractorId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+
+      setDeleteConfirmId(null);
+      setSuccessMessage('Document deleted.');
+      setTimeout(() => setSuccessMessage(null), 3000);
+      await fetchDocuments();
+    } catch (err: any) {
+      setError(err.message || 'Delete failed');
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
   const DOC_TYPE_LABELS: Record<
     string,
     { label: string; icon: React.ElementType }
@@ -258,6 +381,7 @@ export default function AdminContractorDocuments({
     LICENSE: { label: 'Proof of License', icon: FileBadge },
     INSURANCE: { label: 'Proof of Insurance', icon: FileCheck },
     CERTIFICATION: { label: 'Certification', icon: FileText },
+    AWARD: { label: 'Award', icon: FileText },
     OTHER: { label: 'Other Document', icon: FileText },
   };
 
@@ -308,6 +432,82 @@ export default function AdminContractorDocuments({
       {successMessage && (
         <p className="text-xs text-emerald-600 mb-3">{successMessage}</p>
       )}
+
+      <div className="mb-5 rounded-lg border bg-muted/20 p-3 space-y-3">
+        <p className="text-xs font-semibold text-muted-foreground">Upload a document on this contractor's behalf</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div>
+            <Label className="text-xs">Type</Label>
+            <Select value={uploadDocType} onValueChange={setUploadDocType}>
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="LICENSE">License</SelectItem>
+                <SelectItem value="INSURANCE">Insurance</SelectItem>
+                <SelectItem value="CERTIFICATION">Certification</SelectItem>
+                <SelectItem value="AWARD">Award</SelectItem>
+                <SelectItem value="OTHER">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-xs">Label</Label>
+            <Input value={uploadLabel} onChange={(e) => setUploadLabel(e.target.value)} placeholder="e.g. General Liability Insurance" className="h-8 text-xs" />
+          </div>
+          <div>
+            <Label className="text-xs">Expiration date</Label>
+            <Input type="date" value={uploadExpiration} onChange={(e) => setUploadExpiration(e.target.value)} className="h-8 text-xs" />
+          </div>
+          <div>
+            <Label className="text-xs">Status</Label>
+            <Select value={uploadStatus} onValueChange={setUploadStatus}>
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PENDING">Pending</SelectItem>
+                <SelectItem value="APPROVED">Approved</SelectItem>
+                <SelectItem value="REJECTED">Rejected</SelectItem>
+                <SelectItem value="EXPIRED">Expired</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch checked={uploadIsPublic} onCheckedChange={setUploadIsPublic} id="admin-doc-public" />
+          <Label htmlFor="admin-doc-public" className="text-xs cursor-pointer">Public — shows on contractor's profile</Label>
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="hidden"
+          accept="application/pdf,image/jpeg,image/png"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleUpload(file);
+            e.target.value = '';
+          }}
+        />
+        <Button size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="h-8 text-xs">
+          {uploading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Upload className="h-3.5 w-3.5 mr-1.5" />}
+          Upload Document
+        </Button>
+        <p className="text-xs text-muted-foreground">PDF, JPG, or PNG — max 10MB. Stored under the contractor's own folder so it also appears in their dashboard.</p>
+      </div>
+
+      <input
+        ref={replaceInputRef}
+        type="file"
+        className="hidden"
+        accept="application/pdf,image/jpeg,image/png"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file && replaceTargetId) handleReplace(replaceTargetId, file);
+          e.target.value = '';
+          setReplaceTargetId(null);
+        }}
+      />
 
       {documents.length === 0 ? (
         <p className="text-sm text-muted-foreground">No license or insurance documents uploaded yet.</p>
@@ -483,14 +683,61 @@ export default function AdminContractorDocuments({
                     </Button>
 
                     {doc.source !== 'application' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => startEditReview(doc)}
-                        className="h-7 text-xs"
-                      >
-                        Review
-                      </Button>
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => startEditReview(doc)}
+                          className="h-7 text-xs"
+                        >
+                          Review
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setReplaceTargetId(doc.id);
+                            replaceInputRef.current?.click();
+                          }}
+                          disabled={replacingId === doc.id}
+                          className="h-7 text-xs"
+                        >
+                          {replacingId === doc.id ? (
+                            <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                          ) : (
+                            <RotateCw className="h-3 w-3 mr-1" />
+                          )}
+                          Replace
+                        </Button>
+
+                        {deleteConfirmId === doc.id ? (
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-red-600 font-medium">Delete this document?</span>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDelete(doc.id)}
+                              disabled={actionLoading === 'delete-' + doc.id}
+                              className="h-7 text-xs"
+                            >
+                              {actionLoading === 'delete-' + doc.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Confirm'}
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setDeleteConfirmId(null)} className="h-7 text-xs">
+                              Cancel
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setDeleteConfirmId(doc.id)}
+                            className="h-7 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3 w-3 mr-1" /> Delete
+                          </Button>
+                        )}
+                      </>
                     )}
                   </div>
                 )}

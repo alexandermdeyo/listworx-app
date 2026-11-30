@@ -70,6 +70,7 @@ type Trade = { id: string; name: string };
 type WorkPhoto = { id: string; public_url: string | null; caption: string | null; display_order: number | null };
 type WorkVideo = { id: string; video_url: string; platform: string | null; caption: string | null; display_order: number | null };
 type Credential = { id: string; document_type: string; expiration_date?: string | null; status?: string | null; created_at?: string | null; updated_at?: string | null };
+type ProjectPhoto = { id: string; pair_id: string; project_label: string; stage: 'before' | 'after'; public_url: string; caption: string | null };
 
 type PublicProfileData = {
   profile: ContractorProfile;
@@ -78,6 +79,7 @@ type PublicProfileData = {
   photos: WorkPhoto[];
   videos: WorkVideo[];
   credentials: Credential[];
+  projectPhotos: ProjectPhoto[];
 };
 
 function createAdminClient() {
@@ -182,12 +184,13 @@ async function getPublicProfile(idOrSlug: string): Promise<PublicProfileData | n
 
   if (error || !profile) return null;
 
-  const [countiesRes, tradesRes, photosRes, videosRes, credentialsRes] = await Promise.all([
+  const [countiesRes, tradesRes, photosRes, videosRes, credentialsRes, projectPhotosRes] = await Promise.all([
     supabase.from('contractor_counties').select('counties(id, name, state_code)').eq('contractor_id', profile.id),
     supabase.from('contractor_categories').select('categories(id, name)').eq('contractor_id', profile.id),
     supabase.from('contractor_work_photos').select('id, public_url, caption, display_order').eq('contractor_id', profile.id).order('display_order').order('created_at'),
     supabase.from('contractor_work_videos').select('id, video_url, platform, caption, display_order').eq('contractor_id', profile.id).order('display_order').order('created_at'),
     supabase.from('contractor_documents').select('id, document_type, expiration_date, status, created_at, updated_at').eq('contractor_id', profile.id),
+    supabase.from('contractor_project_photos').select('id, pair_id, project_label, stage, public_url, caption').eq('contractor_id', profile.id).eq('is_public', true).order('display_order'),
   ]);
 
   return {
@@ -197,6 +200,7 @@ async function getPublicProfile(idOrSlug: string): Promise<PublicProfileData | n
     photos: (photosRes.data || []) as WorkPhoto[],
     videos: (videosRes.data || []) as WorkVideo[],
     credentials: (credentialsRes.data || []) as Credential[],
+    projectPhotos: (projectPhotosRes.data || []) as ProjectPhoto[],
   };
 }
 
@@ -233,7 +237,11 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
   const data = await getPublicProfile(params.id);
   if (!data) notFound();
 
-  const { profile, counties, trades, photos, videos, credentials } = data;
+  const { profile, counties, trades, photos, videos, credentials, projectPhotos } = data;
+  const projectPairs = Array.from(new Set(projectPhotos.map((p) => p.pair_id))).map((pairId) => {
+    const items = projectPhotos.filter((p) => p.pair_id === pairId);
+    return { pairId, label: items[0]?.project_label || '', before: items.find((p) => p.stage === 'before'), after: items.find((p) => p.stage === 'after') };
+  }).filter((pair) => pair.before && pair.after);
   const businessName = profile.company_name || 'Contractor';
   const description = profile.business_description || profile.bio || '';
   const website = profile.business_website || profile.website;
@@ -320,6 +328,31 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
                   <h2 className="mb-4 text-2xl font-bold text-mkt-ink">About {businessName}</h2>
                   <p className="whitespace-pre-line leading-7 text-mkt-ink/70">{description}</p>
                   {profile.google_business_url && <a href={normalizeWebsiteUrl(profile.google_business_url)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center text-lw-rust hover:underline">View our Google reviews <ExternalLink className="ml-1 h-4 w-4" /></a>}
+                </Card>
+              </Reveal>
+            )}
+
+            {projectPairs.length > 0 && (
+              <Reveal delay={105}>
+                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
+                  <h2 className="mb-5 text-2xl font-bold text-mkt-ink">Before &amp; After</h2>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    {projectPairs.map((pair) => (
+                      <div key={pair.pairId} className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
+                        <div className="grid grid-cols-2">
+                          <div className="relative">
+                            <img src={pair.before!.public_url} alt={`${pair.label} — before`} className="h-48 w-full object-cover" />
+                            <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">Before</span>
+                          </div>
+                          <div className="relative">
+                            <img src={pair.after!.public_url} alt={`${pair.label} — after`} className="h-48 w-full object-cover" />
+                            <span className="absolute left-2 top-2 rounded-full bg-lw-rust px-2 py-0.5 text-xs font-semibold text-white">After</span>
+                          </div>
+                        </div>
+                        {pair.label && <p className="p-3 text-sm font-medium text-mkt-ink/80">{pair.label}</p>}
+                      </div>
+                    ))}
+                  </div>
                 </Card>
               </Reveal>
             )}

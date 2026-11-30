@@ -743,6 +743,11 @@ export default function ContractorsPage() {
                             </p>
                           </div>
                         </div>
+                        <Link href={`/admin/crm/contractors/${contractor.id}`}>
+                          <Button size="sm" variant="outline" className="border-gray-300 text-gray-600 hover:bg-gray-50">
+                            <Settings className="h-3.5 w-3.5 mr-1.5" /> Manage
+                          </Button>
+                        </Link>
                         <button
                           onClick={() => setExpandedId(isExpanded ? null : contractor.id)}
                           className="text-gray-400 hover:text-gray-700 transition-colors p-1"

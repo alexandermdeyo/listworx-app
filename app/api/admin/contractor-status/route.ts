@@ -1,44 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
+import { requireAdminRequest } from '@/lib/server/require-admin';
 
-async function getCallerRole(): Promise<{ userId: string; role: string } | null> {
-  try {
-    const supabaseAdmin = createSupabaseAdminClient();
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name) { return cookieStore.get(name)?.value; },
-          set() {},
-          remove() {},
-        },
-      }
-    );
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return null;
-
-    const { data } = await supabaseAdmin
-      .from('users')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    return { userId: user.id, role: String(data?.role || '').toUpperCase() };
-  } catch {
-    return null;
-  }
-}
+const VALID_ACTIONS = ['pause', 'activate', 'remove', 'toggle_emails', 'archive', 'unarchive'] as const;
 
 export async function PATCH(request: NextRequest) {
-  const supabaseAdmin = createSupabaseAdminClient();
-  const caller = await getCallerRole();
-  if (!caller || caller.role !== 'ADMIN') {
+  const adminId = await requireAdminRequest(request);
+  if (!adminId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+
+  const supabaseAdmin = createSupabaseAdminClient();
 
   try {
     const { contractorId, action } = await request.json();
@@ -47,8 +19,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'contractorId and action are required' }, { status: 400 });
     }
 
-    const validActions = ['pause', 'activate', 'remove', 'toggle_emails'];
-    if (!validActions.includes(action)) {
+    if (!VALID_ACTIONS.includes(action)) {
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
 
@@ -61,6 +32,10 @@ export async function PATCH(request: NextRequest) {
     } else if (action === 'remove') {
       updatePayload.partner_status = 'removed';
       updatePayload.archived = true;
+    } else if (action === 'archive') {
+      updatePayload.archived = true;
+    } else if (action === 'unarchive') {
+      updatePayload.archived = false;
     } else if (action === 'toggle_emails') {
       const { data: current } = await supabaseAdmin
         .from('contractor_profiles')
@@ -76,6 +51,14 @@ export async function PATCH(request: NextRequest) {
       .eq('id', contractorId);
 
     if (error) throw error;
+
+    await supabaseAdmin.from('audit_logs').insert({
+      user_id: adminId,
+      action: 'contractor_status_change',
+      contractor_id: contractorId,
+      changes: { admin_id: adminId, action, ...updatePayload },
+      created_at: new Date().toISOString(),
+    });
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
