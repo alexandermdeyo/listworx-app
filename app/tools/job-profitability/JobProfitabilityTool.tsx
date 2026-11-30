@@ -1,5 +1,6 @@
 'use client';
 
+import SavedCalcs from '@/components/toolbox/SavedCalcs';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, BookOpen, CheckCircle2, ChevronDown, Download, Info, RotateCcw } from 'lucide-react';
@@ -309,6 +310,9 @@ export default function JobProfitabilityTool({ brand, initial }: { brand?: DocBr
       </section>
 
       <section className="bg-mailer-black pb-16">
+      <div className="container mx-auto mb-6 max-w-6xl px-4">
+        <SavedCalcs tool="job-profitability" value={form} onLoad={(d) => setForm((prev) => ({ ...prev, ...d }))} defaultName={''} />
+      </div>
         <div className="container mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[1.35fr_1fr]">
           {/* Inputs */}
           <div className="grid min-w-0 content-start gap-6">

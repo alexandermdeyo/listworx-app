@@ -1,5 +1,6 @@
 'use client';
 
+import SavedCalcs from '@/components/toolbox/SavedCalcs';
 import { useMemo, useState } from 'react';
 import { Calculator, Download, Info, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -127,6 +128,9 @@ export default function LaborRateTool({ initial = EMPTY_LABOR_FORM }: { initial?
       </section>
 
       <section className="bg-mailer-black pb-16">
+      <div className="container mx-auto mb-6 max-w-6xl px-4">
+        <SavedCalcs tool="labor-rate" value={form} onLoad={(d) => setForm((prev) => ({ ...prev, ...d }))} defaultName={''} />
+      </div>
         <div className="container mx-auto grid max-w-5xl gap-6 px-4 lg:grid-cols-[1.15fr_1fr]">
           {/* Inputs */}
           <div className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">

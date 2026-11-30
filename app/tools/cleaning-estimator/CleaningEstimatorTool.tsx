@@ -1,5 +1,6 @@
 'use client';
 
+import SavedCalcs from '@/components/toolbox/SavedCalcs';
 import { useMemo, useState } from 'react';
 import { Download, Info, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -138,6 +139,9 @@ export default function CleaningEstimatorTool({ brand }: { brand: DocBrand }) {
 
   return (
     <ToolPage free={false} title="Cleaning Job" accent="Estimator" intro="Price a residential or commercial clean, one time or recurring, from your own production rate, labor cost and supplies.">
+      <div className="container mx-auto mb-6 max-w-6xl px-4">
+        <SavedCalcs tool="cleaning-estimator" value={f} onLoad={(d) => setF((prev) => ({ ...prev, ...d }))} defaultName={''} />
+      </div>
       <div className="container mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[1.3fr_1fr]">
         <div className="grid min-w-0 content-start gap-6">
           <Card title="The job">
