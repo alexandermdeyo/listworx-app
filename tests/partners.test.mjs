@@ -77,7 +77,7 @@ test('public partner API never sends discount codes or contacts', () => {
 test('partner dashboard is protected and partner logins never take over other accounts', () => {
   const mw = readFileSync('middleware.ts', 'utf8');
   assert.ok(mw.includes("path.startsWith('/partner-dashboard') && role !== 'PARTNER' && role !== 'ADMIN'"));
-  const invite = readFileSync('app/api/admin/partner-logins/route.ts', 'utf8');
+  const invite = readFileSync('lib/server/partner-access.ts', 'utf8');
   assert.ok(invite.includes("if (existing.role !== 'PARTNER')"));
   const me = readFileSync('app/api/partner/me/route.ts', 'utf8');
   assert.ok(me.includes("if (!viewer.partnerIds.includes(partnerId) && !viewer.isAdmin)"));
@@ -95,4 +95,18 @@ test('partner pricing matches the approved brief and never mentions the private 
   for (const f of ['lib/partners/pricing.ts', 'components/partners/PartnerPricing.tsx', 'app/become-a-supplier-partner/page.tsx']) {
     assert.ok(!/trial/i.test(readFileSync(f, 'utf8').replace(/private media-partner trial/, '')), f);
   }
+});
+
+test('partner checkout: founding price for the first 10, server decides the annual price', async () => {
+  const { annualPlanFor, PARTNER_PLANS } = await import('../lib/partners/pricing.ts');
+  assert.equal(annualPlanFor(0), 'founding_annual');
+  assert.equal(annualPlanFor(9), 'founding_annual');
+  assert.equal(annualPlanFor(10), 'standard_annual');
+  assert.equal(PARTNER_PLANS.founding_annual.amountCents, 250000);
+  assert.equal(PARTNER_PLANS.standard_annual.amountCents, 360000);
+  assert.equal(PARTNER_PLANS.monthly.amountCents, 22900);
+  const api = readFileSync('app/api/partners/checkout/route.ts', 'utf8');
+  assert.ok(api.includes("body.plan === 'monthly' ? 'monthly' : null"), 'browser can only choose monthly vs annual');
+  const hook = readFileSync('lib/server/partner-webhook.ts', 'utf8');
+  assert.ok(hook.includes(".eq('status', 'pending')") && hook.includes('is_visible: false'));
 });

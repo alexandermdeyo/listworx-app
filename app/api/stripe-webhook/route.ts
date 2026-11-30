@@ -1,3 +1,4 @@
+import { isPartnerSession, handlePartnerCheckoutCompleted, handlePartnerSubscriptionEnded } from '@/lib/server/partner-webhook';
 import { NextRequest, NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { PARTNER_STATUS } from '@/lib/partner-status';
@@ -60,6 +61,11 @@ export async function POST(request: NextRequest) {
           await handleMediaCheckoutCompleted(event.data.object);
           break;
         }
+        if (isPartnerSession(event.data.object)) {
+          // Partner Package: creates the hidden listing and the partner's dashboard login.
+          await handlePartnerCheckoutCompleted(event.data.object);
+          break;
+        }
         await handleCheckoutCompleted(event.data.object);
         await alertAdminOfCheckout(event.data.object as any);
         break;
@@ -71,7 +77,9 @@ export async function POST(request: NextRequest) {
       case 'customer.subscription.created':
       case 'customer.subscription.updated': {
         const sub = event.data.object as any;
-        if (sub.metadata?.user_type === 'realtor') {
+        if (isPartnerSession(sub)) {
+          if (sub.status === 'canceled') await handlePartnerSubscriptionEnded(sub);
+        } else if (sub.metadata?.user_type === 'realtor') {
           await handleRealtorSubscriptionUpdated(sub);
         } else {
           await handleSubscriptionUpdated(sub);
@@ -81,7 +89,9 @@ export async function POST(request: NextRequest) {
 
       case 'customer.subscription.deleted': {
         const sub = event.data.object as any;
-        if (sub.metadata?.user_type === 'realtor') {
+        if (isPartnerSession(sub)) {
+          await handlePartnerSubscriptionEnded(sub);
+        } else if (sub.metadata?.user_type === 'realtor') {
           await handleRealtorSubscriptionUpdated(sub);
         } else {
           await handleSubscriptionDeleted(sub);
