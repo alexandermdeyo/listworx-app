@@ -139,10 +139,10 @@ export default function VideosSection({ contractorId, workVideos, profile, onCha
 
   return (
     <div className="space-y-5">
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Work Videos ({workVideos.length})</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">Work Videos ({workVideos.length})</h4>
 
-        <div className="mb-4 p-3 rounded-lg border border-gray-200 bg-gray-50 space-y-2">
+        <div className="mb-4 p-3 rounded-lg border border-lw-dark-border bg-lw-dark-surface space-y-2">
           <Input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="YouTube / Vimeo / Loom URL" className="h-8 text-sm" />
           <Input value={newCaption} onChange={(e) => setNewCaption(e.target.value)} placeholder="Caption" className="h-8 text-sm" />
           <div className="flex flex-wrap gap-2">
@@ -157,16 +157,16 @@ export default function VideosSection({ contractorId, workVideos, profile, onCha
         </div>
 
         {workVideos.length === 0 ? (
-          <p className="text-sm text-gray-400">No work videos yet.</p>
+          <p className="text-sm text-zinc-400">No work videos yet.</p>
         ) : (
           <div className="space-y-2">
             {workVideos.map((v) => (
-              <div key={v.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-gray-200 text-sm">
+              <div key={v.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-lw-dark-border text-sm">
                 <div className="min-w-0">
                   <a href={v.video_url} target="_blank" rel="noopener noreferrer" className="text-lw-rust hover:underline truncate block">{v.video_url}</a>
-                  <p className="text-xs text-gray-400">{v.platform} {v.caption ? `· ${v.caption}` : ''}</p>
+                  <p className="text-xs text-zinc-400">{v.platform} {v.caption ? `· ${v.caption}` : ''}</p>
                 </div>
-                <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-red-500 flex-shrink-0" onClick={() => deleteVideo(v.id)} disabled={busy === 'delete-' + v.id}>
+                <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-red-400 flex-shrink-0" onClick={() => deleteVideo(v.id)} disabled={busy === 'delete-' + v.id}>
                   {busy === 'delete-' + v.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                 </Button>
               </div>
@@ -175,23 +175,23 @@ export default function VideosSection({ contractorId, workVideos, profile, onCha
         )}
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-3">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Profile Video</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5 space-y-3">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Profile Video</h4>
         <div>
-          <Label className="text-xs">Video URL</Label>
+          <Label className="text-xs text-zinc-300">Video URL</Label>
           <Input value={profileVideo.profile_video_url} onChange={(e) => setProfileVideo({ ...profileVideo, profile_video_url: e.target.value })} className="h-8 text-sm" placeholder="https://..." />
         </div>
         <div>
-          <Label className="text-xs">Title</Label>
+          <Label className="text-xs text-zinc-300">Title</Label>
           <Input value={profileVideo.profile_video_title} onChange={(e) => setProfileVideo({ ...profileVideo, profile_video_title: e.target.value })} className="h-8 text-sm" />
         </div>
         <div>
-          <Label className="text-xs">Description</Label>
+          <Label className="text-xs text-zinc-300">Description</Label>
           <Input value={profileVideo.profile_video_description} onChange={(e) => setProfileVideo({ ...profileVideo, profile_video_description: e.target.value })} className="h-8 text-sm" />
         </div>
         <div className="flex items-center gap-2">
-          {profileVideo.profile_video_is_public ? <Globe className="h-3.5 w-3.5 text-lw-rust" /> : <Lock className="h-3.5 w-3.5 text-gray-400" />}
-          <Label className="text-xs">Public — shows on profile</Label>
+          {profileVideo.profile_video_is_public ? <Globe className="h-3.5 w-3.5 text-lw-rust" /> : <Lock className="h-3.5 w-3.5 text-zinc-400" />}
+          <Label className="text-xs text-zinc-300">Public — shows on profile</Label>
           <Switch checked={profileVideo.profile_video_is_public} onCheckedChange={(checked) => setProfileVideo({ ...profileVideo, profile_video_is_public: checked })} />
         </div>
         <div className="flex flex-wrap gap-2">

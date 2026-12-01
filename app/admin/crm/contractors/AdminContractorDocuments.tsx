@@ -54,6 +54,8 @@ interface ContractorDocument {
 
 interface AdminContractorDocumentsProps {
   contractorId: string;
+  /** Renders on a dark page (the admin contractor Manage page) instead of the default light card. */
+  dark?: boolean;
 }
 
 function statusBadge(status: ContractorDocument['status']) {
@@ -116,8 +118,23 @@ function getDisplayFileName(doc: ContractorDocument): string {
 
 export default function AdminContractorDocuments({
   contractorId,
+  dark = false,
 }: AdminContractorDocumentsProps) {
   const supabase = createClient();
+  const box = dark
+    ? 'border-lw-dark-border bg-lw-dark-card text-white'
+    : 'border-gray-200 bg-gray-50 text-gray-900';
+  const labelColor = dark ? 'text-zinc-300' : 'text-gray-700';
+  const hint = dark ? 'text-zinc-400' : 'text-gray-500';
+  const heading = dark ? 'text-white' : 'text-gray-900';
+  const icon = dark ? 'text-zinc-500' : 'text-gray-400';
+  const noteBox = dark
+    ? 'bg-lw-dark-surface text-zinc-300 border-lw-dark-border'
+    : 'bg-gray-100 text-gray-700 border-gray-200';
+  const dangerText = dark ? 'text-red-400' : 'text-red-600';
+  const dangerButton = dark
+    ? 'border-red-900 text-red-400 hover:bg-red-950/40'
+    : 'border-red-200 text-red-600 hover:bg-red-50';
 
   const [documents, setDocuments] = useState<ContractorDocument[]>([]);
   const [loading, setLoading] = useState(true);
@@ -387,7 +404,7 @@ export default function AdminContractorDocuments({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+      <div className={`flex items-center gap-2 py-4 text-sm ${hint}`}>
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading documents...
       </div>
@@ -397,7 +414,7 @@ export default function AdminContractorDocuments({
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between mb-3">
-        <h4 className="font-semibold text-sm flex items-center gap-2">
+        <h4 className={`font-semibold text-sm flex items-center gap-2 ${heading}`}>
           <Shield className="h-4 w-4" />
           Compliance Documents ({documents.length})
         </h4>
@@ -412,32 +429,32 @@ export default function AdminContractorDocuments({
         </Button>
       </div>
 
-      <div className="mb-3 text-xs space-y-0.5">
+      <div className={`mb-3 text-xs space-y-0.5 ${heading}`}>
         <p>
           Has license:{' '}
-          <span className={licenseStatus === 'later' ? 'font-semibold text-amber-700' : 'font-semibold'}>
+          <span className={licenseStatus === 'later' ? `font-semibold ${dark ? 'text-amber-400' : 'text-amber-700'}` : 'font-semibold'}>
             {({ uploaded: 'Yes (uploaded)', later: 'Yes, will upload later', not_required: 'No, not required for their trade' } as Record<string, string>)[licenseStatus || ''] || 'Not answered'}
           </span>
         </p>
         <p>
           Has insurance:{' '}
-          <span className={insuranceStatus === 'later' || insuranceStatus === 'none' ? 'font-semibold text-amber-700' : 'font-semibold'}>
+          <span className={insuranceStatus === 'later' || insuranceStatus === 'none' ? `font-semibold ${dark ? 'text-amber-400' : 'text-amber-700'}` : 'font-semibold'}>
             {({ uploaded: 'Yes (uploaded)', later: 'Yes, will upload later', none: 'No insurance' } as Record<string, string>)[insuranceStatus || ''] || 'Not answered'}
           </span>
         </p>
       </div>
 
-      {error && <p className="text-xs text-destructive mb-3">{error}</p>}
+      {error && <p className={`text-xs mb-3 ${dangerText}`}>{error}</p>}
 
       {successMessage && (
-        <p className="text-xs text-emerald-600 mb-3">{successMessage}</p>
+        <p className={`text-xs mb-3 ${dark ? 'text-emerald-400' : 'text-emerald-600'}`}>{successMessage}</p>
       )}
 
-      <div className="mb-5 rounded-lg border bg-muted/20 p-3 space-y-3">
-        <p className="text-xs font-semibold text-muted-foreground">Upload a document on this contractor's behalf</p>
+      <div className={`mb-5 rounded-lg border p-3 space-y-3 ${box}`}>
+        <p className={`text-xs font-semibold ${hint}`}>Upload a document on this contractor's behalf</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <Label className="text-xs">Type</Label>
+            <Label className={`text-xs ${labelColor}`}>Type</Label>
             <Select value={uploadDocType} onValueChange={setUploadDocType}>
               <SelectTrigger className="h-8 text-xs">
                 <SelectValue />
@@ -452,15 +469,15 @@ export default function AdminContractorDocuments({
             </Select>
           </div>
           <div>
-            <Label className="text-xs">Label</Label>
+            <Label className={`text-xs ${labelColor}`}>Label</Label>
             <Input value={uploadLabel} onChange={(e) => setUploadLabel(e.target.value)} placeholder="e.g. General Liability Insurance" className="h-8 text-xs" />
           </div>
           <div>
-            <Label className="text-xs">Expiration date</Label>
+            <Label className={`text-xs ${labelColor}`}>Expiration date</Label>
             <Input type="date" value={uploadExpiration} onChange={(e) => setUploadExpiration(e.target.value)} className="h-8 text-xs" />
           </div>
           <div>
-            <Label className="text-xs">Status</Label>
+            <Label className={`text-xs ${labelColor}`}>Status</Label>
             <Select value={uploadStatus} onValueChange={setUploadStatus}>
               <SelectTrigger className="h-8 text-xs">
                 <SelectValue />
@@ -476,7 +493,7 @@ export default function AdminContractorDocuments({
         </div>
         <div className="flex items-center gap-2">
           <Switch checked={uploadIsPublic} onCheckedChange={setUploadIsPublic} id="admin-doc-public" />
-          <Label htmlFor="admin-doc-public" className="text-xs cursor-pointer">Public — shows on contractor's profile</Label>
+          <Label htmlFor="admin-doc-public" className={`text-xs cursor-pointer ${labelColor}`}>Public — shows on contractor's profile</Label>
         </div>
         <input
           ref={fileInputRef}
@@ -493,7 +510,7 @@ export default function AdminContractorDocuments({
           {uploading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Upload className="h-3.5 w-3.5 mr-1.5" />}
           Upload Document
         </Button>
-        <p className="text-xs text-muted-foreground">PDF, JPG, or PNG — max 10MB. Stored under the contractor's own folder so it also appears in their dashboard.</p>
+        <p className={`text-xs ${hint}`}>PDF, JPG, or PNG — max 10MB. Stored under the contractor's own folder so it also appears in their dashboard.</p>
       </div>
 
       <input
@@ -510,7 +527,7 @@ export default function AdminContractorDocuments({
       />
 
       {documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No license or insurance documents uploaded yet.</p>
+        <p className={`text-sm ${hint}`}>No license or insurance documents uploaded yet.</p>
       ) : (
         <div className="space-y-3">
           {documents.map((doc) => {
@@ -529,20 +546,20 @@ export default function AdminContractorDocuments({
             return (
               <div
                 key={doc.id}
-                className="p-4 border rounded-lg bg-muted/30 space-y-3"
+                className={`p-4 border rounded-lg space-y-3 ${box}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2 min-w-0">
-                    <Icon className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                    <Icon className={`h-4 w-4 flex-shrink-0 mt-0.5 ${icon}`} />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold">{label}</p>
+                      <p className={`text-sm font-semibold ${heading}`}>{label}</p>
                       <p
-                        className="text-xs text-muted-foreground truncate"
+                        className={`text-xs truncate ${hint}`}
                         title={getDisplayFileName(doc)}
                       >
                         {getDisplayFileName(doc)}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className={`text-xs ${hint}`}>
                         Uploaded{' '}
                         {doc.created_at
                           ? new Date(doc.created_at).toLocaleDateString('en-US', {
@@ -555,7 +572,7 @@ export default function AdminContractorDocuments({
                     </div>
                   </div>
                   {doc.source === 'application' ? (
-                    <Badge className="bg-slate-100 text-slate-700 border-slate-200">
+                    <Badge className={dark ? 'bg-lw-dark-surface text-zinc-300 border-lw-dark-border' : 'bg-slate-100 text-slate-700 border-slate-200'}>
                       From application
                     </Badge>
                   ) : (
@@ -567,10 +584,10 @@ export default function AdminContractorDocuments({
                   <div
                     className={`flex items-center gap-1.5 text-xs rounded px-2.5 py-1.5 border ${
                       expired
-                        ? 'bg-red-50 border-red-200 text-red-700'
+                        ? dark ? 'bg-red-950/30 border-red-900 text-red-400' : 'bg-red-50 border-red-200 text-red-700'
                         : expiringSoon
-                        ? 'bg-amber-50 border-amber-200 text-amber-700'
-                        : 'bg-slate-50 border-slate-200 text-slate-600'
+                        ? dark ? 'bg-amber-950/30 border-amber-900 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-700'
+                        : dark ? 'bg-lw-dark-surface border-lw-dark-border text-zinc-400' : 'bg-slate-50 border-slate-200 text-slate-600'
                     }`}
                   >
                     <CalendarDays className="h-3.5 w-3.5 flex-shrink-0" />
@@ -588,7 +605,7 @@ export default function AdminContractorDocuments({
                 )}
 
                 {doc.notes && !isEditing && (
-                  <p className="text-xs bg-muted px-3 py-2 rounded border">
+                  <p className={`text-xs px-3 py-2 rounded border ${noteBox}`}>
                     <span className="font-semibold">Review note: </span>
                     {doc.notes}
                   </p>
@@ -713,7 +730,7 @@ export default function AdminContractorDocuments({
 
                         {deleteConfirmId === doc.id ? (
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-red-600 font-medium">Delete this document?</span>
+                            <span className={`text-xs font-medium ${dangerText}`}>Delete this document?</span>
                             <Button
                               size="sm"
                               variant="destructive"
@@ -732,7 +749,7 @@ export default function AdminContractorDocuments({
                             size="sm"
                             variant="outline"
                             onClick={() => setDeleteConfirmId(doc.id)}
-                            className="h-7 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                            className={`h-7 text-xs ${dangerButton}`}
                           >
                             <Trash2 className="h-3 w-3 mr-1" /> Delete
                           </Button>

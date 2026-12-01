@@ -12,8 +12,12 @@ const buttonVariants = cva(
         default: 'bg-lw-rust text-white hover:bg-lw-rust-hover shadow-sm',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        // No text color here on purpose: this variant has no background of its
+        // own, so its text should inherit whatever the surrounding page/card
+        // set (hardcoding text-foreground made it permanently white, which is
+        // invisible wherever an outline button sits on a light background).
         outline:
-          'border border-lw-dark-border bg-transparent text-foreground hover:bg-lw-dark-card',
+          'border border-lw-dark-border bg-transparent hover:bg-lw-dark-card',
         secondary:
           'bg-lw-dark-card text-lw-light border border-lw-dark-border hover:bg-zinc-700',
         ghost: 'hover:bg-lw-dark-card hover:text-lw-light',

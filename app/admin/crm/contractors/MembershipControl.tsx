@@ -27,13 +27,23 @@ export default function MembershipControl({
   partnerStatus,
   info,
   onChanged,
+  dark = false,
 }: {
   contractorId: string;
   partnerStatus: string;
   info: PlanInfo | undefined;
   onChanged: () => void;
+  /** Renders on a dark page (the admin contractor Manage page) instead of the default light panel. */
+  dark?: boolean;
 }) {
   const isActive = partnerStatus === 'active';
+  const heading = dark ? 'text-white' : 'text-gray-900';
+  const label = dark ? 'text-zinc-400' : 'text-gray-600';
+  const divider = dark ? 'border-lw-dark-border' : 'border-gray-200';
+  const unselectedPlan = dark
+    ? 'border-lw-dark-border bg-lw-dark-surface text-zinc-300 hover:border-lw-rust'
+    : 'border-gray-300 bg-white text-gray-700 hover:border-lw-rust';
+  const checkboxLabel = dark ? 'text-zinc-200' : 'text-gray-800';
   const [plan, setPlan] = useState<PlanId>(info?.plan || info?.chosenPlan || 'network');
   const [activate, setActivate] = useState(!isActive);
   const [endsAt, setEndsAt] = useState('');
@@ -70,10 +80,10 @@ export default function MembershipControl({
   };
 
   return (
-    <div className="border-t border-gray-200 pt-4">
+    <div className={`${dark ? '' : 'border-t pt-4'} ${divider}`}>
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <BadgeCheck className="h-4 w-4 text-lw-rust" />
-        <h4 className="text-sm font-semibold text-gray-900">Membership</h4>
+        <h4 className={`text-sm font-semibold ${heading}`}>Membership</h4>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3 mb-4 text-sm">
@@ -109,21 +119,21 @@ export default function MembershipControl({
       <div className="space-y-3">
         {!stripeLocked && (
           <div>
-            <p className="text-xs font-medium text-gray-600 mb-1.5 uppercase tracking-wide">Set plan</p>
+            <p className={`text-xs font-medium mb-1.5 uppercase tracking-wide ${label}`}>Set plan</p>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(PLAN_LABELS) as PlanId[]).map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => setPlan(p)}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${plan === p ? 'border-lw-rust bg-lw-rust text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-lw-rust'}`}
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${plan === p ? 'border-lw-rust bg-lw-rust text-white' : unselectedPlan}`}
                 >
                   {PLAN_LABELS[p]}
                 </button>
               ))}
             </div>
             {paid && (
-              <p className="mt-2 text-xs text-gray-600">
+              <p className={`mt-2 text-xs ${label}`}>
                 This gives the plan for free, without Stripe billing. To charge them, have them upgrade from their dashboard instead.
               </p>
             )}
@@ -132,26 +142,26 @@ export default function MembershipControl({
 
         {!stripeLocked && paid && (
           <label className="block">
-            <span className="block text-xs font-medium text-gray-600 mb-1.5 uppercase tracking-wide">Ends on (optional)</span>
-            <input type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm" />
-            <span className="block text-xs text-gray-500 mt-1">Leave blank to keep it until you change it. After this date they have Network benefits.</span>
+            <span className={`block text-xs font-medium mb-1.5 uppercase tracking-wide ${label}`}>Ends on (optional)</span>
+            <input type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="rounded-lg border border-gray-300 bg-white text-black px-3 py-2 text-sm" />
+            <span className={`block text-xs mt-1 ${label}`}>Leave blank to keep it until you change it. After this date they have Network benefits.</span>
           </label>
         )}
 
         {!isActive && (
-          <label className="flex items-center gap-2 text-sm text-gray-800">
+          <label className={`flex items-center gap-2 text-sm ${checkboxLabel}`}>
             <input type="checkbox" checked={activate} onChange={(e) => setActivate(e.target.checked)} className="h-4 w-4 accent-[#E85000]" />
             Activate now so they start getting referrals
           </label>
         )}
 
         <label className="block">
-          <span className="block text-xs font-medium text-gray-600 mb-1.5 uppercase tracking-wide">Note (required)</span>
+          <span className={`block text-xs font-medium mb-1.5 uppercase tracking-wide ${label}`}>Note (required)</span>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Example: Approved, picked free Network on the phone"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-gray-300 bg-white text-black px-3 py-2 text-sm"
           />
         </label>
 
@@ -161,7 +171,7 @@ export default function MembershipControl({
         </Button>
 
         {result && (
-          <p className={`flex items-start gap-2 text-sm ${result.ok ? 'text-emerald-700' : 'text-red-600'}`}>
+          <p className={`flex items-start gap-2 text-sm ${result.ok ? (dark ? 'text-emerald-400' : 'text-emerald-700') : (dark ? 'text-red-400' : 'text-red-600')}`}>
             {result.ok ? <CheckCircle2 className="h-4 w-4 mt-0.5" /> : <AlertCircle className="h-4 w-4 mt-0.5" />}
             {result.msg}
           </p>

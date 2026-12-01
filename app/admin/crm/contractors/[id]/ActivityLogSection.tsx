@@ -51,25 +51,25 @@ export default function ActivityLogSection({ contractorId }: { contractorId: str
   }
 
   return (
-    <Card className="bg-white border-gray-200 text-gray-900 p-5">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4">Every admin change to this contractor</h4>
+    <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+      <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-4">Every admin change to this contractor</h4>
       {loading ? (
-        <div className="flex items-center gap-2 text-sm text-gray-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading...</div>
+        <div className="flex items-center gap-2 text-sm text-zinc-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading...</div>
       ) : logs.length === 0 ? (
-        <p className="text-sm text-gray-400">No recorded admin activity yet.</p>
+        <p className="text-sm text-zinc-400">No recorded admin activity yet.</p>
       ) : (
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-lw-dark-border">
           {logs.map((log) => (
             <div key={log.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Badge variant="outline" className="text-xs capitalize text-gray-700 border-gray-300 bg-gray-50">{log.action.replace(/_/g, ' ')}</Badge>
-                  {log.admin_email && <span className="text-xs text-gray-400 ml-2">by {log.admin_email}</span>}
+                  <Badge variant="outline" className="text-xs capitalize text-zinc-300 border-lw-dark-border bg-lw-dark-surface">{log.action.replace(/_/g, ' ')}</Badge>
+                  {log.admin_email && <span className="text-xs text-zinc-400 ml-2">by {log.admin_email}</span>}
                   {log.changes && Object.keys(log.changes).length > 0 && (
-                    <p className="text-xs text-gray-500 mt-1 break-all">{JSON.stringify(log.changes)}</p>
+                    <p className="text-xs text-zinc-400 mt-1 break-all">{JSON.stringify(log.changes)}</p>
                   )}
                 </div>
-                <p className="text-xs text-gray-400 flex-shrink-0">{new Date(log.created_at).toLocaleString()}</p>
+                <p className="text-xs text-zinc-400 flex-shrink-0">{new Date(log.created_at).toLocaleString()}</p>
               </div>
             </div>
           ))}

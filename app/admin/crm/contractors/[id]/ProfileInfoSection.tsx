@@ -158,13 +158,13 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
 
   return (
     <div className="space-y-5">
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4">Logo &amp; Profile Photo</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-4">Logo &amp; Profile Photo</h4>
         <div className="flex flex-wrap gap-6">
           <div>
-            <p className="text-xs text-gray-500 mb-2">Logo</p>
-            <div className="w-24 h-16 rounded-lg border border-gray-200 bg-white overflow-hidden flex items-center justify-center mb-2">
-              {profile.logo_url ? <img src={profile.logo_url} alt="Logo" className="max-w-full max-h-full object-contain" /> : <ImageIcon className="h-6 w-6 text-gray-300" />}
+            <p className="text-xs text-zinc-400 mb-2">Logo</p>
+            <div className="w-24 h-16 rounded-lg border border-lw-dark-border bg-lw-dark-surface overflow-hidden flex items-center justify-center mb-2">
+              {profile.logo_url ? <img src={profile.logo_url} alt="Logo" className="max-w-full max-h-full object-contain" /> : <ImageIcon className="h-6 w-6 text-zinc-600" />}
             </div>
             <input ref={logoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleLogoUpload(f); e.target.value = ''; }} />
             <div className="flex gap-1.5">
@@ -172,14 +172,14 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
                 {busy === 'logo' ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Upload className="h-3 w-3 mr-1" />} {profile.logo_url ? 'Replace' : 'Upload'}
               </Button>
               {profile.logo_url && (
-                <Button size="sm" variant="outline" onClick={handleLogoDelete} disabled={busy === 'logo'} className="h-7 text-xs border-red-200 text-red-500"><Trash className="h-3 w-3" /></Button>
+                <Button size="sm" variant="outline" onClick={handleLogoDelete} disabled={busy === 'logo'} className="h-7 text-xs border-red-900 text-red-400"><Trash className="h-3 w-3" /></Button>
               )}
             </div>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-2">Profile Photo</p>
-            <div className="w-16 h-16 rounded-full border border-gray-200 bg-white overflow-hidden flex items-center justify-center mb-2">
-              {profile.profile_photo_url ? <img src={profile.profile_photo_url} alt="Profile" className="w-full h-full object-cover" /> : <ImageIcon className="h-6 w-6 text-gray-300" />}
+            <p className="text-xs text-zinc-400 mb-2">Profile Photo</p>
+            <div className="w-16 h-16 rounded-full border border-lw-dark-border bg-lw-dark-surface overflow-hidden flex items-center justify-center mb-2">
+              {profile.profile_photo_url ? <img src={profile.profile_photo_url} alt="Profile" className="w-full h-full object-cover" /> : <ImageIcon className="h-6 w-6 text-zinc-600" />}
             </div>
             <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleProfilePhotoUpload(f); e.target.value = ''; }} />
             <Button size="sm" variant="outline" onClick={() => photoInputRef.current?.click()} disabled={busy === 'photo'} className="h-7 text-xs">
@@ -189,45 +189,45 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-3">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Business Info</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5 space-y-3">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Business Info</h4>
         <div className="grid sm:grid-cols-2 gap-3">
-          <div><Label className="text-xs">Company Name</Label><Input value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} className="h-8 text-sm" /></div>
-          <div><Label className="text-xs">Owner Name</Label><Input value={form.owner_name} onChange={(e) => setForm({ ...form, owner_name: e.target.value })} className="h-8 text-sm" /></div>
-          <div><Label className="text-xs">Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="h-8 text-sm" /></div>
-          <div><Label className="text-xs">Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="h-8 text-sm" /></div>
-          <div><Label className="text-xs">Years in Business</Label><Input type="number" min={0} value={form.years_in_business} onChange={(e) => setForm({ ...form, years_in_business: e.target.value })} className="h-8 text-sm" /></div>
-          <div><Label className="text-xs">Website</Label><Input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} className="h-8 text-sm" /></div>
+          <div><Label className="text-xs text-zinc-300">Company Name</Label><Input value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} className="h-8 text-sm" /></div>
+          <div><Label className="text-xs text-zinc-300">Owner Name</Label><Input value={form.owner_name} onChange={(e) => setForm({ ...form, owner_name: e.target.value })} className="h-8 text-sm" /></div>
+          <div><Label className="text-xs text-zinc-300">Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="h-8 text-sm" /></div>
+          <div><Label className="text-xs text-zinc-300">Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="h-8 text-sm" /></div>
+          <div><Label className="text-xs text-zinc-300">Years in Business</Label><Input type="number" min={0} value={form.years_in_business} onChange={(e) => setForm({ ...form, years_in_business: e.target.value })} className="h-8 text-sm" /></div>
+          <div><Label className="text-xs text-zinc-300">Website</Label><Input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} className="h-8 text-sm" /></div>
         </div>
-        <div><Label className="text-xs">Tagline</Label><Input value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value.slice(0, 100) })} className="h-8 text-sm" /></div>
-        <div><Label className="text-xs">Bio / Business Description</Label><Textarea value={form.business_description} onChange={(e) => setForm({ ...form, business_description: e.target.value })} rows={3} className="text-sm" /></div>
+        <div><Label className="text-xs text-zinc-300">Tagline</Label><Input value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value.slice(0, 100) })} className="h-8 text-sm" /></div>
+        <div><Label className="text-xs text-zinc-300">Bio / Business Description</Label><Textarea value={form.business_description} onChange={(e) => setForm({ ...form, business_description: e.target.value })} rows={3} className="text-sm" /></div>
 
         <div className="flex gap-6 pt-1">
-          <div className="flex items-center gap-2"><Switch checked={form.show_phone_public} onCheckedChange={(c) => setForm({ ...form, show_phone_public: c })} /><Label className="text-sm">Show phone publicly</Label></div>
-          <div className="flex items-center gap-2"><Switch checked={form.show_email_public} onCheckedChange={(c) => setForm({ ...form, show_email_public: c })} /><Label className="text-sm">Show email publicly</Label></div>
+          <div className="flex items-center gap-2"><Switch checked={form.show_phone_public} onCheckedChange={(c) => setForm({ ...form, show_phone_public: c })} /><Label className="text-sm text-zinc-300">Show phone publicly</Label></div>
+          <div className="flex items-center gap-2"><Switch checked={form.show_email_public} onCheckedChange={(c) => setForm({ ...form, show_email_public: c })} /><Label className="text-sm text-zinc-300">Show email publicly</Label></div>
         </div>
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-3">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Website &amp; Social Links</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5 space-y-3">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Website &amp; Social Links</h4>
         <div className="grid sm:grid-cols-2 gap-3">
           {SOCIAL_FIELDS.map((f) => (
             <div key={f.key}>
-              <Label className="text-xs">{f.label}</Label>
+              <Label className="text-xs text-zinc-300">{f.label}</Label>
               <Input value={(form as any)[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="h-8 text-sm" placeholder="https://..." />
             </div>
           ))}
         </div>
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Trades</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">Trades</h4>
         <div className="flex flex-wrap gap-2">
           {allTrades.map((t) => (
             <button
               key={t.id}
               onClick={() => toggleTrade(t.id)}
-              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selectedTrades.includes(t.id) ? 'bg-lw-rust/10 border-lw-rust/40 text-lw-rust' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300'}`}
+              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selectedTrades.includes(t.id) ? 'bg-lw-rust/10 border-lw-rust/40 text-lw-rust' : 'bg-lw-dark-surface border-lw-dark-border text-zinc-400 hover:border-zinc-500'}`}
             >
               {t.name}
             </button>
@@ -235,14 +235,14 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Counties Served</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">Counties Served</h4>
         <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
           {allCounties.map((c) => (
             <button
               key={c.id}
               onClick={() => toggleCounty(c.id)}
-              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selectedCounties.includes(c.id) ? 'bg-lw-rust/10 border-lw-rust/40 text-lw-rust' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300'}`}
+              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selectedCounties.includes(c.id) ? 'bg-lw-rust/10 border-lw-rust/40 text-lw-rust' : 'bg-lw-dark-surface border-lw-dark-border text-zinc-400 hover:border-zinc-500'}`}
             >
               {c.name}, {c.state_code}
             </button>
@@ -250,7 +250,7 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Button onClick={saveProfile} disabled={busy === 'profile'} className="text-white" style={{ backgroundColor: '#E8621A' }}>
+      <Button onClick={saveProfile} disabled={busy === 'profile'} className="text-white" style={{ backgroundColor: '#F26A21' }}>
         {busy === 'profile' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null} Save Profile Info
       </Button>
     </div>

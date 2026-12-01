@@ -26,6 +26,7 @@ import {
   History,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import DashboardLayout from '@/components/DashboardLayout';
@@ -133,11 +134,11 @@ export default function AdminContractorDetailPage() {
 
   if (accessDenied) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <div className="max-w-md text-center p-8 rounded-xl border border-gray-200">
+      <div className="flex min-h-screen items-center justify-center bg-lw-dark">
+        <div className="max-w-md text-center p-8 rounded-xl border border-lw-dark-border bg-lw-dark-card">
           <AlertCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
-          <h2 className="text-xl font-bold mb-2 text-gray-900">Access Denied</h2>
-          <Button onClick={handleSignOut} className="mt-4 text-white" style={{ backgroundColor: '#E8621A' }}>Sign Out</Button>
+          <h2 className="text-xl font-bold mb-2 text-white">Access Denied</h2>
+          <Button onClick={handleSignOut} className="mt-4 bg-lw-rust hover:bg-lw-rust-hover text-white">Sign Out</Button>
         </div>
       </div>
     );
@@ -145,7 +146,7 @@ export default function AdminContractorDetailPage() {
 
   if (loading || !isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center bg-lw-dark">
         <Loader2 className="h-10 w-10 animate-spin text-lw-rust" />
       </div>
     );
@@ -161,11 +162,11 @@ export default function AdminContractorDetailPage() {
         onLogout={handleSignOut}
         hasNotifications={false}
       >
-        <div className="p-6">
-          <Button variant="ghost" className="text-gray-600" onClick={() => router.push('/admin/crm/contractors')}>
+        <div className="min-h-full bg-lw-dark p-6">
+          <Button variant="ghost" className="text-zinc-300 hover:bg-lw-dark-surface hover:text-white" onClick={() => router.push('/admin/crm/contractors')}>
             <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Contractors
           </Button>
-          <p className="mt-4 text-sm text-red-600">{bundleError || 'Contractor not found.'}</p>
+          <p className="mt-4 text-sm text-red-400">{bundleError || 'Contractor not found.'}</p>
         </div>
       </DashboardLayout>
     );
@@ -193,42 +194,42 @@ export default function AdminContractorDetailPage() {
         </div>
       )}
 
-      <div className="p-6 max-w-5xl space-y-5">
-        <Button variant="ghost" size="sm" className="text-gray-600" onClick={() => router.push('/admin/crm/contractors')}>
+      <div className="min-h-full bg-lw-dark text-white p-6 max-w-5xl space-y-5">
+        <Button variant="ghost" size="sm" className="text-zinc-400 hover:bg-lw-dark-surface hover:text-white" onClick={() => router.push('/admin/crm/contractors')}>
           <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Contractors
         </Button>
 
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-bold text-gray-900">{profile.company_name || '(No name)'}</h1>
+          <h1 className="text-xl font-bold text-white">{profile.company_name || '(No name)'}</h1>
           <Badge
             variant={profile.partner_status === 'active' ? 'default' : 'outline'}
-            className={`capitalize text-xs ${profile.partner_status !== 'active' ? 'text-gray-600 border-gray-300 bg-gray-50' : ''}`}
+            className={`capitalize text-xs ${profile.partner_status !== 'active' ? 'text-zinc-300 border-lw-dark-border bg-lw-dark-surface' : ''}`}
           >
             {profile.partner_status}
           </Badge>
-          {profile.archived && <Badge variant="outline" className="text-xs text-gray-500 border-gray-300 bg-gray-50">Archived</Badge>}
+          {profile.archived && <Badge variant="outline" className="text-xs text-zinc-400 border-lw-dark-border bg-lw-dark-surface">Archived</Badge>}
           {planInfo?.planName && (
             <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs">
               {planInfo.planName}
               {planInfo.source === 'admin' ? ' (given by admin)' : ''}
             </Badge>
           )}
-          <Badge variant="outline" className={`text-xs ${profile.ironclad_certified ? 'text-emerald-600 border-emerald-200 bg-emerald-50' : 'text-red-600 border-red-200 bg-red-50'}`}>
+          <Badge variant="outline" className={`text-xs ${profile.ironclad_certified ? 'text-emerald-400 border-emerald-800 bg-emerald-950/40' : 'text-red-400 border-red-900 bg-red-950/30'}`}>
             <Shield className="h-3 w-3 mr-1" /> {profile.ironclad_certified ? 'IronClad' : 'IronClad Review'}
           </Badge>
         </div>
-        <p className="text-sm text-gray-500">{profile.owner_name} · {profile.users?.email || profile.email}</p>
+        <p className="text-sm text-zinc-400">{profile.owner_name} · {profile.users?.email || profile.email}</p>
 
         <Tabs defaultValue="status" className="space-y-5">
-          <TabsList className="flex h-auto w-full flex-wrap gap-1 bg-gray-100 p-1">
-            <TabsTrigger value="status" className="gap-1.5"><UserCog className="h-3.5 w-3.5" /> Status</TabsTrigger>
-            <TabsTrigger value="membership" className="gap-1.5"><Shield className="h-3.5 w-3.5" /> Membership</TabsTrigger>
-            <TabsTrigger value="addons" className="gap-1.5"><ShoppingCart className="h-3.5 w-3.5" /> Add-ons</TabsTrigger>
-            <TabsTrigger value="documents" className="gap-1.5"><FileText className="h-3.5 w-3.5" /> Documents</TabsTrigger>
-            <TabsTrigger value="photos" className="gap-1.5"><ImageIcon className="h-3.5 w-3.5" /> Photos</TabsTrigger>
-            <TabsTrigger value="videos" className="gap-1.5"><Video className="h-3.5 w-3.5" /> Videos</TabsTrigger>
-            <TabsTrigger value="profile" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Profile</TabsTrigger>
-            <TabsTrigger value="activity" className="gap-1.5"><History className="h-3.5 w-3.5" /> Activity</TabsTrigger>
+          <TabsList className="flex h-auto w-full flex-wrap gap-1 bg-lw-dark-surface border border-lw-dark-border p-1">
+            <TabsTrigger value="status" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><UserCog className="h-3.5 w-3.5" /> Status</TabsTrigger>
+            <TabsTrigger value="membership" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><Shield className="h-3.5 w-3.5" /> Membership</TabsTrigger>
+            <TabsTrigger value="addons" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><ShoppingCart className="h-3.5 w-3.5" /> Add-ons</TabsTrigger>
+            <TabsTrigger value="documents" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><FileText className="h-3.5 w-3.5" /> Documents</TabsTrigger>
+            <TabsTrigger value="photos" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><ImageIcon className="h-3.5 w-3.5" /> Photos</TabsTrigger>
+            <TabsTrigger value="videos" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><Video className="h-3.5 w-3.5" /> Videos</TabsTrigger>
+            <TabsTrigger value="profile" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><Users className="h-3.5 w-3.5" /> Profile</TabsTrigger>
+            <TabsTrigger value="activity" className="gap-1.5 text-zinc-400 data-[state=active]:bg-lw-rust data-[state=active]:text-white"><History className="h-3.5 w-3.5" /> Activity</TabsTrigger>
           </TabsList>
 
           <TabsContent value="status">
@@ -236,13 +237,16 @@ export default function AdminContractorDetailPage() {
           </TabsContent>
 
           <TabsContent value="membership">
-            <MembershipControl
-              key={`${contractorId}-${profile.partner_status}-${planInfo?.plan || ''}`}
-              contractorId={contractorId}
-              partnerStatus={profile.partner_status}
-              info={planInfo}
-              onChanged={() => { void loadBundle(); void loadPlanInfo(); }}
-            />
+            <Card className="bg-lw-dark-card border-lw-dark-border p-5">
+              <MembershipControl
+                key={`${contractorId}-${profile.partner_status}-${planInfo?.plan || ''}`}
+                contractorId={contractorId}
+                partnerStatus={profile.partner_status}
+                info={planInfo}
+                onChanged={() => { void loadBundle(); void loadPlanInfo(); }}
+                dark
+              />
+            </Card>
           </TabsContent>
 
           <TabsContent value="addons">
@@ -256,7 +260,7 @@ export default function AdminContractorDetailPage() {
           </TabsContent>
 
           <TabsContent value="documents">
-            <AdminContractorDocuments contractorId={contractorId} />
+            <AdminContractorDocuments contractorId={contractorId} dark />
           </TabsContent>
 
           <TabsContent value="photos">

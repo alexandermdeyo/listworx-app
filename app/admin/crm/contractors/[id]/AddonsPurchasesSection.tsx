@@ -124,16 +124,16 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
 
   return (
     <div className="space-y-5">
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Add-ons (purchased_addons)</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">Add-ons (purchased_addons)</h4>
         <div className="flex flex-wrap gap-2 mb-4">
-          {purchasedAddons.length === 0 && <p className="text-sm text-gray-400">No add-ons.</p>}
+          {purchasedAddons.length === 0 && <p className="text-sm text-zinc-500">No add-ons.</p>}
           {purchasedAddons.map((id) => {
             const addon = getAddonById(id);
             return (
-              <Badge key={id} variant="outline" className="text-xs gap-1.5 pr-1 text-gray-700 border-gray-300 bg-gray-50">
+              <Badge key={id} variant="outline" className="text-xs gap-1.5 pr-1 text-zinc-300 border-lw-dark-border bg-lw-dark-surface">
                 {addon?.name || id}
-                <button onClick={() => saveAddons(purchasedAddons.filter((a) => a !== id))} disabled={!!busy} className="hover:text-red-600">
+                <button onClick={() => saveAddons(purchasedAddons.filter((a) => a !== id))} disabled={!!busy} className="hover:text-red-400">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
@@ -158,30 +158,30 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
         </div>
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Purchases ({purchases.length})</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Purchases ({purchases.length})</h4>
           <Button size="sm" variant="outline" onClick={openAdd}>
             <Plus className="h-3.5 w-3.5 mr-1" /> Add
           </Button>
         </div>
 
         {purchases.length === 0 ? (
-          <p className="text-sm text-gray-400">No purchases recorded.</p>
+          <p className="text-sm text-zinc-500">No purchases recorded.</p>
         ) : (
           <div className="space-y-2">
             {purchases.map((p) => (
-              <div key={p.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-gray-200 text-sm">
+              <div key={p.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-lw-dark-border text-sm">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-gray-900 truncate">{p.item_name}</span>
-                    <Badge variant="outline" className="text-xs text-gray-700 border-gray-300 bg-gray-50">{p.status}</Badge>
+                    <span className="font-medium text-white truncate">{p.item_name}</span>
+                    <Badge variant="outline" className="text-xs text-zinc-300 border-lw-dark-border bg-lw-dark-surface">{p.status}</Badge>
                   </div>
-                  <p className="text-xs text-gray-400">{p.purchase_type} · Qty {p.quantity} · ${Number(p.price).toFixed(2)}</p>
+                  <p className="text-xs text-zinc-500">{p.purchase_type} · Qty {p.quantity} · ${Number(p.price).toFixed(2)}</p>
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(p)} className="h-7 w-7 p-0"><Pencil className="h-3.5 w-3.5" /></Button>
-                  <Button size="sm" variant="ghost" onClick={() => deletePurchase(p.id)} disabled={busy === 'purchase-delete-' + p.id} className="h-7 w-7 p-0 text-red-500 hover:text-red-600">
+                  <Button size="sm" variant="ghost" onClick={() => deletePurchase(p.id)} disabled={busy === 'purchase-delete-' + p.id} className="h-7 w-7 p-0 text-red-400 hover:text-red-300">
                     {busy === 'purchase-delete-' + p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                   </Button>
                 </div>
@@ -191,10 +191,10 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
         )}
 
         {(adding || editing) && (
-          <div className="mt-4 p-4 rounded-lg border border-gray-200 bg-gray-50 space-y-3">
+          <div className="mt-4 p-4 rounded-lg border border-lw-dark-border bg-lw-dark-surface space-y-3">
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Purchase Type *</label>
+                <label className="text-xs font-medium text-zinc-400 mb-1 block">Purchase Type *</label>
                 <Select value={form.purchase_type} onValueChange={(v) => setForm({ ...form, purchase_type: v })}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Select type" /></SelectTrigger>
                   <SelectContent>
@@ -209,19 +209,19 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
                 </Select>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Item Name *</label>
+                <label className="text-xs font-medium text-zinc-400 mb-1 block">Item Name *</label>
                 <Input value={form.item_name} onChange={(e) => setForm({ ...form, item_name: e.target.value })} className="h-9 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Quantity</label>
+                <label className="text-xs font-medium text-zinc-400 mb-1 block">Quantity</label>
                 <Input type="number" min={1} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: parseInt(e.target.value) || 1 })} className="h-9 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Price ($)</label>
+                <label className="text-xs font-medium text-zinc-400 mb-1 block">Price ($)</label>
                 <Input type="number" min={0} step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: parseFloat(e.target.value) || 0 })} className="h-9 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Status</label>
+                <label className="text-xs font-medium text-zinc-400 mb-1 block">Status</label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>

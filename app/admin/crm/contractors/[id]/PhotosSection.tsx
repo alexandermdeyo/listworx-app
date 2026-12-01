@@ -135,8 +135,8 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
 
   return (
     <div className="space-y-5">
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Work Photos ({workPhotos.length})</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">Work Photos ({workPhotos.length})</h4>
         <input ref={workFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleWorkPhotoUpload(f); e.target.value = ''; }} />
         <Button size="sm" variant="outline" onClick={() => workFileRef.current?.click()} disabled={busy === 'work-upload'} className="mb-4">
           {busy === 'work-upload' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Upload className="h-3.5 w-3.5 mr-1.5" />}
@@ -144,12 +144,12 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
         </Button>
 
         {workPhotos.length === 0 ? (
-          <p className="text-sm text-gray-400">No work photos uploaded yet.</p>
+          <p className="text-sm text-zinc-400">No work photos uploaded yet.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[...workPhotos].sort((a, b) => a.display_order - b.display_order).map((photo) => (
-              <div key={photo.id} className="rounded-lg border border-gray-200 overflow-hidden">
-                <div className="aspect-video bg-gray-50">
+              <div key={photo.id} className="rounded-lg border border-lw-dark-border overflow-hidden">
+                <div className="aspect-video bg-lw-dark-surface">
                   <img src={photo.public_url} alt={photo.caption} className="w-full h-full object-cover" />
                 </div>
                 <div className="p-2 space-y-1.5">
@@ -164,7 +164,7 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
                       <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => reorderWorkPhoto(photo, 'up')} disabled={!!busy}><ArrowUp className="h-3 w-3" /></Button>
                       <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => reorderWorkPhoto(photo, 'down')} disabled={!!busy}><ArrowDown className="h-3 w-3" /></Button>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-500" onClick={() => deleteMedia(photo.id, 'work_photo')} disabled={busy === 'delete-' + photo.id}>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-400" onClick={() => deleteMedia(photo.id, 'work_photo')} disabled={busy === 'delete-' + photo.id}>
                       {busy === 'delete-' + photo.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                     </Button>
                   </div>
@@ -175,11 +175,11 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
         )}
       </Card>
 
-      <Card className="bg-white border-gray-200 text-gray-900 p-5">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Before / After Project Photos</h4>
+      <Card className="bg-lw-dark-card border-lw-dark-border text-white p-5">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">Before / After Project Photos</h4>
 
-        <div className="mb-5 p-3 rounded-lg border border-gray-200 bg-gray-50 space-y-2">
-          <Label className="text-xs">New project label</Label>
+        <div className="mb-5 p-3 rounded-lg border border-lw-dark-border bg-lw-dark-surface space-y-2">
+          <Label className="text-xs text-zinc-300">New project label</Label>
           <Input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="e.g. Kitchen Remodel — Smith residence" className="h-8 text-sm" />
           <div className="flex gap-2 pt-1">
             <input ref={beforeFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleProjectUpload('before', f); e.target.value = ''; }} />
@@ -191,17 +191,17 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
               {busy === 'project-upload-after' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Upload className="h-3.5 w-3.5 mr-1.5" />} Upload "After"
             </Button>
           </div>
-          {pendingPairId && <p className="text-xs text-gray-400">Adding to pair {pendingPairId.slice(0, 8)}… — <button className="underline" onClick={() => { setPendingPairId(null); setNewLabel(''); }}>start a new pair</button></p>}
+          {pendingPairId && <p className="text-xs text-zinc-400">Adding to pair {pendingPairId.slice(0, 8)}… — <button className="underline" onClick={() => { setPendingPairId(null); setNewLabel(''); }}>start a new pair</button></p>}
         </div>
 
         {pairs.length === 0 ? (
-          <p className="text-sm text-gray-400">No before/after photos uploaded yet.</p>
+          <p className="text-sm text-zinc-400">No before/after photos uploaded yet.</p>
         ) : (
           <div className="space-y-4">
             {pairs.map(({ pairId, label, before, after }) => (
-              <div key={pairId} className="rounded-lg border border-gray-200 p-3">
+              <div key={pairId} className="rounded-lg border border-lw-dark-border p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-semibold text-gray-900">{label || '(Untitled project)'}</p>
+                  <p className="text-sm font-semibold text-white">{label || '(Untitled project)'}</p>
                   {(before || after) && (
                     <Switch
                       checked={before?.is_public ?? after?.is_public ?? true}
@@ -216,20 +216,20 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
                 <div className="grid grid-cols-2 gap-3">
                   {[{ stage: 'before' as const, item: before }, { stage: 'after' as const, item: after }].map(({ stage, item }) => (
                     <div key={stage} className="relative">
-                      <p className="text-xs font-medium text-gray-400 mb-1 capitalize">{stage}</p>
+                      <p className="text-xs font-medium text-zinc-400 mb-1 capitalize">{stage}</p>
                       {item ? (
-                        <div className="relative rounded-lg overflow-hidden border border-gray-200 aspect-video bg-gray-50">
+                        <div className="relative rounded-lg overflow-hidden border border-lw-dark-border aspect-video bg-lw-dark-surface">
                           <img src={item.public_url} alt={stage} className="w-full h-full object-cover" />
                           <button
                             onClick={() => deleteMedia(item.id, 'project_photo')}
-                            className="absolute top-1 right-1 bg-white/90 rounded-full p-1 text-red-500 hover:bg-white"
+                            className="absolute top-1 right-1 bg-black/60 rounded-full p-1 text-white hover:bg-black/80"
                           >
                             {busy === 'delete-' + item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                           </button>
                         </div>
                       ) : (
-                        <div className="aspect-video rounded-lg border-2 border-dashed border-gray-200 flex items-center justify-center">
-                          <ImageIcon className="h-5 w-5 text-gray-300" />
+                        <div className="aspect-video rounded-lg border-2 border-dashed border-lw-dark-border flex items-center justify-center">
+                          <ImageIcon className="h-5 w-5 text-zinc-600" />
                         </div>
                       )}
                     </div>

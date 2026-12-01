@@ -360,7 +360,10 @@ export default function DashboardLayout({
         </header>
 
         {/* Page content */}
-        <main className={`flex-1 overflow-y-auto ${brand ? 'bg-brand-mist' : 'bg-white'}`}>
+        {/* Both backgrounds here are light; the site's global default text color is
+            white (for the dark marketing theme), so every admin page needs this set
+            explicitly or anything that doesn't set its own color is invisible. */}
+        <main className={`flex-1 overflow-y-auto text-gray-900 ${brand ? 'bg-brand-mist' : 'bg-white'}`}>
           {children}
         </main>
       </div>
