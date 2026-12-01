@@ -139,13 +139,13 @@ export default function VideosSection({ contractorId, workVideos, profile, onCha
 
   return (
     <div className="space-y-5">
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Work Videos ({workVideos.length})</h4>
 
         <div className="mb-4 p-3 rounded-lg border border-gray-200 bg-gray-50 space-y-2">
           <Input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="YouTube / Vimeo / Loom URL" className="h-8 text-sm" />
           <Input value={newCaption} onChange={(e) => setNewCaption(e.target.value)} placeholder="Caption" className="h-8 text-sm" />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={addVideoByUrl} disabled={!newUrl.trim() || !!busy}>
               {busy === 'add-url' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Plus className="h-3.5 w-3.5 mr-1.5" />} Add by URL
             </Button>
@@ -175,7 +175,7 @@ export default function VideosSection({ contractorId, workVideos, profile, onCha
         )}
       </Card>
 
-      <Card className="p-5 space-y-3">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-3">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Profile Video</h4>
         <div>
           <Label className="text-xs">Video URL</Label>
@@ -194,7 +194,7 @@ export default function VideosSection({ contractorId, workVideos, profile, onCha
           <Label className="text-xs">Public — shows on profile</Label>
           <Switch checked={profileVideo.profile_video_is_public} onCheckedChange={(checked) => setProfileVideo({ ...profileVideo, profile_video_is_public: checked })} />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={saveProfileVideoFields} disabled={busy === 'profile-video-fields'}>
             {busy === 'profile-video-fields' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : null} Save
           </Button>

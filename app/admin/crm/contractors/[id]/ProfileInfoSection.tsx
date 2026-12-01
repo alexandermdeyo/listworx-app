@@ -158,7 +158,7 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
 
   return (
     <div className="space-y-5">
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4">Logo &amp; Profile Photo</h4>
         <div className="flex flex-wrap gap-6">
           <div>
@@ -189,7 +189,7 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Card className="p-5 space-y-3">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-3">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Business Info</h4>
         <div className="grid sm:grid-cols-2 gap-3">
           <div><Label className="text-xs">Company Name</Label><Input value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} className="h-8 text-sm" /></div>
@@ -208,7 +208,7 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Card className="p-5 space-y-3">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-3">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Website &amp; Social Links</h4>
         <div className="grid sm:grid-cols-2 gap-3">
           {SOCIAL_FIELDS.map((f) => (
@@ -220,7 +220,7 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Trades</h4>
         <div className="flex flex-wrap gap-2">
           {allTrades.map((t) => (
@@ -235,7 +235,7 @@ export default function ProfileInfoSection({ contractorId, profile, counties, al
         </div>
       </Card>
 
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Counties Served</h4>
         <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
           {allCounties.map((c) => (

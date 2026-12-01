@@ -73,7 +73,7 @@ export default function StatusSection({ contractorId, profile, onChanged, showTo
 
   return (
     <div className="space-y-5">
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-4">Lifecycle</h4>
         <div className="flex flex-wrap gap-2">
           {profile.partner_status !== 'paused' && (
@@ -96,7 +96,7 @@ export default function StatusSection({ contractorId, profile, onChanged, showTo
         </div>
       </Card>
 
-      <Card className="p-5 space-y-4">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5 space-y-4">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Visibility &amp; Standing</h4>
 
         <div className="flex items-center justify-between">
@@ -162,7 +162,7 @@ export default function StatusSection({ contractorId, profile, onChanged, showTo
         )}
       </Card>
 
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Admin Notes</h4>
         <textarea
           defaultValue={profile.admin_notes || ''}

@@ -135,7 +135,7 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
 
   return (
     <div className="space-y-5">
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Work Photos ({workPhotos.length})</h4>
         <input ref={workFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleWorkPhotoUpload(f); e.target.value = ''; }} />
         <Button size="sm" variant="outline" onClick={() => workFileRef.current?.click()} disabled={busy === 'work-upload'} className="mb-4">
@@ -175,7 +175,7 @@ export default function PhotosSection({ contractorId, workPhotos, projectPhotos,
         )}
       </Card>
 
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Before / After Project Photos</h4>
 
         <div className="mb-5 p-3 rounded-lg border border-gray-200 bg-gray-50 space-y-2">

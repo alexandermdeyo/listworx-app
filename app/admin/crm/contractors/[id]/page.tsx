@@ -200,8 +200,13 @@ export default function AdminContractorDetailPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-bold text-gray-900">{profile.company_name || '(No name)'}</h1>
-          <Badge variant="outline" className="capitalize text-xs">{profile.partner_status}</Badge>
-          {profile.archived && <Badge variant="outline" className="text-xs text-gray-500">Archived</Badge>}
+          <Badge
+            variant={profile.partner_status === 'active' ? 'default' : 'outline'}
+            className={`capitalize text-xs ${profile.partner_status !== 'active' ? 'text-gray-600 border-gray-300 bg-gray-50' : ''}`}
+          >
+            {profile.partner_status}
+          </Badge>
+          {profile.archived && <Badge variant="outline" className="text-xs text-gray-500 border-gray-300 bg-gray-50">Archived</Badge>}
           {planInfo?.planName && (
             <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs">
               {planInfo.planName}

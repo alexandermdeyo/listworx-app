@@ -124,14 +124,14 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
 
   return (
     <div className="space-y-5">
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Add-ons (purchased_addons)</h4>
         <div className="flex flex-wrap gap-2 mb-4">
           {purchasedAddons.length === 0 && <p className="text-sm text-gray-400">No add-ons.</p>}
           {purchasedAddons.map((id) => {
             const addon = getAddonById(id);
             return (
-              <Badge key={id} variant="outline" className="text-xs gap-1.5 pr-1">
+              <Badge key={id} variant="outline" className="text-xs gap-1.5 pr-1 text-gray-700 border-gray-300 bg-gray-50">
                 {addon?.name || id}
                 <button onClick={() => saveAddons(purchasedAddons.filter((a) => a !== id))} disabled={!!busy} className="hover:text-red-600">
                   <X className="h-3 w-3" />
@@ -140,9 +140,9 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
             );
           })}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Select value={addonToAdd} onValueChange={setAddonToAdd}>
-            <SelectTrigger className="w-64 h-9 text-sm">
+            <SelectTrigger className="w-full sm:w-64 h-9 text-sm">
               <SelectValue placeholder="Select an add-on to grant..." />
             </SelectTrigger>
             <SelectContent>
@@ -158,7 +158,7 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
         </div>
       </Card>
 
-      <Card className="p-5">
+      <Card className="bg-white border-gray-200 text-gray-900 p-5">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Purchases ({purchases.length})</h4>
           <Button size="sm" variant="outline" onClick={openAdd}>
@@ -175,7 +175,7 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-gray-900 truncate">{p.item_name}</span>
-                    <Badge variant="outline" className="text-xs">{p.status}</Badge>
+                    <Badge variant="outline" className="text-xs text-gray-700 border-gray-300 bg-gray-50">{p.status}</Badge>
                   </div>
                   <p className="text-xs text-gray-400">{p.purchase_type} · Qty {p.quantity} · ${Number(p.price).toFixed(2)}</p>
                 </div>
@@ -235,7 +235,7 @@ export default function AddonsPurchasesSection({ contractorId, purchasedAddons, 
               </div>
             </div>
             <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} placeholder="Notes" className="text-sm" />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={savePurchase} disabled={busy === 'purchase-save'}>
                 {busy === 'purchase-save' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : null}
                 {editing ? 'Save Changes' : 'Add Purchase'}
