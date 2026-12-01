@@ -34,7 +34,7 @@ import { checkAdminAuth } from '@/lib/admin-auth';
 import { signOut } from '@/lib/auth';
 
 import AdminContractorDocuments from '../AdminContractorDocuments';
-import SubscriptionOverride from '../SubscriptionOverride';
+import MembershipControl, { type PlanInfo } from '../MembershipControl';
 import StatusSection from './StatusSection';
 import ProfileInfoSection from './ProfileInfoSection';
 import AddonsPurchasesSection from './AddonsPurchasesSection';
@@ -63,11 +63,20 @@ export default function AdminContractorDetailPage() {
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
-  const [adminUserId, setAdminUserId] = useState('');
 
   const [bundle, setBundle] = useState<ContractorBundle | null>(null);
   const [bundleError, setBundleError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
+  const [planInfo, setPlanInfo] = useState<PlanInfo | undefined>(undefined);
+
+  const loadPlanInfo = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/admin/contractor-membership?ids=${contractorId}`, { cache: 'no-store' });
+      if (res.ok) setPlanInfo((await res.json()).plans?.[contractorId]);
+    } catch {
+      /* plan info is optional */
+    }
+  }, [contractorId]);
 
   const showToast = useCallback((msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type });
@@ -98,9 +107,8 @@ export default function AdminContractorDetailPage() {
       else router.push(`/login?redirect=/admin/crm/contractors/${contractorId}`);
       return;
     }
-    if (result.user?.id) setAdminUserId(result.user.id);
     setIsAuthenticated(true);
-    await loadBundle();
+    await Promise.all([loadBundle(), loadPlanInfo()]);
     setLoading(false);
   }
 
@@ -194,8 +202,11 @@ export default function AdminContractorDetailPage() {
           <h1 className="text-xl font-bold text-gray-900">{profile.company_name || '(No name)'}</h1>
           <Badge variant="outline" className="capitalize text-xs">{profile.partner_status}</Badge>
           {profile.archived && <Badge variant="outline" className="text-xs text-gray-500">Archived</Badge>}
-          {profile.subscription_tier && profile.subscription_tier !== 'none' && (
-            <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs capitalize">{profile.subscription_tier}</Badge>
+          {planInfo?.planName && (
+            <Badge variant="outline" className="text-lw-rust border-lw-rust/40 bg-lw-rust/10 text-xs">
+              {planInfo.planName}
+              {planInfo.source === 'admin' ? ' (given by admin)' : ''}
+            </Badge>
           )}
           <Badge variant="outline" className={`text-xs ${profile.ironclad_certified ? 'text-emerald-600 border-emerald-200 bg-emerald-50' : 'text-red-600 border-red-200 bg-red-50'}`}>
             <Shield className="h-3 w-3 mr-1" /> {profile.ironclad_certified ? 'IronClad' : 'IronClad Review'}
@@ -220,12 +231,12 @@ export default function AdminContractorDetailPage() {
           </TabsContent>
 
           <TabsContent value="membership">
-            <SubscriptionOverride
+            <MembershipControl
+              key={`${contractorId}-${profile.partner_status}-${planInfo?.plan || ''}`}
               contractorId={contractorId}
-              contractorName={profile.company_name}
-              currentStatus={profile.partner_status}
-              currentTier={profile.subscription_tier || null}
-              adminUserId={adminUserId}
+              partnerStatus={profile.partner_status}
+              info={planInfo}
+              onChanged={() => { void loadBundle(); void loadPlanInfo(); }}
             />
           </TabsContent>
 

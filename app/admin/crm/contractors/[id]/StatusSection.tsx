@@ -89,9 +89,9 @@ export default function StatusSection({ contractorId, profile, onChanged, showTo
           <Button size="sm" variant="outline" disabled={!!busy} onClick={() => runStatusAction('remove', 'Remove this contractor from the system? This cannot be easily undone.')} className="border-red-200 text-red-500 hover:bg-red-50">
             {busy === 'remove' ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : <UserX className="h-3.5 w-3.5 mr-2" />} Remove
           </Button>
-          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => runStatusAction('toggle_emails')} className={profile.email_notifications_enabled ? 'border-amber-300 text-amber-600 hover:bg-amber-50' : 'border-emerald-300 text-emerald-600 hover:bg-emerald-50'}>
-            {busy === 'toggle_emails' ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : profile.email_notifications_enabled ? <BellOff className="h-3.5 w-3.5 mr-2" /> : <Bell className="h-3.5 w-3.5 mr-2" />}
-            {profile.email_notifications_enabled ? 'Disable Emails' : 'Enable Emails'}
+          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => runStatusAction('toggle_emails')} className={(profile.notification_email ?? true) ? 'border-amber-300 text-amber-600 hover:bg-amber-50' : 'border-emerald-300 text-emerald-600 hover:bg-emerald-50'}>
+            {busy === 'toggle_emails' ? <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> : (profile.notification_email ?? true) ? <BellOff className="h-3.5 w-3.5 mr-2" /> : <Bell className="h-3.5 w-3.5 mr-2" />}
+            {(profile.notification_email ?? true) ? 'Disable Emails' : 'Enable Emails'}
           </Button>
         </div>
       </Card>
