@@ -83,6 +83,8 @@ export interface ApplicationFormState {
   insurance_expiration_date: string;
   license_document_url: string;
   insurance_document_url: string;
+  license_status: '' | 'uploaded' | 'later' | 'not_required';
+  insurance_status: '' | 'uploaded' | 'later' | 'none';
   google_review_url: string;
   yelp_url: string;
   bbb_url: string;

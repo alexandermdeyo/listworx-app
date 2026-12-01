@@ -201,6 +201,8 @@ export default function ApplicationForm({
     insurance_expiration_date: existingProfile?.insurance_expiration_date || '',
     license_document_url: existingProfile?.license_document_url || '',
     insurance_document_url: existingProfile?.insurance_document_url || '',
+    license_status: existingProfile?.license_status || (existingProfile?.license_document_url ? 'uploaded' : ''),
+    insurance_status: existingProfile?.insurance_status || (existingProfile?.insurance_document_url ? 'uploaded' : ''),
     google_review_url: existingProfile?.google_review_url || '',
     yelp_url: existingProfile?.yelp_url || '',
     bbb_url: existingProfile?.bbb_url || '',
@@ -414,8 +416,14 @@ export default function ApplicationForm({
       if (!form.years_in_business.trim()) return 'Years in business is required.';
     }
     if (s === 2) {
-      // License and insurance documents and dates are optional at application time
-      // (not every trade requires a license). Admin still reviews documents before approval.
+      // Contractors must answer both questions, but can submit without the files
+      // (e.g. on a job site) and upload them later. Admin sees their answers.
+      if (!form.license_status) return 'Please answer: Do you have a contractor license?';
+      if (!form.insurance_status) return 'Please answer: Do you have business insurance?';
+      if (form.license_status === 'uploaded' && !form.license_document_url)
+        return 'Please upload your license, or choose "Yes, but I\'ll upload it later."';
+      if (form.insurance_status === 'uploaded' && !form.insurance_document_url)
+        return 'Please upload your insurance certificate, or choose "Yes, but I\'ll upload it later."';
     }
     if (s === 3) {
       if (!form.selectedState) return 'Please select a service state.';
@@ -471,6 +479,8 @@ export default function ApplicationForm({
       insurance_expiration_date: form.insurance_expiration_date || null,
       license_document_url: form.license_document_url || null,
       insurance_document_url: form.insurance_document_url || null,
+      license_status: form.license_status || null,
+      insurance_status: form.insurance_status || null,
       google_review_url: form.google_review_url.trim() || null,
       yelp_url: form.yelp_url.trim() || null,
       bbb_url: form.bbb_url.trim() || null,
@@ -744,6 +754,37 @@ export default function ApplicationForm({
               title="Licensing & Insurance"
               description="Required for IronClad Standards verification"
             />
+            <div className="grid sm:grid-cols-2 gap-4 mb-5">
+              <FormField label="Do you have a contractor license?">
+                <select
+                  value={form.license_status}
+                  onChange={e => set('license_status', e.target.value)}
+                  className={`${inputClass} w-full h-10 rounded-md border px-3 text-sm`}
+                >
+                  <option value="">Select one</option>
+                  <option value="uploaded">Yes, I'll upload it now</option>
+                  <option value="later">Yes, but I'll upload it later</option>
+                  <option value="not_required">No, my trade doesn't require one</option>
+                </select>
+              </FormField>
+              <FormField label="Do you have business insurance?">
+                <select
+                  value={form.insurance_status}
+                  onChange={e => set('insurance_status', e.target.value)}
+                  className={`${inputClass} w-full h-10 rounded-md border px-3 text-sm`}
+                >
+                  <option value="">Select one</option>
+                  <option value="uploaded">Yes, I'll upload it now</option>
+                  <option value="later">Yes, but I'll upload it later</option>
+                  <option value="none">No, I don't have insurance</option>
+                </select>
+              </FormField>
+            </div>
+            {(form.license_status === 'later' || form.insurance_status === 'later') && (
+              <p className="mb-4 text-xs text-lw-text/70 bg-lw-surface border border-lw-border-light rounded-lg p-3">
+                No problem. You can finish your application now and upload your documents later from the Documents tab in your dashboard. We'll reach out if we need them before approval.
+              </p>
+            )}
             <div className="grid sm:grid-cols-2 gap-4">
               <FormField
                 label="License Number"

@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
     // admin sees every file the contractor has sent.
     const { data: profile } = await supabaseAdmin
       .from('contractor_profiles')
-      .select('license_document_url, insurance_document_url, license_expiration_date, insurance_expiration_date, created_at')
+      .select('license_document_url, insurance_document_url, license_expiration_date, insurance_expiration_date, license_status, insurance_status, created_at')
       .eq('id', contractorId)
       .maybeSingle();
 
@@ -131,6 +131,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       documents: [...applicationDocuments, ...(documents ?? [])],
+      licenseStatus: profile?.license_status ?? null,
+      insuranceStatus: profile?.insurance_status ?? null,
     });
   } catch (err: any) {
     return NextResponse.json(

@@ -118,6 +118,8 @@ export default function AdminContractorDocuments({
   const [reviewStatus, setReviewStatus] = useState<string>('');
   const [reviewNotes, setReviewNotes] = useState<string>('');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [licenseStatus, setLicenseStatus] = useState<string | null>(null);
+  const [insuranceStatus, setInsuranceStatus] = useState<string | null>(null);
 
   useEffect(() => {
     fetchDocuments();
@@ -153,6 +155,8 @@ export default function AdminContractorDocuments({
 
       const data = await res.json();
       setDocuments(data.documents ?? []);
+      setLicenseStatus(data.licenseStatus ?? null);
+      setInsuranceStatus(data.insuranceStatus ?? null);
     } catch (err: any) {
       setError(err.message || 'Failed to load documents');
     } finally {
@@ -282,6 +286,21 @@ export default function AdminContractorDocuments({
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
         </Button>
+      </div>
+
+      <div className="mb-3 text-xs space-y-0.5">
+        <p>
+          Has license:{' '}
+          <span className={licenseStatus === 'later' ? 'font-semibold text-amber-700' : 'font-semibold'}>
+            {({ uploaded: 'Yes (uploaded)', later: 'Yes, will upload later', not_required: 'No, not required for their trade' } as Record<string, string>)[licenseStatus || ''] || 'Not answered'}
+          </span>
+        </p>
+        <p>
+          Has insurance:{' '}
+          <span className={insuranceStatus === 'later' || insuranceStatus === 'none' ? 'font-semibold text-amber-700' : 'font-semibold'}>
+            {({ uploaded: 'Yes (uploaded)', later: 'Yes, will upload later', none: 'No insurance' } as Record<string, string>)[insuranceStatus || ''] || 'Not answered'}
+          </span>
+        </p>
       </div>
 
       {error && <p className="text-xs text-destructive mb-3">{error}</p>}

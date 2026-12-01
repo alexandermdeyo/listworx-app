@@ -46,6 +46,8 @@ interface ContractorProfile {
   insurance_expiration_date: string | null;
   license_document_url: string | null;
   insurance_document_url: string | null;
+  license_status?: string | null;
+  insurance_status?: string | null;
   google_review_url: string | null;
   yelp_url: string | null;
   bbb_url: string | null;
@@ -59,6 +61,18 @@ interface ContractorProfile {
   counties: Array<{ name: string }>;
   categories: Array<{ name: string }>;
 }
+
+const LICENSE_STATUS_LABELS: Record<string, string> = {
+  uploaded: 'Yes (uploaded)',
+  later: 'Yes, will upload later',
+  not_required: 'No, not required for their trade',
+};
+
+const INSURANCE_STATUS_LABELS: Record<string, string> = {
+  uploaded: 'Yes (uploaded)',
+  later: 'Yes, will upload later',
+  none: 'No insurance',
+};
 
 export default function ApplicationsPage() {
   const supabaseRef = useRef(createClient());
@@ -109,7 +123,7 @@ export default function ApplicationsPage() {
 
       const { data: profilesData, error } = await supabase
         .from('contractor_profiles')
-        .select('id, user_id, company_name, owner_name, email, phone, website, bio, service_area_state, license_number, license_expiration_date, insurance_expiration_date, license_document_url, insurance_document_url, google_review_url, yelp_url, bbb_url, facebook_url, instagram_url, partner_status, created_at, agreed_to_standards, agreed_to_communications, agreed_to_privacy_policy')
+        .select('id, user_id, company_name, owner_name, email, phone, website, bio, service_area_state, license_number, license_expiration_date, insurance_expiration_date, license_document_url, insurance_document_url, license_status, insurance_status, google_review_url, yelp_url, bbb_url, facebook_url, instagram_url, partner_status, created_at, agreed_to_standards, agreed_to_communications, agreed_to_privacy_policy')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -375,6 +389,18 @@ export default function ApplicationsPage() {
                 License & Insurance
               </h4>
               <div className="space-y-1 text-sm text-zinc-300">
+                <p>
+                  Has license:{' '}
+                  <span className={profile.license_status === 'later' ? 'text-amber-400 font-semibold' : 'font-semibold'}>
+                    {LICENSE_STATUS_LABELS[profile.license_status || ''] || 'Not answered'}
+                  </span>
+                </p>
+                <p>
+                  Has insurance:{' '}
+                  <span className={profile.insurance_status === 'later' || profile.insurance_status === 'none' ? 'text-amber-400 font-semibold' : 'font-semibold'}>
+                    {INSURANCE_STATUS_LABELS[profile.insurance_status || ''] || 'Not answered'}
+                  </span>
+                </p>
                 {profile.license_number && <p>License: {profile.license_number}</p>}
                 {profile.license_expiration_date && (
                   <p>License Expires: {formatDateOnly(profile.license_expiration_date, { month: 'numeric', day: 'numeric', year: 'numeric' })}</p>
