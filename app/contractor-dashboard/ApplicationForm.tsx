@@ -30,7 +30,21 @@ import {
 interface Trade {
   id: string;
   name: string;
+  group_name: string | null;
 }
+
+const TRADE_GROUP_ORDER = [
+  'Interior',
+  'Exterior',
+  'Systems & Mechanical',
+  'Outdoor & Landscaping',
+  'Cleaning Services',
+  'Construction & Structural',
+  'Specialty & Luxury',
+  'Property Systems & Remediation',
+  'Real Estate & Media Services',
+  'Moving & Hauling',
+];
 
 interface FounderSelection {
   tierId: string;
@@ -309,7 +323,7 @@ export default function ApplicationForm({
     try {
       const { data, error: loadErr } = await supabase
         .from('categories')
-        .select('id, name')
+        .select('id, name, group_name')
         .eq('is_active', true)
         .order('name', { ascending: true });
 
@@ -335,6 +349,15 @@ export default function ApplicationForm({
   const filteredTrades = tradeSearch.trim()
     ? trades.filter(t => t.name.toLowerCase().includes(tradeSearch.trim().toLowerCase()))
     : trades;
+
+  const tradeGroups = TRADE_GROUP_ORDER.map(groupName => ({
+    groupName,
+    items: filteredTrades.filter(t => t.group_name === groupName),
+  })).filter(g => g.items.length > 0);
+  const ungroupedTrades = filteredTrades.filter(t => !TRADE_GROUP_ORDER.includes(t.group_name || ''));
+  if (ungroupedTrades.length > 0) {
+    tradeGroups.push({ groupName: 'Other', items: ungroupedTrades });
+  }
 
   function toggleCounty(id: string) {
     setForm(prev => ({
@@ -1147,30 +1170,39 @@ export default function ApplicationForm({
                 {tradeSearch ? 'No trades match your search.' : 'No trade categories available.'}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-80 overflow-y-auto border border-lw-border-light rounded-xl p-3 bg-lw-surface">
-                {filteredTrades.map(trade => {
-                  const selected = form.selectedTrades.includes(trade.id);
-                  return (
-                    <label
-                      key={trade.id}
-                      className={`flex items-center gap-2.5 cursor-pointer text-sm p-2.5 rounded-lg border transition-all ${
-                        selected
-                          ? 'border-lw-rust/30 bg-lw-rust/8 text-lw-text'
-                          : 'border-gray-300 bg-white text-gray-700 hover:border-gray-300 hover:text-gray-900'
-                      }`}
-                      onClick={() => toggleTrade(trade.id)}
-                    >
-                      <div
-                        className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all pointer-events-none ${
-                          selected ? 'bg-lw-rust border-lw-rust' : 'border-lw-border-light'
-                        }`}
-                      >
-                        {selected && <CheckCircle2 className="h-2.5 w-2.5 text-white" />}
-                      </div>
-                      {trade.name}
-                    </label>
-                  );
-                })}
+              <div className="max-h-96 overflow-y-auto border border-lw-border-light rounded-xl p-3 bg-lw-surface space-y-4">
+                {tradeGroups.map(group => (
+                  <div key={group.groupName}>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-lw-text/40 mb-1.5 px-0.5">
+                      {group.groupName}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      {group.items.map(trade => {
+                        const selected = form.selectedTrades.includes(trade.id);
+                        return (
+                          <label
+                            key={trade.id}
+                            className={`flex items-center gap-2.5 cursor-pointer text-sm p-2.5 rounded-lg border transition-all ${
+                              selected
+                                ? 'border-lw-rust/30 bg-lw-rust/8 text-lw-text'
+                                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-300 hover:text-gray-900'
+                            }`}
+                            onClick={() => toggleTrade(trade.id)}
+                          >
+                            <div
+                              className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all pointer-events-none ${
+                                selected ? 'bg-lw-rust border-lw-rust' : 'border-lw-border-light'
+                              }`}
+                            >
+                              {selected && <CheckCircle2 className="h-2.5 w-2.5 text-white" />}
+                            </div>
+                            {trade.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

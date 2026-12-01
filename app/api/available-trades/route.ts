@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
     async function returnFallbackCategories() {
       const { data: allCategories, error: allCategoriesError } = await supabase
         .from('categories')
-        .select('id, name')
+        .select('id, name, group_name')
         .eq('is_active', true)
         .order('name');
 
@@ -188,7 +188,7 @@ export async function GET(request: NextRequest) {
     // Step 4: Get active category details
     const { data: categoryData, error: categoryError } = await supabase
       .from('categories')
-      .select('id, name')
+      .select('id, name, group_name')
       .in('id', categoryIds)
       .eq('is_active', true)
       .order('name');

@@ -38,7 +38,21 @@ interface CountyItem {
 interface CategoryItem {
   id: string;
   name: string;
+  group_name: string | null;
 }
+
+const TRADE_GROUP_ORDER = [
+  'Interior',
+  'Exterior',
+  'Systems & Mechanical',
+  'Outdoor & Landscaping',
+  'Cleaning Services',
+  'Construction & Structural',
+  'Specialty & Luxury',
+  'Property Systems & Remediation',
+  'Real Estate & Media Services',
+  'Moving & Hauling',
+];
 
 interface Contractor {
   id: string;
@@ -281,6 +295,17 @@ function RequestPageContent() {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
+
+  const categoryGroups = TRADE_GROUP_ORDER.map((groupName) => ({
+    groupName,
+    items: categories.filter((c) => c.group_name === groupName),
+  })).filter((g) => g.items.length > 0);
+  const ungroupedCategories = categories.filter(
+    (c) => !TRADE_GROUP_ORDER.includes(c.group_name || '')
+  );
+  if (ungroupedCategories.length > 0) {
+    categoryGroups.push({ groupName: 'Other', items: ungroupedCategories });
+  }
 
   const resetForm = () => {
     setMatched(false);
@@ -765,17 +790,26 @@ function RequestPageContent() {
                 </p>
               )}
 
-              <div className="grid md:grid-cols-2 gap-3">
-                {categories.map((category) => (
-                  <div key={category.id} className="flex items-center gap-2">
-                    <Checkbox
-                      id={category.id}
-                      checked={selectedCategories.includes(category.id)}
-                      onCheckedChange={() => handleCategoryToggle(category.id)}
-                    />
-                    <label htmlFor={category.id} className="text-sm cursor-pointer text-mkt-ink">
-                      {category.name}
-                    </label>
+              <div className="space-y-5">
+                {categoryGroups.map((group) => (
+                  <div key={group.groupName}>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-mkt-ink/40 mb-2">
+                      {group.groupName}
+                    </p>
+                    <div className="grid md:grid-cols-2 gap-3">
+                      {group.items.map((category) => (
+                        <div key={category.id} className="flex items-center gap-2">
+                          <Checkbox
+                            id={category.id}
+                            checked={selectedCategories.includes(category.id)}
+                            onCheckedChange={() => handleCategoryToggle(category.id)}
+                          />
+                          <label htmlFor={category.id} className="text-sm cursor-pointer text-mkt-ink">
+                            {category.name}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
