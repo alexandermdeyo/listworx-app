@@ -113,7 +113,6 @@ export default function AdminContractorDetailPage() {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/admin/crm' },
     { id: 'site-editor', label: 'Site Editor', icon: MonitorCog, href: '/admin/crm/site-editor' },
     { id: 'contractors', label: 'Contractors', icon: Users, href: '/admin/crm/contractors' },
-    { id: 'certifications', label: 'Certifications', icon: Shield, href: '/admin/crm/certifications' },
     { id: 'applications', label: 'Applications', icon: Clock, href: '/admin/crm/applications' },
     { id: 'job-requests', label: 'Job Requests', icon: FileText, href: '/admin/crm/job-requests' },
     { id: 'realtors', label: 'Realtors', icon: Home, href: '/admin/crm/realtors' },

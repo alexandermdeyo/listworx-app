@@ -1,33 +1,39 @@
 -- ============================================================================
--- PROPOSED — Supabase TEST branch only until explicitly approved for
--- production. Foundation for the admin "full control of each contractor"
+-- APPLIED 2026-12-01 to the Supabase test branch, then to production, with
+-- owner approval. Foundation for the admin "full control of each contractor"
 -- panel (/admin/crm/contractors/[id]).
 --
 -- Part 1 matches two storage policies the owner already approved and Claude
 -- already added directly to PRODUCTION on 2026-11-30:
 --   "Admins can upload contractor documents" (INSERT, contractor-documents)
 --   "Admins can view contractor documents"   (SELECT, contractor-documents)
--- This migration file exists only so the repo's history matches what is
--- already live. Guarded with DROP POLICY IF EXISTS so it is a no-op if run
--- against a database that already has them (e.g. production, if this file
--- is ever applied there to close the gap).
+-- Guarded with DROP POLICY IF EXISTS so those two are a no-op here; the
+-- admin update/delete policies alongside them are new.
 --
--- Part 2 is new, additive-only, NOT yet applied anywhere: the
--- contractor_project_photos table + its own storage bucket, for admin- and
--- contractor-managed before/after project photos. Built with owner-folder-
--- or-admin storage ownership from day one (the pattern
+-- Part 2: contractor_project_photos table + its own storage bucket, for
+-- admin- and contractor-managed before/after project photos. Built with
+-- owner-folder-or-admin storage ownership from day one (the pattern
 -- 20261111000200_media_storage_ownership.sql proposes retrofitting onto the
 -- older logos/contractor-work-photos buckets) rather than the looser
 -- "any authenticated user" rule those two buckets still have in production.
+-- A table of this same name already existed in both the test branch and
+-- production with a different, unused schema (one row per project, with
+-- before_url/after_url columns; 0 rows, no app code referenced it anywhere
+-- in git history) -- confirmed with the owner and dropped before this ran.
 --
--- Part 3 is new, additive-only, NOT yet applied anywhere: a
--- contractor-work-videos storage bucket so admin (and later, contractors)
--- can upload an actual video file instead of only pasting a URL. Same
--- owner-folder-or-admin ownership model as Part 2.
+-- Part 3: a contractor-work-videos storage bucket so admin (and later,
+-- contractors) can upload an actual video file instead of only pasting a
+-- URL. Same owner-folder-or-admin ownership model as Part 2.
 --
 -- Nothing here touches contractor_profiles, subscriptions, contractor_documents
 -- (table RLS already allows admin via the existing is_admin() FOR ALL policy),
--- contractor_work_photos, or contractor_work_videos.
+-- contractor_work_photos, or contractor_work_videos's existing columns.
+--
+-- Table grants note: this project revokes the usual default grants for new
+-- tables (see test_env_match_production_table_grants), so
+-- contractor_project_photos needed an explicit GRANT below -- without it,
+-- even the service role gets "permission denied for table" before RLS is
+-- ever evaluated. Found and fixed during test-branch verification.
 -- ============================================================================
 begin;
 
