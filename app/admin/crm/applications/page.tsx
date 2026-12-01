@@ -392,6 +392,13 @@ export default function ApplicationsPage() {
               </div>
             )}
 
+            {!profile.license_document_url && !profile.insurance_document_url && (
+              <div>
+                <h4 className="font-semibold mb-2 text-white">Compliance Documents</h4>
+                <p className="text-sm text-amber-400">No license or insurance documents uploaded yet.</p>
+              </div>
+            )}
+
             {(profile.license_document_url || profile.insurance_document_url) && (
               <div>
                 <h4 className="font-semibold mb-2 text-white">Compliance Documents</h4>

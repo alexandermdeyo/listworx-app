@@ -88,7 +88,50 @@ export async function GET(request: NextRequest) {
 
     if (error) throw error;
 
-    return NextResponse.json({ documents: documents ?? [] });
+    // License/insurance files uploaded on the application form are stored on
+    // the contractor profile, not in contractor_documents. Include them so the
+    // admin sees every file the contractor has sent.
+    const { data: profile } = await supabaseAdmin
+      .from('contractor_profiles')
+      .select('license_document_url, insurance_document_url, license_expiration_date, insurance_expiration_date, created_at')
+      .eq('id', contractorId)
+      .maybeSingle();
+
+    const applicationDocuments: any[] = [];
+    if (profile?.license_document_url) {
+      applicationDocuments.push({
+        id: `application-license-${contractorId}`,
+        contractor_id: contractorId,
+        document_type: 'LICENSE',
+        document_url: profile.license_document_url,
+        expiration_date: profile.license_expiration_date ?? null,
+        status: null,
+        notes: null,
+        created_at: profile.created_at ?? null,
+        updated_at: null,
+        file_name: 'License (uploaded with application)',
+        source: 'application',
+      });
+    }
+    if (profile?.insurance_document_url) {
+      applicationDocuments.push({
+        id: `application-insurance-${contractorId}`,
+        contractor_id: contractorId,
+        document_type: 'INSURANCE',
+        document_url: profile.insurance_document_url,
+        expiration_date: profile.insurance_expiration_date ?? null,
+        status: null,
+        notes: null,
+        created_at: profile.created_at ?? null,
+        updated_at: null,
+        file_name: 'Insurance (uploaded with application)',
+        source: 'application',
+      });
+    }
+
+    return NextResponse.json({
+      documents: [...applicationDocuments, ...(documents ?? [])],
+    });
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || 'Server error' },

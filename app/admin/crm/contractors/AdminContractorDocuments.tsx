@@ -40,6 +40,7 @@ interface ContractorDocument {
   created_at: string | null;
   updated_at: string | null;
   file_name: string | null;
+  source?: 'application';
 }
 
 interface AdminContractorDocumentsProps {
@@ -290,7 +291,7 @@ export default function AdminContractorDocuments({
       )}
 
       {documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
+        <p className="text-sm text-muted-foreground">No license or insurance documents uploaded yet.</p>
       ) : (
         <div className="space-y-3">
           {documents.map((doc) => {
@@ -334,7 +335,13 @@ export default function AdminContractorDocuments({
                       </p>
                     </div>
                   </div>
-                  {statusBadge(doc.status)}
+                  {doc.source === 'application' ? (
+                    <Badge className="bg-slate-100 text-slate-700 border-slate-200">
+                      From application
+                    </Badge>
+                  ) : (
+                    statusBadge(doc.status)
+                  )}
                 </div>
 
                 {doc.expiration_date && (
@@ -456,14 +463,16 @@ export default function AdminContractorDocuments({
                       Download
                     </Button>
 
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => startEditReview(doc)}
-                      className="h-7 text-xs"
-                    >
-                      Review
-                    </Button>
+                    {doc.source !== 'application' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => startEditReview(doc)}
+                        className="h-7 text-xs"
+                      >
+                        Review
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
