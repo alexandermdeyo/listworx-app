@@ -11,6 +11,7 @@ import ComplianceDocuments from './ComplianceDocuments';
 import type { ContractorProfile } from './types';
 import { ownedMediaPath } from '@/lib/media-paths';
 import ContractorProfileEditor from './ContractorProfileEditor';
+import WebsiteBadge from './WebsiteBadge';
 import {
   Loader as Loader2,
   CircleAlert as AlertCircle,
@@ -656,6 +657,9 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
               )}
             </div>
           </div>
+
+          {/* Website Badge: approved contractors only, sits with the logo */}
+          <WebsiteBadge contractorId={profile.id} partnerStatus={profile.partner_status} />
 
           {/* Account Details */}
           <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">

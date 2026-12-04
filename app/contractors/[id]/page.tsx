@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { PageShell } from '@/components/design-system';
 import { Reveal } from '@/components/motion';
 import MediaPartnerRequestButton from '@/components/site/MediaPartnerRequestButton';
-import { isPastDateOnly } from '@/lib/date-only';
+import { formatDateOnly, isPastDateOnly } from '@/lib/date-only';
 import {
   Award,
   Briefcase,
@@ -53,6 +53,9 @@ type ContractorProfile = {
   founder_status: boolean | null;
   founding_partner: boolean | null;
   founding_partner_badge: boolean | null;
+  license_number: string | null;
+  state: string | null;
+  service_area_state: string | null;
   show_phone_public: boolean | null;
   show_email_public: boolean | null;
   facebook_url: string | null;
@@ -124,6 +127,32 @@ function getVideoEmbedUrl(url: string) {
   return '';
 }
 
+// Official state license lookups. Only states with a confirmed public lookup page are listed;
+// anywhere else the license number shows without a link.
+const STATE_LICENSE_LOOKUP: Record<string, { name: string; url: string }> = {
+  TN: { name: 'Tennessee', url: 'https://verify.tn.gov/' },
+  MN: { name: 'Minnesota', url: 'https://www.dli.mn.gov/license-and-registration-lookup' },
+};
+
+const LISTWORX_SUPPORT_EMAIL = 'adeyo@listworx.co';
+
+function getLicenseState(profile: ContractorProfile) {
+  const code = String(profile.state || profile.service_area_state || '').trim().toUpperCase();
+  return code ? { code, lookup: STATE_LICENSE_LOOKUP[code] } : null;
+}
+
+function getProofOfInsuranceHref(profile: ContractorProfile, businessName: string) {
+  // Goes to the contractor when they chose to show their email publicly; otherwise to
+  // ListWorx, which already holds the approved certificate on file.
+  const toContractor = Boolean(profile.show_email_public && profile.email);
+  const to = toContractor ? profile.email! : LISTWORX_SUPPORT_EMAIL;
+  const subject = `Proof of insurance request: ${businessName}`;
+  const body = toContractor
+    ? `Hello ${businessName},\n\nI found you on ListWorx and I'm considering you for a project. Could you please send me a current certificate of insurance?\n\nThank you,\n`
+    : `Hello ListWorx,\n\nI'm considering ${businessName} for a project. Could you help me get a current certificate of insurance for them?\n\nThank you,\n`;
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function getDocumentLabel(type: string) {
   const normalized = type.toLowerCase();
   if (normalized.includes('insurance')) return 'General Liability Insurance';
@@ -166,6 +195,9 @@ async function getPublicProfile(idOrSlug: string): Promise<PublicProfileData | n
       founding_partner_badge,
       show_phone_public,
       show_email_public,
+      license_number,
+      state,
+      service_area_state,
       facebook_url,
       instagram_url,
       tiktok_url,
@@ -246,6 +278,10 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
   const description = profile.business_description || profile.bio || '';
   const website = profile.business_website || profile.website;
   const verifiedCredentials = credentials.filter(isCredentialVerified);
+  const verifiedLicense = verifiedCredentials.find((c) => c.document_type.toLowerCase().includes('license'));
+  const verifiedInsurance = verifiedCredentials.find((c) => c.document_type.toLowerCase().includes('insurance'));
+  const licenseNumber = verifiedLicense ? String(profile.license_number || '').trim() : '';
+  const licenseState = licenseNumber ? getLicenseState(profile) : null;
   const lastCredentialDate = verifiedCredentials
     .map((credential) => credential.updated_at || credential.created_at)
     .filter(Boolean)
@@ -414,8 +450,34 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
                 <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
                   <h2 className="mb-4 text-xl font-bold text-mkt-ink">Verified Credentials</h2>
                   <div className="space-y-3">
-                    {verifiedCredentials.map((credential) => <div key={credential.id} className="flex items-center gap-2 text-sm text-mkt-ink/70"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{getDocumentLabel(credential.document_type)}: Verified</div>)}
+                    {verifiedCredentials.map((credential) => {
+                      const isLicense = credential === verifiedLicense;
+                      const isInsurance = credential === verifiedInsurance;
+                      return (
+                        <div key={credential.id} className="text-sm text-mkt-ink/70">
+                          <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{getDocumentLabel(credential.document_type)}: Verified</div>
+                          {isLicense && licenseNumber && (
+                            <div className="ml-6 mt-1 space-y-0.5 text-xs text-mkt-ink/60">
+                              <p>License #{licenseNumber}{licenseState ? ` (${licenseState.lookup?.name || licenseState.code})` : ''}</p>
+                              {licenseState?.lookup && (
+                                <a href={licenseState.lookup.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline">
+                                  Verify with the state<ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                            </div>
+                          )}
+                          {isInsurance && credential.expiration_date && (
+                            <p className="ml-6 mt-1 text-xs text-mkt-ink/60">Valid through {formatDateOnly(credential.expiration_date)}</p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+                  {verifiedInsurance && (
+                    <a href={getProofOfInsuranceHref(profile, businessName)} className="mt-4 block">
+                      <Button variant="outlineOrange" size="sm" className="w-full"><Mail className="mr-2 h-4 w-4" />Request proof of insurance</Button>
+                    </a>
+                  )}
                   {lastCredentialDate && <p className="mt-4 text-xs text-mkt-ink/50">Credentials verified by ListWorx as of {new Date(lastCredentialDate).toLocaleDateString('en-US')}.</p>}
                 </Card>
               </Reveal>
