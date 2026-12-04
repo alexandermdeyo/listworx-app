@@ -244,13 +244,11 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <a
                     id="tour-public-profile"
-                    href={`/contractors/${(profile as any).profile_slug || profile.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/contractor-dashboard/preview"
                     className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5 border-gray-300 text-gray-700 hover:bg-gray-50')}
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
-                    View my public profile
+                    Preview my profile
                   </a>
                   <Button
                     id="tour-edit-profile"
