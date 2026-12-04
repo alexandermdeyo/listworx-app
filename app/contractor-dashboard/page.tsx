@@ -12,7 +12,8 @@ import { PARTNER_STATUS } from '@/lib/partner-status';
 import { contractorHasAiToolkit } from '@/lib/tiers-config';
 import { ContractorProfile, TIERS } from './types';
 import StatusCard from './StatusCard';
-import SetupChecklist from './SetupChecklist';
+import SetupChecklist, { onboardingRequest } from './SetupChecklist';
+import GuidedTour from './GuidedTour';
 import type { ChecklistTarget } from '@/lib/onboarding-checklist';
 import SubscriptionSection from './SubscriptionSection';
 import MarketingSection from './MarketingSection';
@@ -88,6 +89,33 @@ export default function ContractorDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  // Guided walkthrough: runs once on its own (until finished or skipped), replayable from Help.
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourIsReplay, setTourIsReplay] = useState(false);
+  const tourChecked = useRef(false);
+
+  useEffect(() => {
+    if (!profile?.id || tourChecked.current) return;
+    tourChecked.current = true;
+    onboardingRequest('GET')
+      .then((c: any) => {
+        if (c && c.tourStatus == null) {
+          setTourIsReplay(false);
+          setTourOpen(true);
+        }
+      })
+      .catch(() => undefined);
+  }, [profile?.id]);
+
+  function endTour(outcome: 'finished' | 'skipped') {
+    setTourOpen(false);
+    setActiveTab('overview');
+    // Only the first run is recorded; replays never change what admin sees.
+    if (!tourIsReplay) {
+      onboardingRequest('POST', outcome === 'finished' ? 'tour_finished' : 'tour_skipped').catch(() => undefined);
+    }
+  }
+
   // Setup checklist links: switch tab, then scroll to the spot where the item is done.
   const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
 
@@ -698,7 +726,17 @@ export default function ContractorDashboard() {
       onLogout={handleLogout}
       hasNotifications={false}
       theme="brand"
+      onReplayTour={() => {
+        setTourIsReplay(true);
+        setTourOpen(true);
+      }}
     >
+      <GuidedTour
+        open={tourOpen}
+        onTab={(tab) => setActiveTab(tab)}
+        onDone={endTour}
+        publicProfileUrl={`/contractors/${(profile as any).profile_slug || profile.id}`}
+      />
       <div className="p-4 md:p-5 space-y-4 text-gray-900">
         {activeTab === 'overview' && <BrandDashboardHero />}
 

@@ -3,6 +3,11 @@ import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { getRequestUser } from '@/lib/server/require-admin';
 import { loadChecklist, updateOnboarding } from '@/lib/server/onboarding';
 
+function withTour(result: Awaited<ReturnType<typeof loadChecklist>>) {
+  if (!result) return null;
+  return { ...result.checklist, tourStatus: result.onboarding?.tour_status ?? null };
+}
+
 export const dynamic = 'force-dynamic';
 
 async function getContractor(request: NextRequest) {
@@ -19,7 +24,7 @@ export async function GET(request: NextRequest) {
   if (!ctx) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
   const result = await loadChecklist(ctx.db, ctx.contractor.id);
   if (!result) return NextResponse.json({ error: 'Profile not found.' }, { status: 404 });
-  return NextResponse.json(result.checklist);
+  return NextResponse.json(withTour(result));
 }
 
 /** POST { action }: record the checklist items a contractor confirms himself. */
@@ -31,7 +36,9 @@ export async function POST(request: NextRequest) {
 
   let fields: Record<string, string | null>;
   if (action === 'confirm_trades') fields = { trades_confirmed_at: now };
-  else if (action === 'confirm_badge' || action === 'unconfirm_badge') {
+  else if (action === 'tour_finished' || action === 'tour_skipped') {
+    fields = { tour_status: action === 'tour_finished' ? 'finished' : 'skipped', tour_status_at: now };
+  } else if (action === 'confirm_badge' || action === 'unconfirm_badge') {
     if (!['approved', 'active'].includes(String(ctx.contractor.partner_status))) {
       return NextResponse.json({ error: 'The website badge is available once your account is approved.' }, { status: 403 });
     }
@@ -41,5 +48,5 @@ export async function POST(request: NextRequest) {
   const { error } = await updateOnboarding(ctx.db, ctx.contractor.id, fields as any);
   if (error) return NextResponse.json({ error: 'Could not save. Please try again.' }, { status: 500 });
   const result = await loadChecklist(ctx.db, ctx.contractor.id);
-  return NextResponse.json(result?.checklist ?? null);
+  return NextResponse.json(withTour(result));
 }
