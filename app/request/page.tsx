@@ -682,8 +682,8 @@ function RequestPageContent() {
                     placeholder="Street address (optional)"
                   />
                   <p className="mt-1 text-xs text-mkt-ink/55">
-                    Optional, county and city are enough to get you matched. Add the address if
-                    you want the contractor to have it up front.
+                    Optional. County and city are enough to match you. Contractors never see your
+                    address or any of your details. You share what you want when you talk to them.
                   </p>
                 </div>
 
