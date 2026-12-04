@@ -1,4 +1,4 @@
-import { brandedEmail, detailRows, esc, BASE_URL } from '@/lib/server/notify';
+import { brandedEmail, detailRows, esc } from '@/lib/server/notify';
 import type { ProofOfInsuranceInput } from '@/lib/proof-of-insurance';
 
 /** Email to the contractor; sent with Reply-To set to the requester. */
@@ -22,10 +22,11 @@ export function proofOfInsuranceRequestEmail(input: {
         ['Phone', input.request.phone],
         ['Message', input.request.message],
       ]) +
-      `<p style="margin:16px 0 0;"><strong>Just hit Reply</strong> and attach your certificate. Your reply goes straight to ${esc(input.request.name)}. Answering quickly is a great way to win the job.</p>` +
+      `<p style="margin:16px 0 0;"><strong>Reply to this email</strong> (or use the button below) and attach your certificate. It goes straight to ${esc(input.request.name)}. Answering quickly is a great way to win the job.</p>` +
       `<p style="margin:14px 0 0;font-size:13px;color:#6B7686;">ListWorx didn’t share your email address with this person. They’ll only see it if you reply.</p>`,
-    ctaLabel: 'Open your dashboard',
-    ctaHref: `${BASE_URL}/contractor-dashboard`,
+    // One action only: answer the requester. The button opens a reply to them, same as hitting Reply.
+    ctaLabel: `Reply to ${input.request.name}`,
+    ctaHref: `mailto:${encodeURIComponent(input.request.email)}?subject=${encodeURIComponent(`Certificate of insurance from ${businessName}`)}`,
   });
   const text =
     `${input.request.name} found ${businessName} on ListWorx and is asking for a current certificate of insurance.\n\n` +
