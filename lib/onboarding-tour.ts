@@ -32,7 +32,7 @@ export const TOUR_STOPS: TourStop[] = [
     targetKind: 'element',
     title: 'Your logo',
     body:
-      'Your logo shows on your public profile, in the logo line of your listing, and on the referral card homeowners and realtors get when ListWorx sends them your info. A clear logo makes your business look established. Upload it here.',
+      'Your logo shows on your public profile page and on the referral card homeowners and realtors get when ListWorx sends them your info. A clear logo makes your business look established. Upload it here.',
   },
   {
     id: 'documents',
