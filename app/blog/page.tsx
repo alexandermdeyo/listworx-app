@@ -97,7 +97,7 @@ export default async function BlogPage() {
       <section className="overflow-hidden relative isolate bg-mkt-ink py-14 md:py-16">
         <HeroPhoto src={LIB.blueprints.src} position="65% 30%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="container mx-auto px-4">
+        <div className="container relative z-20 mx-auto px-4">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-lw-rust mb-4">ListWorx Blog</p>
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-5 leading-tight">

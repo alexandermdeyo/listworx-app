@@ -152,7 +152,7 @@ export default function ScorecardPage() {
             />
             <div className="absolute inset-0 z-[1] bg-black/[0.18]" aria-hidden="true" />
             <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-            <div className="relative z-10 container mx-auto px-4">
+            <div className="relative z-20 container mx-auto px-4">
               <div className="mx-auto max-w-4xl text-center">
                 <Reveal immediate>
                   <p className="lw-label-lg mb-5">Free · 3 minutes · 12 questions</p>

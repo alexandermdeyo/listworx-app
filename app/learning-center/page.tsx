@@ -32,7 +32,7 @@ export default function LearningCenterPage() {
       <section className="relative isolate overflow-hidden bg-brand-navy">
         <HeroPhoto src={LIB.playbookScene.src} position="42% 45%" className="md:left-[48%]" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="container relative mx-auto max-w-5xl px-4 py-12 md:py-16">
+        <div className="container relative z-20 mx-auto max-w-5xl px-4 py-12 md:py-16">
           <p className="lw-label mb-2">ListWorx Learning Center</p>
           <h1 className="max-w-md text-4xl font-bold md:text-5xl">Practical guides that actually help.</h1>
           <p className="mt-4 max-w-md text-lg text-white/85">

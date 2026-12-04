@@ -150,7 +150,7 @@ export default function MediaPage() {
       <section className="relative isolate overflow-hidden bg-brand-navy py-12 text-white md:py-16">
         <HeroPhoto src={LIB.videoCrew.src} position="60% 40%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="container relative mx-auto px-4">
+        <div className="container relative z-20 mx-auto px-4">
           <Reveal immediate delay={0} as="div" className="max-w-2xl">
             <IroncladBadge variant="standards" href="/ironclad" className="mb-4 h-20" />
             <p className="text-xs font-semibold uppercase tracking-widest text-lw-rust mb-4">ListWorx Media</p>
