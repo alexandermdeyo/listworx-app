@@ -28,6 +28,7 @@ import {
   Shield,
   CreditCard,
   Settings,
+  ExternalLink,
 } from 'lucide-react';
 
 interface ProfileTabProps {
@@ -240,15 +241,28 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-base font-bold text-gray-900">Company Information</h3>
               {!isEditingProfile ? (
-                <Button
-                  onClick={handleEditProfile}
-                  size="sm"
-                  variant="outline"
-                  className="gap-1.5 border-gray-300 text-gray-700 hover:bg-gray-50"
-                >
-                  <Settings className="h-3.5 w-3.5" />
-                  Edit Profile
-                </Button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <a
+                    id="tour-public-profile"
+                    href={`/contractors/${(profile as any).profile_slug || profile.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5 border-gray-300 text-gray-700 hover:bg-gray-50')}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    View my public profile
+                  </a>
+                  <Button
+                    id="tour-edit-profile"
+                    onClick={handleEditProfile}
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 border-gray-300 text-gray-700 hover:bg-gray-50"
+                  >
+                    <Settings className="h-3.5 w-3.5" />
+                    Edit Profile
+                  </Button>
+                </div>
               ) : (
                 <div className="flex items-center gap-2">
                   <Button
@@ -618,6 +632,7 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
 
               <div className="flex w-full gap-2">
                 <Button
+                  id="tour-upload-logo"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                   variant="outline"

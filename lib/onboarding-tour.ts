@@ -19,7 +19,7 @@ export const TOUR_STOPS: TourStop[] = [
   {
     id: 'profile-info',
     tab: 'profile',
-    target: 'company-information',
+    target: 'tour-edit-profile',
     targetKind: 'element',
     title: 'Your profile information',
     body:
@@ -28,7 +28,7 @@ export const TOUR_STOPS: TourStop[] = [
   {
     id: 'logo',
     tab: 'profile',
-    target: 'company-logo',
+    target: 'tour-upload-logo',
     targetKind: 'element',
     title: 'Your logo',
     body:
@@ -45,13 +45,12 @@ export const TOUR_STOPS: TourStop[] = [
   },
   {
     id: 'public-profile',
-    tab: 'overview',
-    target: 'status-card',
+    tab: 'profile',
+    target: 'tour-public-profile',
     targetKind: 'element',
     title: 'Your public profile',
     body:
-      'This is the page homeowners and realtors see when ListWorx refers you: your business, trades, photos and verified credentials. It’s how they decide who to call. Preview it anytime.',
-    link: 'public-profile',
+      'This is the page homeowners and realtors see when ListWorx refers you: your business, trades, photos and verified credentials. It’s how they decide who to call. Use this button to see it the way they do.',
   },
   {
     id: 'referrals',
@@ -63,12 +62,12 @@ export const TOUR_STOPS: TourStop[] = [
       'When a homeowner or realtor needs your trade in your area, ListWorx matches them with up to three contractors and gives them your contact info. You’ll get an email saying you were referred, so expect their call and respond within 24 hours, as the IronClad Standards require.',
   },
   {
-    id: 'content-tools',
+    id: 'social-posts',
     tab: 'overview',
-    target: 'flyers',
+    target: 'social-posts',
     targetKind: 'nav',
-    title: 'Your content tools',
+    title: 'Social Posts',
     body:
-      'Flyer Builder, Social Posts and Media Services live here in the menu. They help you put your business in front of more customers. Open any of them to see what it does.',
+      'Social Posts is where you ask ListWorx to create branded posts for your Facebook and Instagram. Posting steadily keeps your business in front of homeowners between jobs. Open it here in the menu anytime.',
   },
 ];

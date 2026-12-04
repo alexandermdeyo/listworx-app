@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TOUR_STOPS, type TourStop } from '@/lib/onboarding-tour';
 import { ExternalLink, X } from 'lucide-react';
@@ -42,6 +42,11 @@ export default function GuidedTour({
 }) {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
+  const [popupHeight, setPopupHeight] = useState(0);
+  // Render only after mount: the bubble lives in document.body (no server render).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const popupRef = useRef<HTMLDivElement>(null);
   const stop = TOUR_STOPS[index];
 
   useEffect(() => {
@@ -112,7 +117,13 @@ export default function GuidedTour({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, index]);
 
-  if (!open || !stop) return null;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useLayoutEffect(() => {
+    const h = popupRef.current?.offsetHeight || 0;
+    if (h && Math.abs(h - popupHeight) > 2) setPopupHeight(h);
+  });
+
+  if (!open || !stop || !mounted) return null;
 
   const last = index === TOUR_STOPS.length - 1;
   function next() {
@@ -125,27 +136,49 @@ export default function GuidedTour({
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
   const width = Math.min(POPUP_WIDTH, vw - 24);
-  let style: React.CSSProperties = { width, left: (vw - width) / 2, top: Math.max(12, vh / 2 - POPUP_HEIGHT / 2) };
+  // Speech-bubble placement: beside or under the thing it talks about, with a pointer
+  // aimed at it. For a big section, aim at its top strip (its heading), not its middle.
+  const ph = popupHeight || POPUP_HEIGHT;
+  let style: React.CSSProperties = { width, left: (vw - width) / 2, top: Math.max(12, vh / 2 - ph / 2) };
+  let caret: null | { side: 'top' | 'bottom' | 'left'; offset: number } = null;
   if (rect) {
-    const bottom = rect.top + rect.height;
-    const right = rect.left + rect.width;
-    const left = Math.min(Math.max(12, rect.left), vw - width - 12);
+    const aim = rect.height > vh * 0.45 ? { ...rect, height: 72 } : rect;
+    const bottom = aim.top + aim.height;
+    const right = aim.left + aim.width;
+    const cx = aim.left + aim.width / 2;
+    const cy = aim.top + Math.min(aim.height, 72) / 2;
+    const leftUnder = Math.min(Math.max(12, cx - width / 2), vw - width - 12);
+    const caretX = Math.min(Math.max(22, cx - leftUnder), width - 22);
     if (stop.targetKind === 'nav' && right + GAP + width < vw) {
-      style = { width, left: right + GAP, top: Math.min(Math.max(12, rect.top - 20), vh - POPUP_HEIGHT - 12) };
-    } else if (bottom + GAP + POPUP_HEIGHT < vh) {
-      style = { width, left, top: bottom + GAP };
-    } else if (rect.top - GAP - POPUP_HEIGHT > 0) {
-      style = { width, left, top: rect.top - GAP - POPUP_HEIGHT };
+      const top = Math.min(Math.max(12, cy - 40), vh - ph - 12);
+      style = { width, left: right + GAP, top };
+      caret = { side: 'left', offset: Math.min(Math.max(20, cy - top), ph - 20) };
+    } else if (bottom + GAP + ph < vh) {
+      style = { width, left: leftUnder, top: bottom + GAP };
+      caret = { side: 'top', offset: caretX };
+    } else if (aim.top - GAP - ph > 0) {
+      style = { width, left: leftUnder, top: aim.top - GAP - ph };
+      caret = { side: 'bottom', offset: caretX };
     } else if (right + GAP + width < vw) {
-      style = { width, left: right + GAP, top: Math.max(12, Math.min(rect.top, vh - POPUP_HEIGHT - 12)) };
+      const top = Math.min(Math.max(12, cy - 40), vh - ph - 12);
+      style = { width, left: right + GAP, top };
+      caret = { side: 'left', offset: Math.min(Math.max(20, cy - top), ph - 20) };
     } else {
-      // Target fills the screen (phones): pin the pop up to the bottom.
-      style = { width, left: (vw - width) / 2, top: Math.max(12, vh - POPUP_HEIGHT - 12) };
+      // Nothing fits beside it (small phones): pin the bubble to the bottom, pointing up.
+      style = { width, left: (vw - width) / 2, top: Math.max(12, vh - ph - 12) };
     }
   }
 
-  // Never let the pop up leave the screen.
-  style.top = Math.min(Math.max(12, Number(style.top)), Math.max(12, vh - POPUP_HEIGHT - 12));
+  // Never let the bubble leave the screen.
+  style.top = Math.min(Math.max(12, Number(style.top)), Math.max(12, vh - ph - 12));
+
+  const caretStyle: React.CSSProperties | null = caret
+    ? caret.side === 'top'
+      ? { top: -8, left: caret.offset - 8 }
+      : caret.side === 'bottom'
+      ? { bottom: -8, left: caret.offset - 8 }
+      : { left: -8, top: caret.offset - 8 }
+    : null;
 
   // Rendered at the page root so it sits above the sidebar and header.
   return createPortal(
@@ -166,7 +199,18 @@ export default function GuidedTour({
         <div className="fixed inset-0" style={{ backgroundColor: 'rgba(10, 24, 48, 0.55)' }} />
       )}
 
-      <div className="fixed rounded-2xl border border-brand-line bg-white p-5 text-brand-ink shadow-2xl" style={style}>
+      <div ref={popupRef} className="fixed rounded-2xl border-2 border-brand-orange bg-white p-5 text-brand-ink shadow-2xl transition-[top,left] duration-200" style={style}>
+        {caretStyle && (
+          <span
+            aria-hidden="true"
+            className="absolute h-4 w-4 rotate-45 border-brand-orange bg-white"
+            style={{
+              ...caretStyle,
+              borderStyle: 'solid',
+              borderWidth: caret!.side === 'top' ? '2px 0 0 2px' : caret!.side === 'bottom' ? '0 2px 2px 0' : '0 0 2px 2px',
+            }}
+          />
+        )}
         <div className="flex items-start justify-between gap-3">
           <p className="text-xs font-bold uppercase tracking-wide text-brand-orange">
             Step {index + 1} of {TOUR_STOPS.length}

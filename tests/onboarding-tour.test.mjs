@@ -7,7 +7,7 @@ const sentences = (t) => t.split(/(?<=[.!?])\s+/).filter(Boolean).length;
 
 test('no more than 6 stops, in the agreed order', () => {
   assert.ok(TOUR_STOPS.length <= 6);
-  assert.deepEqual(TOUR_STOPS.map((s) => s.id), ['profile-info', 'logo', 'documents', 'public-profile', 'referrals', 'content-tools']);
+  assert.deepEqual(TOUR_STOPS.map((s) => s.id), ['profile-info', 'logo', 'documents', 'public-profile', 'referrals', 'social-posts']);
 });
 
 test('each stop is two or three plain sentences', () => {
