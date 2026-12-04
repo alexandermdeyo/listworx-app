@@ -8,6 +8,8 @@
 -- additive/non-destructive (new nullable column + new rows), and local dev
 -- already points at production (.env.local), so there is no separate test
 -- branch in active use for this change.
+-- Also APPLIED 2026-12-04 to the Supabase test branch (security-compliance-test)
+-- with owner approval, using insert ... where not exists for the new trades.
 
 alter table public.categories add column if not exists group_name text;
 
