@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendEmail } from '@/lib/send-email';
 import { proofOfInsuranceRequestEmail } from '@/lib/server/proof-of-insurance-email';
+import { createShareRequest } from '@/lib/server/document-share';
+import { BASE_URL } from '@/lib/server/notify';
 import {
   POI_LIMITS,
   createRateLimiter,
@@ -63,7 +65,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'This contractor can’t receive requests right now.' }, { status: 404 });
   }
 
-  const { subject, html, text } = proofOfInsuranceRequestEmail({ companyName: profile.company_name, ownerName: profile.owner_name, request: req });
+  let token: string;
+  try {
+    token = await createShareRequest(supabase, req);
+  } catch (error) {
+    console.error('[proof-of-insurance-request] could not save request', error);
+    return NextResponse.json({ error: 'We couldn’t send your request. Please try again in a few minutes.' }, { status: 502 });
+  }
+  const sendUrl = `${BASE_URL.replace(/\/$/, '')}/send-documents/${token}`;
+  const { subject, html, text } = proofOfInsuranceRequestEmail({ companyName: profile.company_name, ownerName: profile.owner_name, request: req, sendUrl });
 
   try {
     await sendEmail({
