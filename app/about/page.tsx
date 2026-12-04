@@ -74,7 +74,7 @@ export default function AboutPage() {
         <div className="relative z-20 mx-auto grid max-w-6xl items-center gap-10 px-6 pb-16 md:grid-cols-2 md:gap-14 md:pb-20">
           <div>
             <Reveal immediate delay={0}>
-              <p className="mb-5 text-sm font-semibold uppercase tracking-widest text-lw-rust">About ListWorx</p>
+              <p className="mb-5 text-sm font-semibold uppercase tracking-widest text-white">About ListWorx</p>
               <h1 className="mb-6 text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
                 Built to fix what&apos;s broken in home services.
               </h1>

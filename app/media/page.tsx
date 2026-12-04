@@ -153,7 +153,7 @@ export default function MediaPage() {
         <div className="container relative z-20 mx-auto px-4">
           <Reveal immediate delay={0} as="div" className="max-w-2xl">
             <IroncladBadge variant="standards" href="/ironclad" className="mb-4 h-20" />
-            <p className="text-xs font-semibold uppercase tracking-widest text-lw-rust mb-4">ListWorx Media</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-white mb-4">ListWorx Media</p>
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-5 leading-tight">
               Videos & Content
             </h1>

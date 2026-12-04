@@ -38,7 +38,7 @@ export default function AcademyPage() {
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
         <div className="container relative z-20 mx-auto px-4">
           <Reveal immediate delay={0}>
-            <p className="lw-label mb-3 pl-[72px] md:pl-0">ListWorx Academy</p>
+            <p className="lw-label !text-white mb-3 pl-[72px] md:pl-0">ListWorx Academy</p>
             <h1 className="mb-6 max-w-2xl text-4xl font-bold md:text-6xl">Learn the business side of the trade.</h1>
           </Reveal>
           <Reveal immediate delay={100}>

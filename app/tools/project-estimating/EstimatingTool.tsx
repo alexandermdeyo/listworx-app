@@ -350,7 +350,7 @@ export default function EstimatingTool({ profile, member, initial }: { profile?:
       <section className="relative overflow-hidden bg-mailer-black pb-8 pt-12 md:pt-16">
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-0 w-[110px] md:w-[180px]" />
         <div className="container relative z-10 mx-auto max-w-6xl px-4">
-          <p className="lw-label mb-3 pl-[72px] md:pl-0">Members · ListWorx Toolbox</p>
+          <p className="lw-label !text-white mb-3 pl-[72px] md:pl-0">Members · ListWorx Toolbox</p>
           <h1 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
             Project Estimating <span className="text-lw-rust">Worksheet</span>
           </h1>

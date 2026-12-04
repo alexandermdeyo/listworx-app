@@ -20,7 +20,7 @@ export default function FaithAndPurposePage() {
         <HeroPhoto src={LIB.paintCrew1.src} position="45% 30%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
         <div className="relative z-20 mx-auto max-w-6xl px-6 py-12 md:py-16">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-lw-rust">Faith and Purpose</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-white">Faith and Purpose</p>
           <h1 className="mt-3 max-w-xl text-4xl font-bold tracking-tight md:text-5xl">A Christian-owned business that serves everyone.</h1>
         </div>
       </section>

@@ -61,7 +61,7 @@ export default function ContactPage() {
         <div className="h-1 w-full bg-lw-rust" />
         <div className="container relative z-20 mx-auto max-w-3xl px-4 py-16 text-center md:py-24">
           <Reveal>
-            <p className="lw-label-lg mb-3">Contact</p>
+            <p className="lw-label-lg !text-white mb-3">Contact</p>
             <h1 className="text-4xl font-bold tracking-tight text-white md:text-6xl">
               Get in touch with ListWorx.
             </h1>
