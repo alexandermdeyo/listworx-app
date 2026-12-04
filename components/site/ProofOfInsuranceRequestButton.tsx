@@ -79,14 +79,14 @@ export default function ProofOfInsuranceRequestButton({
         <DialogHeader>
           <DialogTitle>Request proof of insurance</DialogTitle>
           <DialogDescription className="text-mkt-ink/70">
-            We’ll ask {businessName} to send you their current certificate of insurance. They’ll reply to you by email.
+            We’ll ask {businessName} to send you their current certificate of insurance. It will come to you by email.
           </DialogDescription>
         </DialogHeader>
 
         {state === 'sent' ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <CheckCircle2 className="h-10 w-10 text-emerald-600" />
-            <p className="text-sm text-gray-700">Your request was sent. {businessName} will reply to you at {form.email}.</p>
+            <p className="text-sm text-gray-700">Your request was sent. When {businessName} sends their documents, they’ll arrive at {form.email}.</p>
             <Button variant="outlineOrange" size="sm" onClick={() => setOpen(false)}>Close</Button>
           </div>
         ) : (
@@ -116,7 +116,7 @@ export default function ProofOfInsuranceRequestButton({
             <Button type="submit" className="w-full" disabled={state === 'sending'}>
               {state === 'sending' ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending…</> : 'Send request'}
             </Button>
-            <p className="text-center text-xs text-gray-500">Your name and email go only to this contractor so they can reply.</p>
+            <p className="text-center text-xs text-gray-500">Your name and email go only to this contractor.</p>
           </form>
         )}
       </DialogContent>
