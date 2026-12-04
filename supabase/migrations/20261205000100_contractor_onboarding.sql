@@ -1,6 +1,6 @@
 -- ============================================================================
 -- APPLIED 2026-12-04 to the Supabase test branch (security-compliance-test) with
--- owner approval. NOT yet applied to production.
+-- owner approval, then to production on 2026-12-04 (owner: "send everything to live").
 --
 -- Contractor onboarding state, one row per contractor. Built for the whole
 -- onboarding project so it needs only one approval:
