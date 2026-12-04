@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { PageShell } from '@/components/design-system';
 import { Reveal } from '@/components/motion';
 import MediaPartnerRequestButton from '@/components/site/MediaPartnerRequestButton';
+import ProofOfInsuranceRequestButton from '@/components/site/ProofOfInsuranceRequestButton';
 import { formatDateOnly, isPastDateOnly } from '@/lib/date-only';
 import {
   Award,
@@ -134,23 +135,9 @@ const STATE_LICENSE_LOOKUP: Record<string, { name: string; url: string }> = {
   MN: { name: 'Minnesota', url: 'https://www.dli.mn.gov/license-and-registration-lookup' },
 };
 
-const LISTWORX_SUPPORT_EMAIL = 'adeyo@listworx.co';
-
 function getLicenseState(profile: ContractorProfile) {
   const code = String(profile.state || profile.service_area_state || '').trim().toUpperCase();
   return code ? { code, lookup: STATE_LICENSE_LOOKUP[code] } : null;
-}
-
-function getProofOfInsuranceHref(profile: ContractorProfile, businessName: string) {
-  // Goes to the contractor when they chose to show their email publicly; otherwise to
-  // ListWorx, which already holds the approved certificate on file.
-  const toContractor = Boolean(profile.show_email_public && profile.email);
-  const to = toContractor ? profile.email! : LISTWORX_SUPPORT_EMAIL;
-  const subject = `Proof of insurance request: ${businessName}`;
-  const body = toContractor
-    ? `Hello ${businessName},\n\nI found you on ListWorx and I'm considering you for a project. Could you please send me a current certificate of insurance?\n\nThank you,\n`
-    : `Hello ListWorx,\n\nI'm considering ${businessName} for a project. Could you help me get a current certificate of insurance for them?\n\nThank you,\n`;
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 function getDocumentLabel(type: string) {
@@ -473,11 +460,7 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
                       );
                     })}
                   </div>
-                  {verifiedInsurance && (
-                    <a href={getProofOfInsuranceHref(profile, businessName)} className="mt-4 block">
-                      <Button variant="outlineOrange" size="sm" className="w-full"><Mail className="mr-2 h-4 w-4" />Request proof of insurance</Button>
-                    </a>
-                  )}
+                  {verifiedInsurance && <ProofOfInsuranceRequestButton contractorId={profile.id} businessName={businessName} />}
                   {lastCredentialDate && <p className="mt-4 text-xs text-mkt-ink/50">Credentials verified by ListWorx as of {new Date(lastCredentialDate).toLocaleDateString('en-US')}.</p>}
                 </Card>
               </Reveal>

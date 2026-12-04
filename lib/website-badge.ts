@@ -4,7 +4,8 @@ const APPROVED_STATUSES = new Set(['approved', 'active']);
 // Snippets live on contractors' own websites, so they always point at production,
 // never at whatever site (test or preview) the dashboard happens to be running on.
 const PUBLIC_SITE = 'https://listworx.co';
-export const WEBSITE_BADGE_IMAGE_URL = `${PUBLIC_SITE}/badges/listworx-ironclad-verified.png`;
+// Same 240px IronClad Standards file the member badge kit email uses (BADGE_KIT_FILES.standards).
+export const WEBSITE_BADGE_IMAGE_URL = `${PUBLIC_SITE}/brand/badge-kit/ironclad-standards-240.png`;
 export const WEBSITE_BADGE_ALT = 'ListWorx IronClad Verified Contractor';
 
 // Approved contractors only. "active" is an approved contractor who has also picked a

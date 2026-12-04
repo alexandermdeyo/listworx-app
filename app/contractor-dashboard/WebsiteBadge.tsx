@@ -34,7 +34,7 @@ export default function WebsiteBadge({ contractorId, partnerStatus }: WebsiteBad
       <h3 className="mb-4 text-base font-bold text-gray-900">Website Badge</h3>
       <div className="flex flex-col items-center gap-4">
         <img
-          src="/badges/listworx-ironclad-verified.png"
+          src="/brand/badge-kit/ironclad-standards-240.png"
           alt={WEBSITE_BADGE_ALT}
           className="h-24 w-24 object-contain"
         />
