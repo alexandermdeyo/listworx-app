@@ -3,33 +3,25 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import Navigation from '@/components/Navigation';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { PageShell } from '@/components/design-system';
 import { Reveal } from '@/components/motion';
 import MediaPartnerRequestButton from '@/components/site/MediaPartnerRequestButton';
 import ProofOfInsuranceRequestButton from '@/components/site/ProofOfInsuranceRequestButton';
 import { formatDateOnly, isPastDateOnly } from '@/lib/date-only';
 import {
-  Award,
-  Briefcase,
   Building2,
   CheckCircle2,
   ExternalLink,
-  Facebook,
   Globe,
-  Instagram,
-  Linkedin,
   Mail,
   MapPin,
+  MessageSquare,
   Phone,
   Shield,
-  Star,
-  Video,
-  Youtube,
 } from 'lucide-react';
 import IroncladBadge from '@/components/site/IroncladBadge';
+import Brushstroke from '@/components/brand/Brushstroke';
+import SocialBrandIcon, { type SocialNetwork } from '@/components/site/SocialBrandIcon';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +58,9 @@ type ContractorProfile = {
   youtube_url: string | null;
   profile_slug: string | null;
   is_media_partner: boolean | null;
+  banner_url: string | null;
+  allow_texts: boolean | null;
+  text_phone: string | null;
   created_at: string | null;
 };
 
@@ -192,6 +187,9 @@ async function getPublicProfile(idOrSlug: string): Promise<PublicProfileData | n
       youtube_url,
       profile_slug,
       is_media_partner,
+      banner_url,
+      allow_texts,
+      text_phone,
       created_at,
       archived
     `)
@@ -274,177 +272,216 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
     .filter(Boolean)
     .sort()
     .pop();
-  const hasPublicContact = Boolean(website || (profile.show_phone_public && profile.phone) || (profile.show_email_public && profile.email));
-  const socialLinks = [
-    { label: 'Facebook', url: profile.facebook_url, icon: Facebook },
-    { label: 'Instagram', url: profile.instagram_url, icon: Instagram },
-    { label: 'TikTok', url: profile.tiktok_url, icon: Video },
-    { label: 'LinkedIn', url: profile.linkedin_url, icon: Linkedin },
-    { label: 'YouTube', url: profile.youtube_url, icon: Youtube },
-  ].filter((item) => item.url);
+  const phoneDigits = (profile.phone || '').replace(/[^0-9+]/g, '');
+  const showPhone = Boolean(profile.show_phone_public && phoneDigits);
+  const showEmail = Boolean(profile.show_email_public && profile.email);
+  const textDigits = (profile.text_phone || profile.phone || '').replace(/[^0-9+]/g, '');
+  const showText = Boolean(profile.allow_texts && textDigits);
+  // The text opens already written, so the contractor knows it came from ListWorx.
+  const textBody = `Hi ${businessName}, I found you on ListWorx and I'd like to talk about a project.`;
+  const hasPublicContact = Boolean(website || showPhone || showEmail || showText);
+  const isMember = profile.partner_status === 'active';
+  const socialLinks = ([
+    { network: 'facebook', url: profile.facebook_url },
+    { network: 'instagram', url: profile.instagram_url },
+    { network: 'youtube', url: profile.youtube_url },
+    { network: 'tiktok', url: profile.tiktok_url },
+    { network: 'linkedin', url: profile.linkedin_url },
+    { network: 'google', url: profile.google_business_url },
+  ] as Array<{ network: SocialNetwork; url: string | null }>).filter((item) => item.url);
+
+  const card = 'rounded-2xl border border-brand-line bg-white p-5 text-mkt-ink shadow-sm sm:p-6';
+  const h2 = 'mb-4 text-2xl font-bold text-mkt-ink';
 
   return (
     <PageShell surface="marketing">
       <Navigation variant="light" />
-      <main className="container mx-auto max-w-6xl px-4 py-12">
-        <Reveal as="section" className="rounded-3xl border border-zinc-200 bg-white p-8 shadow-sm">
-          <div className="grid gap-8 lg:grid-cols-[1fr,260px]">
-            <div className="flex flex-col gap-6 sm:flex-row">
-              {profile.logo_url ? (
-                <img src={profile.logo_url} alt={`${businessName} logo`} className="h-28 w-28 rounded-2xl border border-zinc-200 bg-white object-contain p-3" />
-              ) : (
-                <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-100"><Building2 className="h-10 w-10 text-mkt-ink/40" /></div>
+
+      {/* Banner: the contractor's own photo, or a standard ListWorx banner */}
+      <section className="relative isolate h-56 overflow-hidden bg-brand-navy sm:h-72 md:h-80">
+        {profile.banner_url ? (
+          <img src={profile.banner_url} alt={`${businessName} banner`} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-navy-soft to-brand-navy-deep" />
+        )}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-brand-navy/10 via-transparent to-brand-navy/80" />
+        <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[90px] md:w-[150px]" />
+      </section>
+
+      <main className="relative z-20 mx-auto max-w-6xl px-4 pb-14">
+        {/* Identity card */}
+        <Reveal as="section" className="-mt-20 flex flex-col gap-6 rounded-3xl border border-brand-line bg-white p-5 shadow-xl sm:-mt-24 sm:p-7 lg:flex-row lg:items-start">
+          {profile.logo_url ? (
+            <img src={profile.logo_url} alt={`${businessName} logo`} className="h-24 w-24 flex-shrink-0 rounded-2xl border-4 border-white bg-white object-contain p-2 shadow-md sm:h-28 sm:w-28" />
+          ) : (
+            <div className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-brand-mist shadow-md sm:h-28 sm:w-28"><Building2 className="h-10 w-10 text-mkt-ink/40" /></div>
+          )}
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap gap-2">
+              {isMember && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-brand-mist py-1 pl-1.5 pr-3 text-sm font-semibold">
+                  <IroncladBadge variant="standards" className="h-6 w-6" />IronClad Standards member
+                </span>
               )}
-              <div className="min-w-0 flex-1">
-                <h1 className="text-4xl font-bold text-mkt-ink md:text-5xl">{businessName}</h1>
-                {profile.tagline && <p className="mt-3 text-xl text-mkt-ink/70">{profile.tagline}</p>}
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {trades.map((trade) => <Badge key={trade.id} className="bg-lw-rust text-white"><Briefcase className="mr-1 h-3 w-3" />{trade.name}</Badge>)}
-                  {isActiveIronClad(profile) && <Badge className="bg-emerald-50 text-emerald-700 border-emerald-300"><Shield className="mr-1 h-3 w-3" />IronClad Certified</Badge>}
-                </div>
-                <div className="mt-5 flex flex-wrap gap-4 text-sm text-mkt-ink/70">
-                  {profile.years_in_business ? <span><Star className="mr-1 inline h-4 w-4" />{profile.years_in_business} years in business</span> : null}
-                  {counties.length > 0 ? <span><MapPin className="mr-1 inline h-4 w-4" />Serving {counties.map((county) => county.name).join(', ')}</span> : null}
-                </div>
-              </div>
+              {isActiveIronClad(profile) && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800"><Shield className="h-4 w-4" />IronClad Certified</span>
+              )}
+              {profile.years_in_business ? (
+                <span className="rounded-full border border-brand-line bg-brand-mist px-3 py-1 text-sm font-semibold">{profile.years_in_business} years in business</span>
+              ) : null}
             </div>
-            {profile.profile_photo_url && <img src={profile.profile_photo_url} alt={`${businessName} profile photo`} className="h-64 w-full rounded-2xl object-cover" />}
+            <h1 className="mt-3 break-words text-3xl font-bold leading-tight text-mkt-ink sm:text-4xl md:text-5xl">{businessName}</h1>
+            {profile.tagline && <p className="mt-2 text-lg text-mkt-ink/75 sm:text-xl">{profile.tagline}</p>}
+            {counties.length > 0 && (
+              <p className="mt-2 flex items-start gap-1.5 text-base text-mkt-ink/65"><MapPin className="mt-1 h-4 w-4 flex-shrink-0" />Serving {counties.map((county) => county.name).join(', ')}</p>
+            )}
+            {trades.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {trades.map((trade) => <span key={trade.id} className="rounded-md bg-lw-rust px-2.5 py-1 text-sm font-bold text-white">{trade.name}</span>)}
+              </div>
+            )}
+          </div>
+
+          <div className="flex w-full flex-col gap-2.5 lg:w-64 lg:flex-shrink-0">
+            {profile.is_media_partner ? (
+              <MediaPartnerRequestButton mediaPartnerId={profile.id} companyName={businessName} />
+            ) : hasPublicContact ? (
+              <>
+                {website && (
+                  <a href={normalizeWebsiteUrl(website)} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-lw-rust px-4 font-bold text-white hover:bg-lw-rust-hover"><Globe className="h-4 w-4" />Visit our website</a>
+                )}
+                {showPhone && (
+                  <a href={`tel:${phoneDigits}`} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-lw-rust bg-white px-4 font-bold text-lw-rust hover:bg-orange-50"><Phone className="h-4 w-4" />Call {profile.phone}</a>
+                )}
+                {showText && (
+                  // Phones only: most computers can't send texts.
+                  <a href={`sms:${textDigits}?&body=${encodeURIComponent(textBody)}`} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-lw-rust bg-white px-4 font-bold text-lw-rust hover:bg-orange-50 md:hidden"><MessageSquare className="h-4 w-4" />Text us</a>
+                )}
+                {showEmail && (
+                  <a href={`mailto:${profile.email}`} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-brand-line bg-white px-4 font-bold text-mkt-ink hover:bg-brand-mist"><Mail className="h-4 w-4" />Email us</a>
+                )}
+              </>
+            ) : (
+              <Link href="/request" className="flex min-h-[48px] items-center justify-center rounded-xl bg-lw-rust px-4 text-center font-bold text-white hover:bg-lw-rust-hover">Request this kind of work</Link>
+            )}
+            {socialLinks.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2 pt-1">
+                {socialLinks.map((item) => <SocialBrandIcon key={item.network} network={item.network} href={normalizeWebsiteUrl(item.url!)} />)}
+              </div>
+            )}
           </div>
         </Reveal>
 
-        <section className="mt-8 grid gap-8 lg:grid-cols-[1fr,340px]">
-          <div className="space-y-8">
-            {profile.is_media_partner ? (
-              <Reveal delay={0}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-2 text-2xl font-bold text-mkt-ink">Book {businessName}</h2>
-                  <p className="mb-4 text-mkt-ink/70">
-                    Media partners are booked through ListWorx. Send a request and they&apos;ll
-                    confirm or decline, contact details are shared once they accept.
-                  </p>
-                  <MediaPartnerRequestButton mediaPartnerId={profile.id} companyName={businessName} />
-                </Card>
-              </Reveal>
-            ) : hasPublicContact ? (
-              <Reveal delay={0}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-4 text-2xl font-bold text-mkt-ink">Contact / Action</h2>
-                  <div className="flex flex-wrap gap-3">
-                    {website && <a href={normalizeWebsiteUrl(website)} target="_blank" rel="noopener noreferrer"><Button className="bg-lw-rust text-white hover:bg-lw-rust-hover"><Globe className="mr-2 h-4 w-4" />Visit Website</Button></a>}
-                    {profile.show_phone_public && profile.phone && <a href={`tel:${profile.phone.replace(/[^0-9+]/g, '')}`}><Button variant="outlineOrange"><Phone className="mr-2 h-4 w-4" />{profile.phone}</Button></a>}
-                    {profile.show_email_public && profile.email && <a href={`mailto:${profile.email}`}><Button variant="outlineOrange"><Mail className="mr-2 h-4 w-4" />Email Contractor</Button></a>}
-                  </div>
-                </Card>
-              </Reveal>
-            ) : (
-              <Reveal delay={0}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <p className="text-mkt-ink/70">Contact information provided when referred by ListWorx.</p>
-                  <Link href="/request"><Button className="mt-4 bg-lw-rust text-white hover:bg-lw-rust-hover">Need this contractor? Submit a job request →</Button></Link>
-                </Card>
-              </Reveal>
-            )}
-
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr),320px]">
+          <div className="min-w-0 space-y-6">
             {description && (
-              <Reveal delay={70}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-4 text-2xl font-bold text-mkt-ink">About {businessName}</h2>
-                  <p className="whitespace-pre-line leading-7 text-mkt-ink/70">{description}</p>
-                  {profile.google_business_url && <a href={normalizeWebsiteUrl(profile.google_business_url)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center text-lw-rust hover:underline">View our Google reviews <ExternalLink className="ml-1 h-4 w-4" /></a>}
-                </Card>
+              <Reveal delay={0}>
+                <section className={card}>
+                  <h2 className={h2}>About us</h2>
+                  <p className="whitespace-pre-line text-base leading-7 text-mkt-ink/80 sm:text-lg">{description}</p>
+                </section>
               </Reveal>
             )}
 
             {projectPairs.length > 0 && (
-              <Reveal delay={105}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-5 text-2xl font-bold text-mkt-ink">Before &amp; After</h2>
-                  <div className="grid gap-6 sm:grid-cols-2">
+              <Reveal delay={60}>
+                <section className={card}>
+                  <h2 className={h2}>Before and after</h2>
+                  <div className="space-y-6">
                     {projectPairs.map((pair) => (
-                      <div key={pair.pairId} className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
-                        <div className="grid grid-cols-2">
+                      <figure key={pair.pairId}>
+                        <div className="grid grid-cols-2 gap-2">
                           <div className="relative">
-                            <img src={pair.before!.public_url} alt={`${pair.label} — before`} className="h-48 w-full object-cover" />
-                            <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">Before</span>
+                            <img src={pair.before!.public_url} alt={`${pair.label || 'Project'}, before`} className="aspect-[4/3] w-full rounded-xl object-cover" />
+                            <span className="absolute left-2 top-2 rounded-md bg-mkt-ink px-2 py-0.5 text-xs font-bold text-white">BEFORE</span>
                           </div>
                           <div className="relative">
-                            <img src={pair.after!.public_url} alt={`${pair.label} — after`} className="h-48 w-full object-cover" />
-                            <span className="absolute left-2 top-2 rounded-full bg-lw-rust px-2 py-0.5 text-xs font-semibold text-white">After</span>
+                            <img src={pair.after!.public_url} alt={`${pair.label || 'Project'}, after`} className="aspect-[4/3] w-full rounded-xl object-cover" />
+                            <span className="absolute left-2 top-2 rounded-md bg-lw-rust px-2 py-0.5 text-xs font-bold text-white">AFTER</span>
                           </div>
                         </div>
-                        {pair.label && <p className="p-3 text-sm font-medium text-mkt-ink/80">{pair.label}</p>}
-                      </div>
+                        {pair.label && <figcaption className="mt-2 text-base text-mkt-ink/80">{pair.label}</figcaption>}
+                      </figure>
                     ))}
                   </div>
-                </Card>
+                </section>
               </Reveal>
             )}
 
             {photos.length > 0 && (
-              <Reveal delay={140}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-5 text-2xl font-bold text-mkt-ink">Our Work</h2>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Reveal delay={90}>
+                <section className={card}>
+                  <h2 className={h2}>Our work</h2>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
                     {photos.map((photo) => (
-                      <a key={photo.id} href={photo.public_url || '#'} target="_blank" rel="noopener noreferrer" className="group overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
-                        <img src={photo.public_url || ''} alt={photo.caption || `${businessName} work photo`} className="h-52 w-full object-cover transition group-hover:scale-105" />
-                        {photo.caption && <p className="p-3 text-sm text-mkt-ink/70">{photo.caption}</p>}
+                      <a key={photo.id} href={photo.public_url || '#'} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-xl bg-brand-mist">
+                        <img src={photo.public_url || ''} alt={photo.caption || `${businessName} work photo`} className="aspect-square w-full object-cover transition group-hover:scale-105" />
+                        {photo.caption && <p className="p-2 text-sm text-mkt-ink/75">{photo.caption}</p>}
                       </a>
                     ))}
                   </div>
-                </Card>
+                </section>
               </Reveal>
             )}
 
             {videos.length > 0 && (
-              <Reveal delay={210}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-5 text-2xl font-bold text-mkt-ink">Watch Our Work</h2>
+              <Reveal delay={120}>
+                <section className={card}>
+                  <h2 className={h2}>Videos</h2>
                   <div className="grid gap-5 md:grid-cols-2">
                     {videos.map((video) => {
                       const embedUrl = getVideoEmbedUrl(video.video_url);
                       if (!embedUrl) return null;
                       return (
-                        <div key={video.id} className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
-                          <iframe src={embedUrl} title={video.caption || 'Contractor work video'} className="aspect-video w-full" allowFullScreen />
-                          {video.caption && <p className="p-3 text-sm text-mkt-ink/70">{video.caption}</p>}
+                        <div key={video.id} className="overflow-hidden rounded-xl bg-brand-mist">
+                          <iframe src={embedUrl} title={video.caption || `${businessName} video`} className="aspect-video w-full" allowFullScreen />
+                          {video.caption && <p className="p-3 text-sm text-mkt-ink/75">{video.caption}</p>}
                         </div>
                       );
                     })}
                   </div>
-                </Card>
+                </section>
+              </Reveal>
+            )}
+
+            {counties.length > 0 && (
+              <Reveal delay={150}>
+                <section className={card}>
+                  <h2 className={h2}>Where we work</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {counties.map((county) => <span key={county.id} className="rounded-full border border-brand-line px-3 py-1.5 text-base">{county.name}</span>)}
+                  </div>
+                </section>
               </Reveal>
             )}
           </div>
 
-          <aside className="space-y-8">
-            {socialLinks.length > 0 && (
+          <aside className="min-w-0 space-y-6">
+            {isMember && (
               <Reveal delay={0}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-4 text-xl font-bold text-mkt-ink">Find Us Online</h2>
-                  <div className="flex flex-wrap gap-3">
-                    {socialLinks.map((item) => {
-                      const Icon = item.icon;
-                      return <a key={item.label} href={normalizeWebsiteUrl(item.url!)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-zinc-200 p-3 text-mkt-ink/60 hover:border-lw-rust hover:text-lw-rust"><Icon className="h-5 w-5" /><span className="sr-only">{item.label}</span></a>;
-                    })}
-                  </div>
-                </Card>
+                <section className="rounded-2xl bg-brand-navy p-6 text-center text-white">
+                  <IroncladBadge variant="standards" href="/ironclad" className="mx-auto h-28" />
+                  <h2 className="mt-3 text-2xl font-bold">IronClad Standards</h2>
+                  <p className="mt-2 text-base leading-relaxed text-white/85">{businessName} is part of the ListWorx network and has agreed to the IronClad Standards: a 24-hour response, valid insurance and professional conduct.</p>
+                  <Link href="/ironclad" className="mt-3 inline-flex min-h-[44px] items-center font-bold text-brand-orange hover:underline">Read the standards</Link>
+                </section>
               </Reveal>
             )}
 
             {verifiedCredentials.length > 0 && (
-              <Reveal delay={70}>
-                <Card className="bg-white border-zinc-200 text-mkt-ink shadow-sm p-6">
-                  <h2 className="mb-4 text-xl font-bold text-mkt-ink">Verified Credentials</h2>
-                  <div className="space-y-3">
+              <Reveal delay={60}>
+                <section className={card}>
+                  <h2 className="mb-4 text-xl font-bold text-mkt-ink">Verified credentials</h2>
+                  <div className="space-y-4">
                     {verifiedCredentials.map((credential) => {
                       const isLicense = credential === verifiedLicense;
                       const isInsurance = credential === verifiedInsurance;
                       return (
-                        <div key={credential.id} className="text-sm text-mkt-ink/70">
-                          <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{getDocumentLabel(credential.document_type)}: Verified</div>
+                        <div key={credential.id} className="text-base">
+                          <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-600" />{getDocumentLabel(credential.document_type)}: Verified</p>
                           {isLicense && licenseNumber && (
-                            <div className="ml-6 mt-1 space-y-0.5 text-xs text-mkt-ink/60">
+                            <div className="ml-7 mt-1 space-y-0.5 text-sm text-mkt-ink/65">
                               <p>License #{licenseNumber}{licenseState ? ` (${licenseState.lookup?.name || licenseState.code})` : ''}</p>
                               {licenseState?.lookup && (
                                 <a href={licenseState.lookup.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline">
@@ -454,40 +491,28 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
                             </div>
                           )}
                           {isInsurance && credential.expiration_date && (
-                            <p className="ml-6 mt-1 text-xs text-mkt-ink/60">Valid through {formatDateOnly(credential.expiration_date)}</p>
+                            <p className="ml-7 mt-1 text-sm text-mkt-ink/65">Valid through {formatDateOnly(credential.expiration_date)}</p>
                           )}
                         </div>
                       );
                     })}
                   </div>
                   {verifiedInsurance && <ProofOfInsuranceRequestButton contractorId={profile.id} businessName={businessName} />}
-                  {lastCredentialDate && <p className="mt-4 text-xs text-mkt-ink/50">Credentials verified by ListWorx as of {new Date(lastCredentialDate).toLocaleDateString('en-US')}.</p>}
-                </Card>
+                  {lastCredentialDate && <p className="mt-4 text-xs text-mkt-ink/55">Credentials verified by ListWorx as of {new Date(lastCredentialDate).toLocaleDateString('en-US')}.</p>}
+                </section>
               </Reveal>
             )}
 
-            {isActiveIronClad(profile) && (
-              <Reveal delay={140}>
-                <Card className="border-emerald-300 bg-emerald-50 p-6">
-                  <IroncladBadge variant="standards" href="/ironclad" className="mb-3 h-24" />
-                  <h2 className="mb-3 text-xl font-bold text-mkt-ink">IronClad Standards</h2>
-                  <p className="text-sm leading-6 text-mkt-ink/70">This contractor is a member of the ListWorx network and maintains IronClad Standards, including 24-hour response time, valid insurance, and professional conduct. IronClad certification is monitored continuously.</p>
-                  <Link href="/ironclad" className="mt-4 inline-flex text-sm font-semibold text-emerald-700 hover:underline">Learn more about IronClad Standards</Link>
-                </Card>
-              </Reveal>
-            )}
+            <Reveal delay={120}>
+              <section className={card}>
+                <h2 className="mb-2 text-xl font-bold text-mkt-ink">Need a different trade?</h2>
+                <p className="mb-4 text-base text-mkt-ink/75">Tell ListWorx what you need and we&apos;ll match you with up to three vetted local contractors.</p>
+                <Link href="/request" className="flex min-h-[44px] items-center justify-center rounded-xl bg-brand-navy px-4 font-bold text-white hover:bg-brand-navy-soft">Request a contractor</Link>
+              </section>
+            </Reveal>
           </aside>
-        </section>
-
-      </main>
-
-      <Reveal as="section" className="mt-12 bg-mkt-ink py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold text-white">Referred by ListWorx? You&apos;re in good hands.</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-white/70">ListWorx refers active, approved contractors from its network.</p>
-          <Link href="/request"><Button className="mt-6 bg-lw-rust text-white hover:bg-lw-rust-hover">Submit a job request</Button></Link>
         </div>
-      </Reveal>
+      </main>
     </PageShell>
   );
 }

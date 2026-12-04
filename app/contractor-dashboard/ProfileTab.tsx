@@ -13,6 +13,7 @@ import { ownedMediaPath } from '@/lib/media-paths';
 import ContractorProfileEditor from './ContractorProfileEditor';
 import WebsiteBadge from './WebsiteBadge';
 import TradesConfirm from './TradesConfirm';
+import BannerUpload from './BannerUpload';
 import {
   Loader as Loader2,
   CircleAlert as AlertCircle,
@@ -236,6 +237,12 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          <BannerUpload
+            userId={profile.user_id}
+            bannerUrl={(profile as any).banner_url || null}
+            onChange={(url) => onProfileUpdated({ ...profile, banner_url: url } as any)}
+          />
+
           {/* Company Information */}
           <div id="company-information" className="scroll-mt-24 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between">

@@ -10,8 +10,8 @@
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type OwnedMediaKind = 'logo' | 'profile-photo' | 'work-photos' | 'flyers';
-const KINDS: readonly OwnedMediaKind[] = ['logo', 'profile-photo', 'work-photos', 'flyers'];
+export type OwnedMediaKind = 'logo' | 'banner' | 'profile-photo' | 'work-photos' | 'flyers';
+const KINDS: readonly OwnedMediaKind[] = ['logo', 'banner', 'profile-photo', 'work-photos', 'flyers'];
 
 function safeFileName(fileName: string): string {
   const base = (fileName || 'file').split(/[\\/]/).pop() || 'file';
