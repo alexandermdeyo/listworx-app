@@ -33,7 +33,7 @@ export default function MediaServicesPage() {
         <div className="absolute left-0 top-0 h-1 w-full bg-lw-rust" />
         {/* Content sits above the corner brush mark; only the eyebrow label is nudged right so it isn't covered. */}
         <div className="container relative z-20 mx-auto max-w-5xl px-4">
-          <p className="lw-label mb-3 pl-[72px] md:pl-[clamp(0px,calc(150px_-_(100vw_-_64rem)_/_2),130px)]">ListWorx Media Services</p>
+          <p className="lw-label !text-white mb-3 pl-[72px] md:pl-[clamp(0px,calc(150px_-_(100vw_-_64rem)_/_2),130px)]">ListWorx Media Services</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Look as good online as you are on the job.</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/70">
             Jobsite, branding, real estate, and drone photography plus short-form video for contractors and realtors. Clear prices,

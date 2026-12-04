@@ -172,7 +172,7 @@ export default function ChecklistTool({
       <section className="relative overflow-hidden bg-mailer-black pb-8 pt-12 md:pt-16">
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-0 w-[110px] md:w-[180px]" />
         <div className="container relative z-10 mx-auto max-w-4xl px-4">
-          <p className="lw-label mb-3 pl-[72px] md:pl-0">{free ? 'Free tool' : 'Members'} · ListWorx Toolbox</p>
+          <p className="lw-label !text-white mb-3 pl-[72px] md:pl-0">{free ? 'Free tool' : 'Members'} · ListWorx Toolbox</p>
           <h1 className="text-4xl font-bold tracking-tight text-white md:text-5xl">{c.title}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">{c.subtitle}.</p>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/60">{c.instructions}</p>

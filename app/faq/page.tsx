@@ -72,8 +72,8 @@ export default function FaqPage() {
       <section className="relative isolate overflow-hidden bg-brand-navy text-white">
         <HeroPhoto src={LIB.tabletConsult.src} position="50% 30%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="container relative mx-auto px-4 py-12 md:py-16">
-          <p className="lw-label-lg mb-3">FAQ</p>
+        <div className="container relative z-20 mx-auto px-4 py-12 md:py-16">
+          <p className="lw-label-lg !text-white mb-3">FAQ</p>
           <h1 className="max-w-2xl text-4xl font-bold md:text-6xl">Frequently Asked Questions</h1>
           <p className="mt-4 max-w-xl text-lg text-white/85">Everything you need to know about ListWorx, IronClad certification, memberships, and how referrals work.</p>
         </div>

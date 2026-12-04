@@ -55,9 +55,9 @@ export default function MediaPartnersPage() {
       <section className="relative isolate overflow-hidden bg-brand-navy text-white">
         <HeroPhoto src={LIB.drone.src} position="55% 40%" strength="strong" className="md:left-0" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="container relative mx-auto max-w-3xl px-4 py-14 text-center md:py-16">
+        <div className="container relative z-20 mx-auto max-w-3xl px-4 py-14 text-center md:py-16">
           <Reveal>
-            <p className="lw-label-lg mb-3 !text-lw-rust">
+            <p className="lw-label-lg mb-3 !text-white">
               <span className="inline-flex items-center gap-2">
                 <Camera className="h-4 w-4" /> Listing media
               </span>

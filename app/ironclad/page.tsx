@@ -81,7 +81,7 @@ export default function IronCladStandardsPage() {
         <HeroPhoto src={LIB.blueprints.src} position="60% 30%" strength="strong" className="md:left-0" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
         <div className="absolute left-0 top-0 h-1 w-full bg-lw-rust" />
-        <div className="relative container mx-auto px-4 py-14 md:py-20">
+        <div className="relative z-20 container mx-auto px-4 py-14 md:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <RevealBadge className="mb-8 flex justify-center">
               <Image
