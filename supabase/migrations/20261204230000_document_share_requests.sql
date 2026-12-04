@@ -1,6 +1,6 @@
 -- ============================================================================
 -- APPLIED 2026-12-04 to the Supabase test branch (security-compliance-test) with
--- owner approval. NOT yet applied to production.
+-- owner approval, then to production on 2026-12-04 (owner: "send everything to live").
 --
 -- "Request proof of insurance" from a public contractor profile. Each request
 -- gets a private, single-use link (7 days) emailed to the contractor. The link
