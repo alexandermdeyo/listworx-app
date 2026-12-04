@@ -12,6 +12,8 @@ import { PARTNER_STATUS } from '@/lib/partner-status';
 import { contractorHasAiToolkit } from '@/lib/tiers-config';
 import { ContractorProfile, TIERS } from './types';
 import StatusCard from './StatusCard';
+import SetupChecklist from './SetupChecklist';
+import type { ChecklistTarget } from '@/lib/onboarding-checklist';
 import SubscriptionSection from './SubscriptionSection';
 import MarketingSection from './MarketingSection';
 import ApplicationForm from './ApplicationForm';
@@ -86,6 +88,31 @@ export default function ContractorDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  // Setup checklist links: switch tab, then scroll to the spot where the item is done.
+  const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
+
+  function goToChecklistTarget(target: ChecklistTarget) {
+    setActiveTab(target.tab);
+    setPendingAnchor(target.anchor);
+  }
+
+  useEffect(() => {
+    if (!pendingAnchor) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(pendingAnchor);
+      if (el || ++tries > 20) {
+        window.clearInterval(timer);
+        setPendingAnchor(null);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.classList.add('ring-2', 'ring-lw-rust', 'ring-offset-2');
+          window.setTimeout(() => el.classList.remove('ring-2', 'ring-lw-rust', 'ring-offset-2'), 2500);
+        }
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [pendingAnchor, activeTab]);
 
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -724,6 +751,13 @@ export default function ContractorDashboard() {
               Update Insurance →
             </button>
           </div>
+        )}
+
+        {activeTab === 'overview' && (
+          <SetupChecklist
+            onNavigate={goToChecklistTarget}
+            refreshKey={`${(profile as any).updated_at || ''}|${profile.logo_url || ''}|${profile.partner_status || ''}`}
+          />
         )}
 
         {/* Status card */}

@@ -12,6 +12,7 @@ import type { ContractorProfile } from './types';
 import { ownedMediaPath } from '@/lib/media-paths';
 import ContractorProfileEditor from './ContractorProfileEditor';
 import WebsiteBadge from './WebsiteBadge';
+import TradesConfirm from './TradesConfirm';
 import {
   Loader as Loader2,
   CircleAlert as AlertCircle,
@@ -235,7 +236,7 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {/* Company Information */}
-          <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+          <div id="company-information" className="scroll-mt-24 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-base font-bold text-gray-900">Company Information</h3>
               {!isEditingProfile ? (
@@ -538,6 +539,7 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
             )}
           </div>
 
+          <div id="trades-service-areas" className="scroll-mt-24 space-y-6">
           {/* Service Areas */}
           <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
             <h3 className="mb-4 text-base font-bold text-gray-900">Service Areas</h3>
@@ -581,11 +583,16 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
               </p>
             )}
           </div>
+
+          <TradesConfirm
+            canEditApplication={profile.partner_status === PARTNER_STATUS.APPLIED || profile.partner_status === PARTNER_STATUS.UNDER_REVIEW}
+          />
+          </div>
         </div>
 
         <div className="space-y-6">
           {/* Company Logo */}
-          <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+          <div id="company-logo" className="scroll-mt-24 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
             <h3 className="mb-4 text-base font-bold text-gray-900">Company Logo</h3>
             <div className="flex flex-col items-center gap-4">
               {profile.logo_url ? (
@@ -710,12 +717,14 @@ export default function ProfileTab({ profile, onProfileUpdated, onUserEmailUpdat
         </div>
       </div>
 
+      <div id="compliance-documents" className="scroll-mt-24">
       <ComplianceDocuments
         contractorId={profile.id}
         userId={profile.user_id}
         licenseExpirationDate={profile.license_expiration_date}
         insuranceExpirationDate={profile.insurance_expiration_date}
       />
+      </div>
 
       {/* Public profile content the contractor controls: the existing profile editor's sections,
           with the same owner-only storage and database rules */}

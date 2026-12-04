@@ -85,6 +85,17 @@ export default function ContractorsPage() {
       /* plan badges are optional */
     }
   };
+  // Setup checklist (onboarding Step 1): percent and missing items per contractor.
+  const [setup, setSetup] = useState<Record<string, { percent: number; allComplete: boolean; missing: string[] }>>({});
+  const loadSetup = async (ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      const res = await fetch(`/api/admin/onboarding?ids=${ids.join(',')}`, { cache: 'no-store' });
+      if (res.ok) setSetup((await res.json()).checklists || {});
+    } catch {
+      /* setup badges are optional */
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -231,6 +242,7 @@ export default function ContractorsPage() {
 
       setContractors(enriched);
       loadPlans(enriched.map((c) => c.id));
+      loadSetup(enriched.map((c) => c.id));
     } catch (err) {
       console.error('Error loading contractors:', err);
     } finally {
@@ -690,6 +702,15 @@ export default function ContractorsPage() {
                               <BellOff className="h-3 w-3 mr-1" /> Emails Off
                             </Badge>
                           )}
+                          {setup[contractor.id] && (
+                            <Badge
+                              variant="outline"
+                              title={setup[contractor.id].missing.length ? `Missing: ${setup[contractor.id].missing.join('; ')}` : 'Setup complete'}
+                              className={`text-xs ${setup[contractor.id].allComplete ? 'text-emerald-600 border-emerald-200 bg-emerald-50' : 'text-gray-600 border-gray-300 bg-white'}`}
+                            >
+                              {setup[contractor.id].allComplete ? 'Setup complete' : `Setup ${setup[contractor.id].percent}%`}
+                            </Badge>
+                          )}
                           <Badge variant="outline" className={`text-xs ${contractor.ironclad_certified ? 'text-emerald-600 border-emerald-200 bg-emerald-50' : 'text-red-600 border-red-200 bg-red-50'}`}>
                             <Shield className="h-3 w-3 mr-1" /> {contractor.ironclad_certified ? 'IronClad' : 'IronClad Review'}
                           </Badge>
@@ -760,6 +781,16 @@ export default function ContractorsPage() {
 
                   {isExpanded && (
                     <div className="border-t border-gray-200 bg-gray-50/50 p-5 space-y-6">
+                      {setup[contractor.id] && !setup[contractor.id].allComplete && (
+                        <div className="rounded-lg border border-gray-200 bg-white p-4">
+                          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                            Profile setup: {setup[contractor.id].percent}% done
+                          </h4>
+                          <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+                            {setup[contractor.id].missing.map((m) => <li key={m}>{m}</li>)}
+                          </ul>
+                        </div>
+                      )}
                       <div className="grid md:grid-cols-2 gap-6">
                         <div>
                           <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3 flex items-center gap-1.5">
