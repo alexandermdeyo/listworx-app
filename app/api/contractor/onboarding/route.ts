@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { getRequestUser } from '@/lib/server/require-admin';
-import { loadChecklist, updateOnboarding } from '@/lib/server/onboarding';
+import { getOnboardingRow, loadChecklist, updateOnboarding } from '@/lib/server/onboarding';
+import { getFirstVisitSection } from '@/lib/first-visit';
 
 function withTour(result: Awaited<ReturnType<typeof loadChecklist>>) {
   if (!result) return null;
-  return { ...result.checklist, tourStatus: result.onboarding?.tour_status ?? null };
+  return {
+    ...result.checklist,
+    tourStatus: result.onboarding?.tour_status ?? null,
+    sectionsSeen: Object.keys(result.onboarding?.sections_seen || {}),
+  };
 }
 
 export const dynamic = 'force-dynamic';
@@ -31,11 +36,17 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const ctx = await getContractor(request);
   if (!ctx) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
-  const { action } = await request.json().catch(() => ({}));
+  const { action, section } = await request.json().catch(() => ({}));
   const now = new Date().toISOString();
 
-  let fields: Record<string, string | null>;
-  if (action === 'confirm_trades') fields = { trades_confirmed_at: now };
+  let fields: Record<string, unknown>;
+  if (action === 'section_seen') {
+    if (!getFirstVisitSection(String(section))) return NextResponse.json({ error: 'Unknown section.' }, { status: 400 });
+    const row = await getOnboardingRow(ctx.db, ctx.contractor.id);
+    const seen = row?.sections_seen || {};
+    if (seen[section]) return NextResponse.json({ ok: true });
+    fields = { sections_seen: { ...seen, [section]: now } };
+  } else if (action === 'confirm_trades') fields = { trades_confirmed_at: now };
   else if (action === 'tour_finished' || action === 'tour_skipped') {
     fields = { tour_status: action === 'tour_finished' ? 'finished' : 'skipped', tour_status_at: now };
   } else if (action === 'confirm_badge' || action === 'unconfirm_badge') {

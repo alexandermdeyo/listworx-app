@@ -8,14 +8,14 @@ import { ArrowRight, CircleCheck as CheckCircle2, Circle, Lock, Loader as Loader
 type Checklist = { items: ChecklistItem[]; percent: number; allComplete: boolean };
 
 /** Shared by the checklist and the "confirm" controls elsewhere on the dashboard. */
-export async function onboardingRequest(method: 'GET' | 'POST', action?: string): Promise<Checklist> {
+export async function onboardingRequest(method: 'GET' | 'POST', action?: string, extra?: Record<string, unknown>): Promise<Checklist> {
   const { data } = await createClient().auth.getSession();
   const token = data.session?.access_token;
   const res = await fetch('/api/contractor/onboarding', {
     method,
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: method === 'POST' ? JSON.stringify({ action }) : undefined,
+    body: method === 'POST' ? JSON.stringify({ action, ...(extra || {}) }) : undefined,
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body?.error || 'Could not load your setup checklist.');

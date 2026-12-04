@@ -14,6 +14,7 @@ import { ContractorProfile, TIERS } from './types';
 import StatusCard from './StatusCard';
 import SetupChecklist, { onboardingRequest } from './SetupChecklist';
 import GuidedTour from './GuidedTour';
+import FirstVisitExplainer from './FirstVisitExplainer';
 import type { ChecklistTarget } from '@/lib/onboarding-checklist';
 import SubscriptionSection from './SubscriptionSection';
 import MarketingSection from './MarketingSection';
@@ -92,6 +93,8 @@ export default function ContractorDashboard() {
   // Guided walkthrough: runs once on its own (until finished or skipped), replayable from Help.
   const [tourOpen, setTourOpen] = useState(false);
   const [tourIsReplay, setTourIsReplay] = useState(false);
+  // First-visit explanation for a menu item that can't be opened yet (coming later / higher tier).
+  const [explainSection, setExplainSection] = useState<string | null>(null);
   const tourChecked = useRef(false);
 
   useEffect(() => {
@@ -620,12 +623,14 @@ export default function ContractorDashboard() {
       label: 'Reviews',
       icon: Star,
       disabled: true,
+      onDisabledClick: () => setExplainSection('reviews'),
     },
     {
       id: 'promo',
       label: 'Promo Videos',
       icon: Video,
       disabled: true,
+      onDisabledClick: () => setExplainSection('promo'),
     },
     ...(academyEnabled
       ? [
@@ -643,7 +648,7 @@ export default function ContractorDashboard() {
       icon: Zap,
       ...(contractorHasAiToolkit(profile)
         ? { onClick: () => router.push('/contractor-dashboard/ai-toolkit') }
-        : { disabled: true, badgeLabel: 'Partner' }),
+        : { disabled: true, badgeLabel: 'Partner', onDisabledClick: () => setExplainSection('ai-toolkit') }),
     },
     {
       id: 'flyers',
@@ -686,6 +691,7 @@ export default function ContractorDashboard() {
       label: 'Notifications',
       icon: Bell,
       disabled: true,
+      onDisabledClick: () => setExplainSection('notifications'),
     },
     {
       id: 'settings',
@@ -731,6 +737,12 @@ export default function ContractorDashboard() {
         setTourOpen(true);
       }}
     >
+      <FirstVisitExplainer
+        section={activeTab === 'overview' ? null : activeTab}
+        suppressed={tourOpen}
+        forced={explainSection}
+        onClose={() => setExplainSection(null)}
+      />
       <GuidedTour
         open={tourOpen}
         onTab={(tab) => setActiveTab(tab)}

@@ -16,6 +16,8 @@ export interface NavItem {
   badge?: number;
   badgeLabel?: string;
   disabled?: boolean;
+  /** A disabled item can still be clicked to explain itself ("coming later", higher tier). */
+  onDisabledClick?: () => void;
   isLogout?: boolean;
 }
 
@@ -281,8 +283,9 @@ export default function DashboardLayout({
               <button
                 key={item.id}
                 data-nav-id={item.id}
-                onClick={item.disabled ? undefined : () => { closeSidebar(); item.onClick?.(); }}
-                disabled={item.disabled}
+                onClick={item.disabled ? (item.onDisabledClick ? () => { closeSidebar(); item.onDisabledClick?.(); } : undefined) : () => { closeSidebar(); item.onClick?.(); }}
+                disabled={item.disabled && !item.onDisabledClick}
+                aria-disabled={item.disabled || undefined}
                 className={baseClass}
                 style={activeBg}
               >
