@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendEmail } from '@/lib/send-email';
-import { brandedEmail, detailRows, esc, BASE_URL } from '@/lib/server/notify';
+import { proofOfInsuranceRequestEmail } from '@/lib/server/proof-of-insurance-email';
 import {
   POI_LIMITS,
   createRateLimiter,
@@ -63,36 +63,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'This contractor can’t receive requests right now.' }, { status: 404 });
   }
 
-  const businessName = profile.company_name || 'your business';
-  const firstName = String(profile.owner_name || '').trim().split(/\s+/)[0];
-  const html = brandedEmail({
-    kicker: 'Proof of insurance request',
-    title: 'A potential customer wants your certificate of insurance',
-    preheader: `${req.name} found ${businessName} on ListWorx and is asking for proof of insurance.`,
-    body:
-      `<p style="margin:0 0 14px;">${firstName ? `Hi ${esc(firstName)},` : 'Hello,'}</p>` +
-      `<p style="margin:0 0 14px;">${esc(req.name)} found <strong>${esc(businessName)}</strong> on ListWorx and is asking for a current certificate of insurance before hiring.</p>` +
-      detailRows([
-        ['Name', req.name],
-        ['Email', req.email],
-        ['Phone', req.phone],
-        ['Message', req.message],
-      ]) +
-      `<p style="margin:16px 0 0;"><strong>Just hit Reply</strong> and attach your certificate. Your reply goes straight to ${esc(req.name)}. Answering quickly is a great way to win the job.</p>` +
-      `<p style="margin:14px 0 0;font-size:13px;color:#6B7686;">ListWorx didn’t share your email address with this person. They’ll only see it if you reply.</p>`,
-    ctaLabel: 'Open your dashboard',
-    ctaHref: `${BASE_URL}/contractor-dashboard`,
-  });
-  const text =
-    `${req.name} found ${businessName} on ListWorx and is asking for a current certificate of insurance.\n\n` +
-    `Name: ${req.name}\nEmail: ${req.email}\n${req.phone ? `Phone: ${req.phone}\n` : ''}${req.message ? `Message: ${req.message}\n` : ''}\n` +
-    `Reply to this email and attach your certificate. Your reply goes straight to ${req.name}.\n` +
-    `ListWorx didn't share your email address with this person.`;
+  const { subject, html, text } = proofOfInsuranceRequestEmail({ companyName: profile.company_name, ownerName: profile.owner_name, request: req });
 
   try {
     await sendEmail({
       to: profile.email,
-      subject: `Proof of insurance request from ${req.name}`,
+      subject,
       html,
       text,
       replyTo: req.email,
