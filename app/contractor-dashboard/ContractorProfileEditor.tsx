@@ -222,6 +222,8 @@ export default function ContractorProfileEditor({
   const [visibilityForm, setVisibilityForm] = useState({
     show_phone_public: Boolean(profile.show_phone_public),
     show_email_public: Boolean(profile.show_email_public),
+    allow_texts: Boolean((profile as any).allow_texts),
+    text_phone: String((profile as any).text_phone || ''),
   });
 
   const [socialForm, setSocialForm] = useState(() => {
@@ -259,6 +261,8 @@ export default function ContractorProfileEditor({
     setVisibilityForm({
       show_phone_public: Boolean(profile.show_phone_public),
       show_email_public: Boolean(profile.show_email_public),
+      allow_texts: Boolean((profile as any).allow_texts),
+      text_phone: String((profile as any).text_phone || ''),
     });
     setSocialForm(() => {
       const next: Record<string, string> = {};
@@ -579,7 +583,14 @@ export default function ContractorProfileEditor({
     setSavingSection('visibility');
     setSectionError(null);
     try {
-      const { error } = await supabase.from('contractor_profiles').update(visibilityForm).eq('id', profile.id);
+      const textPhone = visibilityForm.text_phone.trim();
+      if (visibilityForm.allow_texts && !textPhone && !(profile as any).phone) {
+        throw new Error('Add a cell number for texts, or turn texts off.');
+      }
+      const { error } = await supabase
+        .from('contractor_profiles')
+        .update({ ...visibilityForm, text_phone: textPhone || null })
+        .eq('id', profile.id);
       if (error) throw error;
       onProfileUpdated({ ...profile, ...visibilityForm });
       showSaved('visibility');
@@ -761,6 +772,30 @@ export default function ContractorProfileEditor({
         <div className="flex items-center justify-between rounded-xl border border-gray-200 p-4">
           <div><p className="font-medium text-gray-900">Show email on public profile</p><p className="text-sm text-gray-500">Referral cards still include contact info.</p></div>
           <Switch checked={visibilityForm.show_email_public} onCheckedChange={(checked) => setVisibilityForm({ ...visibilityForm, show_email_public: checked })} />
+        </div>
+        <div className="rounded-xl border border-gray-200 p-4 md:col-span-2">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-medium text-gray-900">Let homeowners text me</p>
+              <p className="text-sm text-gray-500">Adds a Text us button to your profile on phones. Their text opens with &ldquo;I found you on ListWorx&rdquo; so you know where it came from.</p>
+            </div>
+            <Switch checked={visibilityForm.allow_texts} onCheckedChange={(checked) => setVisibilityForm({ ...visibilityForm, allow_texts: checked })} />
+          </div>
+          {visibilityForm.allow_texts && (
+            <div className="mt-3">
+              <Label htmlFor="text-phone" className="text-sm text-gray-700">Cell number for texts</Label>
+              <Input
+                id="text-phone"
+                type="tel"
+                inputMode="tel"
+                placeholder={(profile as any).phone ? `Leave blank to use ${(profile as any).phone}` : '(615) 555-0142'}
+                value={visibilityForm.text_phone}
+                onChange={(e) => setVisibilityForm({ ...visibilityForm, text_phone: e.target.value })}
+                className="mt-1 max-w-xs border-gray-300 bg-white text-gray-900"
+              />
+              <p className="mt-1 text-xs text-gray-500">Use a number that can receive texts. If your business phone is a landline or office line, enter your cell here.</p>
+            </div>
+          )}
         </div>
       </div>
     </Card>

@@ -115,7 +115,7 @@ export default function StatusCard({
     : STATUS_LABELS[profile.partner_status] || profile.partner_status;
 
   return (
-    <div className="bg-white text-gray-900 rounded-2xl border border-lw-border-light overflow-hidden shadow-sm">
+    <div id="status-card" className="scroll-mt-24 bg-white text-gray-900 rounded-2xl border border-lw-border-light overflow-hidden shadow-sm">
       <div className="p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-start gap-6">
           <div className="flex items-center gap-4 flex-1 min-w-0">

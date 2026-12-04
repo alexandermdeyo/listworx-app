@@ -3,7 +3,7 @@
 import React, { ReactNode, useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, LogOut, Menu, X } from 'lucide-react';
+import { ArrowLeft, Bell, CircleHelp as HelpCircle, LogOut, Menu, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase-browser';
 import Brushstroke from '@/components/brand/Brushstroke';
 
@@ -16,6 +16,8 @@ export interface NavItem {
   badge?: number;
   badgeLabel?: string;
   disabled?: boolean;
+  /** A disabled item can still be clicked to explain itself ("coming later", higher tier). */
+  onDisabledClick?: () => void;
   isLogout?: boolean;
 }
 
@@ -29,6 +31,8 @@ interface DashboardLayoutProps {
   hasNotifications?: boolean;
   /** 'brand' = navy redesign theme (default, site-wide). 'default' = legacy charcoal look. */
   theme?: 'default' | 'brand';
+  /** Shows a Help area with "Replay the tour" in the sidebar. */
+  onReplayTour?: () => void;
   children: ReactNode;
 }
 
@@ -46,6 +50,7 @@ export default function DashboardLayout({
   hasNotifications = false,
   children,
   theme = 'brand',
+  onReplayTour,
 }: DashboardLayoutProps) {
   const brand = theme === 'brand';
   const router                      = useRouter();
@@ -268,7 +273,7 @@ export default function DashboardLayout({
 
             if (item.href && !item.disabled) {
               return (
-                <Link key={item.id} href={item.href} className={baseClass} style={activeBg} onClick={closeSidebar}>
+                <Link key={item.id} data-nav-id={item.id} href={item.href} className={baseClass} style={activeBg} onClick={closeSidebar}>
                   {content}
                 </Link>
               );
@@ -277,8 +282,10 @@ export default function DashboardLayout({
             return (
               <button
                 key={item.id}
-                onClick={item.disabled ? undefined : () => { closeSidebar(); item.onClick?.(); }}
-                disabled={item.disabled}
+                data-nav-id={item.id}
+                onClick={item.disabled ? (item.onDisabledClick ? () => { closeSidebar(); item.onDisabledClick?.(); } : undefined) : () => { closeSidebar(); item.onClick?.(); }}
+                disabled={item.disabled && !item.onDisabledClick}
+                aria-disabled={item.disabled || undefined}
                 className={baseClass}
                 style={activeBg}
               >
@@ -290,6 +297,19 @@ export default function DashboardLayout({
 
         {/* Bottom sign out */}
         <div className={`relative border-t border-white/10 py-3 ${brand ? 'bg-brand-navy-deep/80' : ''}`}>
+          {onReplayTour && (
+            <div className="px-5 pb-2">
+              <p className="pb-1 text-[11px] font-bold uppercase tracking-wider text-white/40">Help</p>
+              <button
+                type="button"
+                onClick={() => { closeSidebar(); onReplayTour(); }}
+                className="flex w-full items-center gap-3 py-1.5 text-sm text-white/70 hover:text-white transition-colors"
+              >
+                <HelpCircle className="h-4 w-4 flex-shrink-0" />
+                <span>Replay the tour</span>
+              </button>
+            </div>
+          )}
           <Link
             href="/"
             onClick={closeSidebar}

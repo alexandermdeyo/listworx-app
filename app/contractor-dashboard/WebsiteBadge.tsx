@@ -30,7 +30,7 @@ export default function WebsiteBadge({ contractorId, partnerStatus }: WebsiteBad
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <div id="website-badge" className="scroll-mt-24 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
       <h3 className="mb-4 text-base font-bold text-gray-900">Website Badge</h3>
       <div className="flex flex-col items-center gap-4">
         <img
