@@ -41,7 +41,7 @@ export const TOUR_STOPS: TourStop[] = [
     targetKind: 'element',
     title: 'Your license and insurance',
     body:
-      'Upload your license and certificate of insurance here, with their expiration dates. ListWorx reviews every document before approving you, and keeping them current keeps you eligible for referrals.',
+      'Upload your license and certificate of insurance here, with their expiration dates. If your trade requires them, they need to be on file and current for you to get referrals. ListWorx reviews every document before approving you.',
   },
   {
     id: 'public-profile',
