@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CircleCheck as CheckCircle2, CircleAlert as AlertCircle, FileText, Loader as Loader2, Send } from 'lucide-react';
+import { CircleCheck as CheckCircle2, CircleAlert as AlertCircle, FileText, Loader as Loader2, Send, ShieldCheck } from 'lucide-react';
 
 type Doc = { id: string; label: string; expirationDate: string | null; underReview: boolean };
 type Data = {
@@ -172,9 +172,15 @@ export default function SendDocumentsPage({ params }: { params: { token: string 
                 </button>
               )}
 
-              <p className="text-xs text-gray-500">
-                ListWorx emails the files to {data.requester.email}. If {name} replies, it comes to you{data.contractorEmail ? ` at ${data.contractorEmail}` : ''}. This link works once and expires in 7 days.
-              </p>
+              <div className="rounded-xl border border-brand-line bg-brand-mist p-4">
+                <p className="flex items-center gap-2 text-sm font-bold"><ShieldCheck className="h-4 w-4 text-emerald-600" />How your documents are protected</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-gray-600">
+                  <li>Only the documents you check are sent, and only to {name} at {data.requester.email}.</li>
+                  <li>This link was emailed only to you. It works once and expires in 7 days.</li>
+                  <li>Your files stay private in ListWorx. They’re never posted on your public profile.</li>
+                  <li>If {name} replies, it comes to you{data.contractorEmail ? ` at ${data.contractorEmail}` : ''}.</li>
+                </ul>
+              </div>
             </div>
           )}
         </div>
