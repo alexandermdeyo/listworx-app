@@ -551,7 +551,7 @@ function RequestPageContent() {
           style={{ background: 'linear-gradient(to bottom, rgba(74,74,74,0) 0%, #4A4A4A 100%)' }}
           aria-hidden="true"
         />
-        <div className="relative z-10 container mx-auto px-4 max-w-4xl text-center">
+        <div className="relative z-20 container mx-auto px-4 max-w-4xl text-center">
           <img
             src="/optimized/Ironclad_Standards_Logo.webp"
             alt=""

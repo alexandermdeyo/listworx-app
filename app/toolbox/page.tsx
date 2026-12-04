@@ -65,7 +65,7 @@ export default async function ToolboxPage({ searchParams }: { searchParams: { lo
       <section className="relative overflow-hidden bg-mailer-black pb-10 pt-12 md:pt-16">
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-0 w-[110px] md:w-[180px]" />
         <div className="container relative z-10 mx-auto max-w-6xl px-4">
-          <p className="lw-label mb-3 pl-[72px] md:pl-0">Business Tools</p>
+          <p className="lw-label !text-white mb-3 pl-[72px] md:pl-0">Business Tools</p>
           <h1 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
             The ListWorx <span className="text-lw-rust">Toolbox</span>
           </h1>

@@ -152,10 +152,10 @@ export default function ScorecardPage() {
             />
             <div className="absolute inset-0 z-[1] bg-black/[0.18]" aria-hidden="true" />
             <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-            <div className="relative z-10 container mx-auto px-4">
+            <div className="relative z-20 container mx-auto px-4">
               <div className="mx-auto max-w-4xl text-center">
                 <Reveal immediate>
-                  <p className="lw-label-lg mb-5">Free · 3 minutes · 12 questions</p>
+                  <p className="lw-label-lg !text-white mb-5">Free · 3 minutes · 12 questions</p>
                   <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl">
                     How strong is your business,
                     <br className="hidden md:block" /> <span className="text-lw-rust">beyond the work itself?</span>
@@ -392,7 +392,7 @@ export default function ScorecardPage() {
               <Reveal immediate className="flex flex-col items-center gap-10 text-center md:flex-row md:text-left">
                 <ScoreRing pct={result.pct} />
                 <div>
-                  <p className="lw-label-lg mb-3">Your Business Growth Score</p>
+                  <p className="lw-label-lg !text-white mb-3">Your Business Growth Score</p>
                   <h1 className="mb-4 text-4xl font-bold tracking-tight text-white md:text-5xl">
                     Your result: <span className="text-lw-rust">{result.tier.label}</span>
                   </h1>

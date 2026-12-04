@@ -118,7 +118,7 @@ function JoinCta({
     return (
       <section className="overflow-hidden relative bg-mailer-black">
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="container mx-auto px-4">
+        <div className="container relative z-20 mx-auto px-4">
           <Reveal className="flex flex-col items-start gap-4 border-t border-mailer-border py-8 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-lg font-semibold text-white">{headline}</p>
             <Link href="/apply" className="shrink-0">

@@ -36,8 +36,8 @@ export default function PricingPage() {
       <section className="relative isolate overflow-hidden bg-brand-navy text-white">
         <HeroPhoto src={LIB.contractorVan.src} position="25% 35%" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
-        <div className="relative mx-auto max-w-6xl px-6 pb-14 pt-12 md:pb-16 md:pt-16">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-lw-rust">Pricing</p>
+        <div className="relative z-20 mx-auto max-w-6xl px-6 pb-14 pt-12 md:pb-16 md:pt-16">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-white">Pricing</p>
         <h1 className="mt-3 max-w-2xl text-4xl font-bold tracking-tight md:text-6xl">Straightforward pricing. No per-lead fees.</h1>
         <p className="mt-5 max-w-xl text-lg text-white/85">
           Here&apos;s everything ListWorx charges for, all on one page. If you&apos;re a homeowner or a realtor looking for a contractor, it costs you

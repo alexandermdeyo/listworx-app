@@ -59,9 +59,9 @@ export default function ContactPage() {
         <HeroPhoto src={LIB.kitchenConsult.src} position="50% 30%" strength="strong" className="md:left-0" />
         <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
         <div className="h-1 w-full bg-lw-rust" />
-        <div className="container relative mx-auto max-w-3xl px-4 py-16 text-center md:py-24">
+        <div className="container relative z-20 mx-auto max-w-3xl px-4 py-16 text-center md:py-24">
           <Reveal>
-            <p className="lw-label-lg mb-3">Contact</p>
+            <p className="lw-label-lg !text-white mb-3">Contact</p>
             <h1 className="text-4xl font-bold tracking-tight text-white md:text-6xl">
               Get in touch with ListWorx.
             </h1>
