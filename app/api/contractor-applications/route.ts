@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
-import { notifyAdmin, brandedEmail, detailRows, sendContractorTemplate, BASE_URL } from '@/lib/server/notify';
+import { notifyAdmin, brandedEmail, detailRows, BASE_URL } from '@/lib/server/notify';
+import { sendWelcomeEmail } from '@/lib/server/onboarding-email-send';
 
 export async function POST(request: NextRequest) {
   try {
@@ -50,11 +51,11 @@ export async function POST(request: NextRequest) {
     // Both emails are awaited so the serverless function doesn't stop before they send.
     await Promise.allSettled([
       payload.email
-        ? sendContractorTemplate({
-            type: 'application_received',
+        ? // Onboarding Email 1 (Welcome). Replaces the old "application received" email.
+          sendWelcomeEmail(supabase, {
             to: payload.email,
-            contractorName: contactName,
-            companyName: payload.business_name || 'your business',
+            ownerName: payload.owner_name || contactName,
+            companyName: payload.business_name,
           })
         : Promise.resolve(),
       notifyAdmin(

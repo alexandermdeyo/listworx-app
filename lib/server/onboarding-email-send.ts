@@ -1,0 +1,81 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { sendEmail } from '@/lib/send-email';
+import { reminderLines } from '@/lib/onboarding-checklist';
+import { getOnboardingRow, loadChecklists, updateOnboarding } from '@/lib/server/onboarding';
+import { setupReminderEmail, welcomeEmail } from '@/lib/server/onboarding-emails';
+
+const REPLY_TO = 'adeyo@listworx.co';
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Email 1. Sent when a contractor submits his application. Sent once per profile
+ * (contractor_onboarding.welcome_email_sent_at). Never throws.
+ */
+export async function sendWelcomeEmail(
+  db: SupabaseClient<any>,
+  input: { to: string; ownerName?: string | null; companyName?: string | null },
+) {
+  try {
+    const to = input.to.trim();
+    if (!to) return { status: 'skipped' as const };
+    const { data: profile } = await db.from('contractor_profiles').select('id').ilike('email', to).limit(1).maybeSingle();
+    if (profile?.id) {
+      const row = await getOnboardingRow(db, profile.id);
+      if (row?.welcome_email_sent_at) return { status: 'already_sent' as const };
+    }
+    const email = welcomeEmail({ ownerName: input.ownerName, companyName: input.companyName });
+    await sendEmail({ to, subject: email.subject, html: email.html, text: email.text, replyTo: REPLY_TO });
+    if (profile?.id) await updateOnboarding(db, profile.id, { welcome_email_sent_at: new Date().toISOString() });
+    return { status: 'sent' as const };
+  } catch (err: any) {
+    console.error('[onboarding-email] welcome failed:', err?.message || err);
+    return { status: 'failed' as const };
+  }
+}
+
+/**
+ * Email 2. Daily job. Sends once to each contractor who joined 7 to 14 days ago
+ * and still has unfinished, unlocked checklist items. The 14-day cap means
+ * contractors who joined long before this launched are not swept up.
+ */
+export async function sendDueSetupReminders(db: SupabaseClient<any>, now = new Date()) {
+  const from = new Date(now.getTime() - 14 * DAY).toISOString();
+  const to = new Date(now.getTime() - 7 * DAY).toISOString();
+  const { data: profiles, error } = await db
+    .from('contractor_profiles')
+    .select('id, user_id, email, owner_name, partner_status, archived, created_at')
+    .gte('created_at', from)
+    .lte('created_at', to);
+  if (error) throw error;
+  const candidates = (profiles || []).filter(
+    (p: any) => p.archived !== true && !['rejected', 'removed', 'suspended', 'cancelled'].includes(String(p.partner_status || '').toLowerCase()),
+  );
+  const checklists = await loadChecklists(db, candidates.map((p: any) => p.id));
+  const { data: rows } = await db.from('contractor_onboarding').select('contractor_id, reminder_email_sent_at').in('contractor_id', candidates.map((p: any) => p.id));
+  const alreadySent = new Set(((rows || []) as any[]).filter((r) => r.reminder_email_sent_at).map((r) => r.contractor_id));
+
+  const results: Array<{ id: string; status: string }> = [];
+  for (const p of candidates as any[]) {
+    if (alreadySent.has(p.id)) continue;
+    const checklist = checklists[p.id];
+    const missing = checklist ? reminderLines(checklist) : [];
+    if (!missing.length) continue;
+    let address = String(p.email || '').trim();
+    if (!address && p.user_id) {
+      const { data: user } = await db.from('users').select('email').eq('id', p.user_id).maybeSingle();
+      address = String(user?.email || '').trim();
+    }
+    if (!address) { results.push({ id: p.id, status: 'no_email' }); continue; }
+    try {
+      const email = setupReminderEmail({ ownerName: p.owner_name, missing });
+      await sendEmail({ to: address, subject: email.subject, html: email.html, text: email.text, replyTo: REPLY_TO });
+      await updateOnboarding(db, p.id, { reminder_email_sent_at: new Date().toISOString() });
+      results.push({ id: p.id, status: 'sent' });
+    } catch (err: any) {
+      console.error(`[onboarding-email] reminder failed for ${p.id}:`, err?.message || err);
+      results.push({ id: p.id, status: 'failed' });
+    }
+  }
+  return { checked: candidates.length, results };
+}
+
