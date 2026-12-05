@@ -21,8 +21,9 @@ export function MiaWordmark({ subtitle }: { subtitle: string }) {
       <MiaAvatar size={44} />
       <div>
         <h1 className="text-3xl font-extrabold leading-none tracking-tight text-white" style={{ fontFamily: 'var(--font-display)' }}>
-          MIA<span className="text-[#F06000]">.</span>
+          MIA
         </h1>
+        <span aria-hidden="true" className="mt-1 block h-1 w-10 rounded-full bg-[#F06000]" />
         <p className="mt-1 text-sm font-semibold text-[#F06000]">{subtitle}</p>
       </div>
     </div>

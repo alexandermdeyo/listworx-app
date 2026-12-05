@@ -98,3 +98,7 @@ test('MIA: named in all capitals, introduces herself, never claims to be a perso
     assert.ok(!/\bMia\b/.test(src) && !src.includes('M.I.A.'), `${f}: MIA must be all capitals with no periods`);
   }
 });
+
+test('MIA wordmark has no period after the name', () => {
+  assert.ok(!readFileSync('components/assistant/MiaAvatar.tsx', 'utf8').includes('MIA<span'), 'no punctuation after MIA');
+});
