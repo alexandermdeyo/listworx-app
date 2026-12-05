@@ -463,7 +463,7 @@ export default async function ContractorProfilePage({ params }: { params: { id: 
                 <section className="rounded-2xl bg-brand-navy p-6 text-center text-white">
                   <IroncladBadge variant="standards" href="/ironclad" className="mx-auto h-28" />
                   <h2 className="mt-3 text-2xl font-bold">IronClad Standards</h2>
-                  <p className="mt-2 text-base leading-relaxed text-white/85">{businessName} is part of the ListWorx network and has agreed to the IronClad Standards: a 24-hour response, valid insurance and professional conduct.</p>
+                  <p className="mt-2 text-base leading-relaxed text-white/85">{businessName} is part of the ListWorx network and has agreed to the IronClad Standards: licensed in their trade if their trade requires a license, at least $1 million in liability insurance, at least two years in business, a 24-hour response to referrals, professional conduct, and clean work areas.</p>
                   <Link href="/ironclad" className="mt-3 inline-flex min-h-[44px] items-center font-bold text-brand-orange hover:underline">Read the standards</Link>
                 </section>
               </Reveal>
