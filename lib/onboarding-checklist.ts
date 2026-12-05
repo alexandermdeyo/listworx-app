@@ -120,3 +120,14 @@ export function buildChecklist(input: ChecklistInput) {
 
   return { items, percent, allComplete, missingItems };
 }
+
+/**
+ * Lines for the 7-day setup reminder email: only his own missing items, never
+ * locked ones (the website badge before approval). Profile info names the
+ * specific empty fields.
+ */
+export function reminderLines(checklist: { items: ChecklistItem[] }): string[] {
+  return checklist.items
+    .filter((i) => !i.complete && !i.locked)
+    .map((i) => (i.id === 'profile-info' && i.missing.length ? `${i.label} (still needed: ${i.missing.join(', ')})` : i.label));
+}
