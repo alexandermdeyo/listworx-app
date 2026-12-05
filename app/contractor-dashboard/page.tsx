@@ -49,6 +49,7 @@ import {
   GraduationCap,
   Wrench,
   Handshake,
+  Sparkles,
 } from 'lucide-react';
 import IroncladBadge from '@/components/site/IroncladBadge';
 
@@ -642,6 +643,12 @@ export default function ContractorDashboard() {
           },
         ]
       : []),
+    {
+      id: 'assistant',
+      label: 'Assistant',
+      icon: Sparkles,
+      onClick: () => router.push('/contractor-dashboard/assistant'),
+    },
     {
       id: 'ai-toolkit',
       label: 'AI Toolkit',

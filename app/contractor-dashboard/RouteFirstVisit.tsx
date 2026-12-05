@@ -9,6 +9,7 @@ const ROUTE_SECTIONS: Record<string, string> = {
   '/contractor-dashboard/social-posts': 'social-posts',
   '/contractor-dashboard/media': 'media',
   '/contractor-dashboard/ai-toolkit': 'ai-toolkit',
+  '/contractor-dashboard/assistant': 'assistant',
 };
 
 export default function RouteFirstVisit() {

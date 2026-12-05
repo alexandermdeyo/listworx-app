@@ -89,6 +89,17 @@ export const FIRST_VISIT_SECTIONS: FirstVisitSection[] = [
     ],
   },
   {
+    key: 'assistant',
+    title: 'Assistant',
+    body: 'Your back-office helper for emails, customer texts, captions, review replies and business questions. It only writes drafts; you review everything and send it yourself.',
+    help: [
+      'The Assistant knows your business name, trades and service area from your profile, and answers business questions, like what to charge and what an employee really costs, using the Contractor Business Playbook.',
+      'It never sends, posts or publishes anything. Copy what it writes, change what you want, and send it yourself.',
+      'It will not make up facts about your business. If it needs something it does not know, like a price or a customer name, it asks or leaves a blank for you to fill in.',
+      'For legal, tax or licensing questions it gives general information only. Confirm with your own attorney, accountant or licensing board.',
+    ],
+  },
+  {
     key: 'ai-toolkit',
     title: 'AI Toolkit',
     body: 'AI tools that help you write estimates, posts and customer messages faster. This section is part of a higher membership level.',
