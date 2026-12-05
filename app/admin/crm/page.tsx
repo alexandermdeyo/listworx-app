@@ -10,7 +10,8 @@ import {
   Loader as Loader2, CircleAlert as AlertCircle, ChartBar as BarChart3,
   LogOut, Mail, Send, Briefcase, TrendingUp, Activity,
   Shield, Bell, RefreshCw, Video, BookOpen, DatabaseZap,
-  MonitorCog, LayoutDashboard, Settings, Home, Handshake, Inbox, PenLine, ClipboardCheck, Images } from 'lucide-react';
+  MonitorCog, LayoutDashboard, Settings, Home, Handshake, Inbox, PenLine, ClipboardCheck, Images, UserPlus,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase-browser';
 import { checkAdminAuth } from '@/lib/admin-auth';
 import { signOut } from '@/lib/auth';
@@ -22,6 +23,7 @@ import { PageShell } from '@/components/design-system';
 
 interface DashboardStats {
   pendingApplications: number;
+  unfinishedSignups: number;
   recentJobRequests: number;
   totalRealtors: number;
   totalContractors: number;
@@ -52,6 +54,7 @@ export default function AdminCRMPage() {
   } | null>(null);
   const [stats, setStats] = useState<DashboardStats>({
     pendingApplications: 0,
+    unfinishedSignups: 0,
     recentJobRequests: 0,
     totalRealtors: 0,
     totalContractors: 0,
@@ -124,8 +127,15 @@ export default function AdminCRMPage() {
         supabase.from('job_requests').select('id', { count: 'exact', head: true }).eq('archived', false).eq('status', 'PENDING'),
       ]);
 
+      let unfinishedSignups = 0;
+      try {
+        const r = await fetch('/api/admin/unfinished-signups', { cache: 'no-store' });
+        if (r.ok) unfinishedSignups = (await r.json()).count || 0;
+      } catch { /* optional */ }
+
       setStats({
         pendingApplications: applicationsRes.count || 0,
+        unfinishedSignups,
         recentJobRequests: jobRequestsRes.count || 0,
         totalRealtors: realtorsRes.count || 0,
         totalContractors: totalContractorsRes.count || 0,
@@ -191,6 +201,7 @@ export default function AdminCRMPage() {
     { id: 'social-posts', label: 'Social Posts', icon: Video, href: '/admin/crm/social-posts' },
     { id: 'contractors', label: 'Contractors', icon: Users, href: '/admin/crm/contractors' },
     { id: 'applications', label: 'Applications', icon: Clock, href: '/admin/crm/applications', badge: stats.pendingApplications || undefined },
+    { id: 'signups', label: 'Signed Up, No App', icon: UserPlus, href: '/admin/crm/signups', badge: stats.unfinishedSignups || undefined },
     { id: 'job-requests', label: 'Job Requests', icon: FileText, href: '/admin/crm/job-requests' },
     { id: 'realtors', label: 'Realtors', icon: Home, href: '/admin/crm/realtors' },
     { id: 'blog', label: 'Blog', icon: PenLine, href: '/admin/crm/blog' },
@@ -250,9 +261,10 @@ export default function AdminCRMPage() {
         {/* Pending Alerts */}
         <div className="mb-8">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-4">Pending Alerts</h2>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
               { href: '/admin/crm/applications', label: 'Pending contractor applications', value: stats.pendingApplications, icon: Clock, tone: 'amber' },
+              { href: '/admin/crm/signups', label: 'Signed up, no application yet', value: stats.unfinishedSignups, icon: UserPlus, tone: 'amber' },
               { href: '/admin/crm/contractors', label: 'IronClad violations flagged', value: stats.ironcladViolations, icon: Shield, tone: 'red' },
               { href: '/admin/crm/job-requests', label: 'Open job requests unmatched', value: stats.unmatchedJobRequests, icon: FileText, tone: 'blue' },
             ].map(item => (
@@ -366,6 +378,7 @@ export default function AdminCRMPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
               { href: '/admin/crm/applications', icon: Clock, title: 'Applications', desc: 'Review pending contractor applications', badge: stats.pendingApplications > 0 ? `${stats.pendingApplications} pending` : null },
+              { href: '/admin/crm/signups', icon: UserPlus, title: 'Signed Up, No Application', desc: 'New contractor logins that never sent an application, for follow-up', badge: stats.unfinishedSignups > 0 ? `${stats.unfinishedSignups} outstanding` : null },
               { href: '/admin/crm/job-requests', icon: FileText, title: 'Job Requests', desc: 'View requests, referrals, and update referral status', badge: stats.recentJobRequests > 0 ? `${stats.recentJobRequests} this week` : null },
               { href: '/admin/crm/contractors', icon: Users, title: 'Contractors', desc: 'Manage status, performance, and email controls', badge: stats.pausedContractors > 0 ? `${stats.pausedContractors} paused` : null },
               { href: '/admin/crm/realtors', icon: Briefcase, title: 'Requesters', desc: 'Manage homeowners, realtors, and property managers', badge: null },
