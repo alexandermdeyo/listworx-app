@@ -192,7 +192,7 @@ export default function AdminCRMPage() {
 
   const adminNavItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/admin/crm' },
-    { id: 'assistant', label: 'Assistant', icon: Sparkles, href: '/admin/crm/assistant' },
+    { id: 'assistant', label: 'MIA', icon: Sparkles, href: '/admin/crm/assistant' },
     { id: 'site-editor', label: 'Site Editor', icon: MonitorCog, href: '/admin/crm/site-editor' },
     { id: 'partners', label: 'Promo Partners', icon: Handshake, href: '/admin/crm/partners' },
     { id: 'partner-inquiries', label: 'Partner Inquiries', icon: Inbox, href: '/admin/crm/partner-inquiries' },
@@ -379,7 +379,7 @@ export default function AdminCRMPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
               { href: '/admin/crm/applications', icon: Clock, title: 'Applications', desc: 'Review pending contractor applications', badge: stats.pendingApplications > 0 ? `${stats.pendingApplications} pending` : null },
-              { href: '/admin/crm/assistant', icon: Sparkles, title: 'Assistant', desc: 'Draft outreach, follow-ups, posts and replies with AI', badge: null },
+              { href: '/admin/crm/assistant', icon: Sparkles, title: 'MIA', desc: 'My IronClad Assistant: outreach, follow-ups, posts, replies and live ListWorx lookups', badge: null },
               { href: '/admin/crm/signups', icon: UserPlus, title: 'Signed Up, No Application', desc: 'New contractor logins that never sent an application, for follow-up', badge: stats.unfinishedSignups > 0 ? `${stats.unfinishedSignups} outstanding` : null },
               { href: '/admin/crm/job-requests', icon: FileText, title: 'Job Requests', desc: 'View requests, referrals, and update referral status', badge: stats.recentJobRequests > 0 ? `${stats.recentJobRequests} this week` : null },
               { href: '/admin/crm/contractors', icon: Users, title: 'Contractors', desc: 'Manage status, performance, and email controls', badge: stats.pausedContractors > 0 ? `${stats.pausedContractors} paused` : null },
