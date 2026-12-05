@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail } from '@/lib/send-email';
-import { contractorBadgeKitEmail, LISTWORX_SITE } from '@/lib/email-templates';
+import { LISTWORX_SITE } from '@/lib/email-templates';
+import { verifiedEmail } from '@/lib/server/onboarding-emails';
+import { updateOnboarding } from '@/lib/server/onboarding';
 
 /** audit_logs.action for a delivered badge-kit email (one per contractor). */
 export const BADGE_KIT_SENT_ACTION = 'badge_kit_email_sent';
@@ -45,7 +47,7 @@ export async function sendBadgeKitEmailOnce(
 
     const { data: profile, error } = await supabase
       .from('contractor_profiles')
-      .select('id, user_id, email, owner_name, company_name, partner_status, archived, profile_slug, profile_published')
+      .select('id, user_id, email, owner_name, company_name, logo_url, partner_status, archived, profile_slug, profile_published')
       .eq('id', contractorId)
       .maybeSingle();
     if (error || !profile) return { status: 'skipped', reason: 'profile not found' };
@@ -61,10 +63,12 @@ export async function sendBadgeKitEmailOnce(
     if (!to) return { status: 'skipped', reason: 'no email address' };
 
     const profileUrl = publicProfileUrl(profile);
-    const email = contractorBadgeKitEmail({
+    // Onboarding Email 3 ("You're verified"). Replaces the old badge-kit email.
+    // The badge code itself lives in the dashboard Website Badge section.
+    const email = verifiedEmail({
       ownerName: profile.owner_name,
       companyName: profile.company_name,
-      profileUrl,
+      logoMissing: !String((profile as any).logo_url || '').trim(),
     });
 
     const logBase = { table_name: 'contractor_profiles', record_id: contractorId, user_id: profile.user_id || null };
@@ -77,6 +81,7 @@ export async function sendBadgeKitEmailOnce(
         changes: { to, subject: email.subject, resend_id: resendId, profile_url: profileUrl },
       });
       if (logError) console.error('[badge-kit] sent but could not log the send:', logError);
+      await updateOnboarding(supabase as any, contractorId, { verified_email_sent_at: new Date().toISOString() });
       console.log(`[badge-kit] sent to contractor ${contractorId}`);
       return { status: 'sent', to, resendId };
     } catch (sendError: any) {
