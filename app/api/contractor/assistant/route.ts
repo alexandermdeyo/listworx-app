@@ -22,7 +22,7 @@ async function getContractor(request: NextRequest) {
     .select('id, company_name, owner_name, city, state, years_in_business, website, business_website, phone, bio, business_description, archived')
     .eq('user_id', user.id)
     .maybeSingle();
-  if (!data || data.archived === true) return null;
+  if (!data || data.archived === true) return null; // no profile yet: he has not finished his application
   return { db, contractor: data as any };
 }
 
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const ctx = await getContractor(request);
   if (!ctx) return NextResponse.json({ error: 'Please sign in with your contractor account.' }, { status: 401 });
-  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'The assistant is not set up yet.' }, { status: 503 });
+  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'MIA is not set up yet.' }, { status: 503 });
 
   const body = await request.json().catch(() => ({}));
   const messages = trimChat(Array.isArray(body?.messages) ? body.messages : []);
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
 
   if (!res.ok) {
     console.error('[assistant] Anthropic error', res.status, (await res.text()).slice(0, 500));
-    return NextResponse.json({ error: 'The assistant could not answer just now. Please try again.' }, { status: 502 });
+    return NextResponse.json({ error: 'MIA could not answer just now. Please try again in a few minutes.' }, { status: 502 });
   }
   const data = await res.json();
   const reply = ((data.content || []) as any[]).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();

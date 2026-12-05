@@ -645,7 +645,7 @@ export default function ContractorDashboard() {
       : []),
     {
       id: 'assistant',
-      label: 'Assistant',
+      label: 'MIA',
       icon: Sparkles,
       onClick: () => router.push('/contractor-dashboard/assistant'),
     },
