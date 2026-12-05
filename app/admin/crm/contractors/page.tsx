@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import type { AdminOnboardingSummary } from '@/lib/onboarding-checklist';
+import { OnboardingPanel } from '@/components/admin/OnboardingPanel';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -86,7 +88,7 @@ export default function ContractorsPage() {
     }
   };
   // Setup checklist (onboarding Step 1): percent and missing items per contractor.
-  const [setup, setSetup] = useState<Record<string, { percent: number; allComplete: boolean; missing: string[] }>>({});
+  const [setup, setSetup] = useState<Record<string, AdminOnboardingSummary>>({});
   const loadSetup = async (ids: string[]) => {
     if (!ids.length) return;
     try {
@@ -781,15 +783,8 @@ export default function ContractorsPage() {
 
                   {isExpanded && (
                     <div className="border-t border-gray-200 bg-gray-50/50 p-5 space-y-6">
-                      {setup[contractor.id] && !setup[contractor.id].allComplete && (
-                        <div className="rounded-lg border border-gray-200 bg-white p-4">
-                          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                            Profile setup: {setup[contractor.id].percent}% done
-                          </h4>
-                          <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
-                            {setup[contractor.id].missing.map((m) => <li key={m}>{m}</li>)}
-                          </ul>
-                        </div>
+                      {setup[contractor.id] && (
+                        <OnboardingPanel data={setup[contractor.id]} />
                       )}
                       <div className="grid md:grid-cols-2 gap-6">
                         <div>
@@ -1244,3 +1239,4 @@ export default function ContractorsPage() {
     </DashboardLayout>
   );
 }
+

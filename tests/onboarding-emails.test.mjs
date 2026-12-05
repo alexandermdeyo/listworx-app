@@ -54,3 +54,11 @@ test('triggers are wired: welcome on application, verified on activation, remind
   assert.ok(send.includes('reminder_email_sent_at') && send.includes('14 * DAY') && send.includes('7 * DAY'));
   assert.ok(readFileSync('netlify/functions/onboarding-reminders.mts', 'utf8').includes('schedule'));
 });
+
+test('admin onboarding view shows checklist, tour and each onboarding email with its date', () => {
+  const route = readFileSync('app/api/admin/onboarding/route.ts', 'utf8');
+  for (const f of ['tour_status', 'welcome_email_sent_at', 'reminder_email_sent_at', 'verified_email_sent_at', 'badge_kit_email_sent']) assert.ok(route.includes(f), f);
+  const panel = readFileSync('components/admin/OnboardingPanel.tsx', 'utf8');
+  for (const s of ['Setup checklist', 'Guided tour', 'Onboarding emails', 'Not seen yet', 'Not sent']) assert.ok(panel.includes(s), s);
+  assert.ok(readFileSync('app/admin/crm/contractors/page.tsx', 'utf8').includes('<OnboardingPanel'));
+});

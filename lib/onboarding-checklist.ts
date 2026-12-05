@@ -131,3 +131,12 @@ export function reminderLines(checklist: { items: ChecklistItem[] }): string[] {
     .filter((i) => !i.complete && !i.locked)
     .map((i) => (i.id === 'profile-info' && i.missing.length ? `${i.label} (still needed: ${i.missing.join(', ')})` : i.label));
 }
+
+/** Admin view of one contractor's onboarding (Step 5). */
+export type AdminOnboardingSummary = {
+  percent: number;
+  allComplete: boolean;
+  missing: string[];
+  tour: { status: 'finished' | 'skipped' | null; at: string | null };
+  emails: { welcome: string | null; reminder: string | null; verified: string | null };
+};
