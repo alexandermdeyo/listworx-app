@@ -50,3 +50,37 @@ test('usage table: contractors read only their own rows', () => {
   assert.ok(!/grant (insert|update|delete)[^;]*ai_usage_log to authenticated/.test(sql));
   assert.match(sql, /playbook_sections enable row level security/);
 });
+
+import { buildAdminAssistantPrompt } from '../lib/assistant-prompt.ts';
+
+test('admin assistant: exact IronClad wording, no invented facts, no prices, no long dashes', () => {
+  const p = buildAdminAssistantPrompt([], 'Alex Deyo');
+  assert.ok(p.includes('licensed in their trade if their trade requires a license, at least $1 million in liability insurance, at least two years in business, a 24-hour response to referrals, professional conduct, and clean work areas'));
+  assert.match(p, /Never invent facts/);
+  assert.match(p, /Do not state prices/);
+  assert.match(p, /Never use long dashes/);
+  assert.match(p, /Never write anything that asks a contractor to email documents/);
+  assert.ok(!p.includes('—'), 'the prompt itself has no em dashes');
+});
+
+test('admin assistant route is admin only and logs usage to the admin', () => {
+  const route = readFileSync('app/api/admin/assistant/route.ts', 'utf8');
+  assert.ok(route.includes('requireAdminRequest(request)'));
+  assert.ok(route.includes("feature: 'admin_assistant'") && route.includes('adminUserId: adminId'));
+});
+
+test('contractor prompt forbids long dashes too', () => {
+  assert.match(buildAssistantSystemPrompt(profile, []), /Never use long dashes/);
+});
+
+import { ADMIN_READABLE } from '../lib/admin-data-schema.ts';
+
+test('admin data access is read only and leaves secrets out', () => {
+  const tools = readFileSync('lib/server/admin-assistant-tools.ts', 'utf8');
+  assert.ok(!/\.(insert|update|upsert|delete|rpc)\(/.test(tools), 'no write calls');
+  const all = Object.values(ADMIN_READABLE).flat();
+  for (const secret of ['token_hash', 'feedback_token', 'unsubscribe_token', 'invite_token', 'stripe_customer_id', 'stripe_subscription_id', 'source_ip', 'storage_path']) {
+    assert.ok(!all.includes(secret), `${secret} must not be readable`);
+  }
+  assert.ok(!('admin_settings' in ADMIN_READABLE) && !('promo_partner_private' in ADMIN_READABLE));
+});

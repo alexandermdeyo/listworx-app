@@ -1,14 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export type AiFeature = 'assistant_chat' | 'studio_caption' | 'studio_post';
+export type AiFeature = 'assistant_chat' | 'admin_assistant' | 'studio_caption' | 'studio_post';
 
 /** Records one AI action for a contractor. Never throws: logging must not break the feature. */
 export async function logAiUsage(
   db: SupabaseClient<any>,
-  entry: { contractorId: string; feature: AiFeature; model?: string | null; inputTokens?: number | null; outputTokens?: number | null },
+  entry: { contractorId?: string | null; adminUserId?: string | null; feature: AiFeature; model?: string | null; inputTokens?: number | null; outputTokens?: number | null },
 ) {
   const { error } = await db.from('ai_usage_log').insert({
-    contractor_id: entry.contractorId,
+    contractor_id: entry.contractorId ?? null,
+    admin_user_id: entry.adminUserId ?? null,
     feature: entry.feature,
     model: entry.model ?? null,
     input_tokens: entry.inputTokens ?? null,
