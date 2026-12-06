@@ -16,3 +16,20 @@ export function findUnfinishedSignups(
     .filter((u) => !u.email || !applied.has(u.email.trim().toLowerCase()))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
+
+const REQUESTER_ROLES = ['HOMEOWNER', 'REALTOR', 'PROPERTY_MANAGER'];
+
+/** Homeowners, realtors and property managers who made an account but never sent a request (or, for realtors, made a listing). */
+export function findIdleRequesters(
+  users: SignupUser[],
+  requestEmails: Array<string | null>,
+  activeUserIds: Array<string | null>,
+): SignupUser[] {
+  const emails = new Set(requestEmails.filter(Boolean).map((e) => String(e).trim().toLowerCase()));
+  const active = new Set(activeUserIds.filter(Boolean));
+  return users
+    .filter((u) => REQUESTER_ROLES.includes(String(u.role || '').toUpperCase()))
+    .filter((u) => !active.has(u.id))
+    .filter((u) => !u.email || !emails.has(u.email.trim().toLowerCase()))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
