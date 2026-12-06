@@ -63,3 +63,11 @@ test('a failed outcome email is recorded, not swallowed', () => {
   assert.ok(s.includes("notify_status: 'failed'") && s.includes("notify_status: 'sent'"));
   assert.ok(readFileSync('app/admin/crm/calls/page.tsx', 'utf8').includes('did NOT send'));
 });
+
+test('call cards show the full research notes from the contractor sheet', () => {
+  const route = readFileSync('app/api/admin/calls/route.ts', 'utf8');
+  assert.ok(route.includes('contractor_contacts(email, notes, role, website, already_invited)'));
+  const page = readFileSync('app/admin/crm/calls/page.tsx', 'utf8');
+  assert.ok(page.includes('Research notes') && page.includes('Show all notes'));
+  assert.ok(!/notes\.slice|substring\(/.test(page.slice(page.indexOf('function ResearchNotes'), page.indexOf('function FollowUp'))), 'notes are never cut short in the data');
+});

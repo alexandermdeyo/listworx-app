@@ -11,7 +11,41 @@ type Item = {
   phone: string | null; background: string | null; outcome: string | null; callback_date: string | null; note: string | null; contact_id: string | null;
   contactEmail: string | null; lastNotify: { id: string; notify_status: string; notify_error: string | null } | null;
   applicationStatus?: { applicationStatus: string; memberStatus: string | null; license: string; insurance: string } | null;
+  research?: { notes: string | null; role: string | null; website: string | null; alreadyInvited: string | null } | null;
 };
+
+/** The research notes from the contractor sheet (reviews, owners, verdicts), shown in full on the card. */
+function ResearchNotes({ research }: { research: NonNullable<Item['research']> }) {
+  const [open, setOpen] = useState(false);
+  const notes = research.notes || '';
+  const long = notes.length > 320;
+  return (
+    <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-[#F06000]">Research notes</p>
+      <p className="mt-1 text-xs text-zinc-400">
+        {[research.role, research.alreadyInvited ? `Already invited: ${research.alreadyInvited}` : null].filter(Boolean).join(' · ')}
+        {research.website && (
+          <>
+            {' · '}
+            <a href={research.website} target="_blank" rel="noreferrer" className="text-[#F06000] underline">Website</a>
+          </>
+        )}
+      </p>
+      {notes ? (
+        <>
+          <p className={`mt-2 whitespace-pre-wrap break-words text-sm text-zinc-200 ${!open && long ? 'line-clamp-6' : ''}`}>{notes}</p>
+          {long && (
+            <button className="mt-1 text-sm font-semibold text-[#F06000]" onClick={() => setOpen(!open)}>
+              {open ? 'Show less' : 'Show all notes'}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-zinc-500">No research notes for this contractor.</p>
+      )}
+    </div>
+  );
+}
 type List = { id: string; name: string };
 type Reminder = { id: string; item_id: string; due_date: string; title: string };
 
@@ -115,7 +149,10 @@ function CallCard({ item, isNext, onChanged }: { item: Item; isNext: boolean; on
           <Phone className="h-5 w-5" /> {item.phone}
         </a>
       )}
-      {item.background && <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{item.background}</p>}
+      {item.background && !(item.research?.notes && item.research.notes.startsWith(item.background)) && (
+        <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{item.background}</p>
+      )}
+      {item.research && <ResearchNotes research={item.research} />}
 
       {item.applicationStatus && (
         <div className="mt-3 rounded-lg bg-zinc-800 p-3 text-sm text-zinc-200">
