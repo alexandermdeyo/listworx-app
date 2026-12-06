@@ -22,6 +22,7 @@ export default function ChatText({ text }: { text: string }) {
   while (i < lines.length) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { out.push(<hr key={`r${i}`} className="my-3 border-white/15" />); i++; continue; }
     if (isRow(l)) {
       const rows: string[][] = [];
       while (i < lines.length && isRow(lines[i])) { if (!isDivider(lines[i])) rows.push(cells(lines[i])); i++; }
