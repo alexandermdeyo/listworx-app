@@ -71,3 +71,11 @@ test('call cards show the full research notes from the contractor sheet', () => 
   assert.ok(page.includes('Research notes') && page.includes('Show all notes'));
   assert.ok(!/notes\.slice|substring\(/.test(page.slice(page.indexOf('function ResearchNotes'), page.indexOf('function FollowUp'))), 'notes are never cut short in the data');
 });
+
+import { extractRatings } from '../lib/call-tracker.ts';
+test('rating line comes straight from the notes, with the source and "about" kept', () => {
+  assert.deepEqual(extractRatings('Google 5.0 stars across about 158 reviews; BBB A+'), [{ rating: '5.0', count: 'about 158', source: 'Google' }]);
+  assert.deepEqual(extractRatings('Rating 5.0 (8 reviews)'), [{ rating: '5.0', count: '8', source: null }]);
+  assert.deepEqual(extractRatings('Google about 5.0 from 194 reviews, Angi 4.9 from 93 reviews, HomeAdvisor 4.8 from 98 reviews').map((r) => r.source), ['Google', 'Angi', 'HomeAdvisor']);
+  assert.deepEqual(extractRatings('Owner is Chris. No reviews found.'), []);
+});

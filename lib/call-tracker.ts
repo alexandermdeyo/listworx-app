@@ -137,3 +137,29 @@ export function parseCsv(text: string): string[][] {
   if (row.some((v) => v !== '')) rows.push(row);
   return rows;
 }
+
+export type RatingFact = { rating: string; count: string; source: string | null };
+
+/**
+ * Pulls ratings and review counts out of research notes, as written there
+ * ("4.9 stars, 1,739 Google reviews", "Rating 5.0 (8 reviews)", "5.0 from 6 Angi reviews").
+ * Up to three, one per source. Nothing is computed or rounded: the numbers are the note's own.
+ */
+export function extractRatings(notes: string | null | undefined): RatingFact[] {
+  if (!notes) return [];
+  const re = /([1-5]\.\d{1,2})\s*(?:-?\s*stars?|\/5)?[^.;]{0,40}?(\d[\d,]*)\s*(Google|Yelp|Angi|HomeAdvisor|Thumbtack|BBB|Facebook|Houzz|Nextdoor)?\s*(?:customer\s+|verified\s+)?reviews/gi;
+  const out: RatingFact[] = [];
+  const seen = new Set<string>();
+  for (const m of notes.matchAll(re)) {
+    const before = notes.slice(Math.max(0, (m.index ?? 0) - 25), m.index ?? 0);
+    const sourceRe = /(Google|Yelp|Angi|HomeAdvisor|Thumbtack|BBB|Facebook|Houzz|Nextdoor)/i;
+    const source = m[3] || sourceRe.exec(m[0])?.[1] || sourceRe.exec(before)?.[1] || null;
+    const about = /\babout\s+$/i.test(m[0].slice(0, m[0].lastIndexOf(m[2])));
+    const key = (source || '').toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ rating: m[1], count: about ? `about ${m[2]}` : m[2], source });
+    if (out.length === 3) break;
+  }
+  return out;
+}
