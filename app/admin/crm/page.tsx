@@ -12,7 +12,7 @@ import {
   Loader as Loader2, CircleAlert as AlertCircle, ChartBar as BarChart3,
   LogOut, Mail, Send, Briefcase, TrendingUp, Activity,
   Shield, Bell, RefreshCw, Video, BookOpen, DatabaseZap,
-  MonitorCog, LayoutDashboard, Settings, Home, Handshake, Inbox, PenLine, ClipboardCheck, Images, UserPlus, Sparkles,
+  MonitorCog, LayoutDashboard, Settings, Home, Handshake, Inbox, PenLine, ClipboardCheck, Images, UserPlus, Sparkles, Phone, BookUser,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase-browser';
 import { checkAdminAuth } from '@/lib/admin-auth';
@@ -25,6 +25,7 @@ import { PageShell } from '@/components/design-system';
 
 interface DashboardStats {
   pendingApplications: number;
+  dueCallbacks: number;
   unfinishedSignups: number;
   recentJobRequests: number;
   totalRealtors: number;
@@ -56,6 +57,7 @@ export default function AdminCRMPage() {
   } | null>(null);
   const [stats, setStats] = useState<DashboardStats>({
     pendingApplications: 0,
+    dueCallbacks: 0,
     unfinishedSignups: 0,
     recentJobRequests: 0,
     totalRealtors: 0,
@@ -135,8 +137,18 @@ export default function AdminCRMPage() {
         if (r.ok) unfinishedSignups = (await r.json()).count || 0;
       } catch { /* optional */ }
 
+      let dueCallbacks = 0;
+      try {
+        const r = await fetch('/api/admin/calls', { cache: 'no-store' });
+        if (r.ok) {
+          const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+          dueCallbacks = ((await r.json()).reminders || []).filter((x: any) => x.due_date <= today).length;
+        }
+      } catch { /* optional */ }
+
       setStats({
         pendingApplications: applicationsRes.count || 0,
+        dueCallbacks,
         unfinishedSignups,
         recentJobRequests: jobRequestsRes.count || 0,
         totalRealtors: realtorsRes.count || 0,
@@ -204,6 +216,8 @@ export default function AdminCRMPage() {
     { id: 'social-posts', label: 'Social Posts', icon: Video, href: '/admin/crm/social-posts' },
     { id: 'contractors', label: 'Contractors', icon: Users, href: '/admin/crm/contractors' },
     { id: 'applications', label: 'Applications', icon: Clock, href: '/admin/crm/applications', badge: stats.pendingApplications || undefined },
+    { id: 'calls', label: 'Call Tracker', icon: Phone, href: '/admin/crm/calls', badge: stats.dueCallbacks || undefined },
+    { id: 'contacts', label: 'Contractor Database', icon: BookUser, href: '/admin/crm/contacts' },
     { id: 'signups', label: 'Signed Up, No App', icon: UserPlus, href: '/admin/crm/signups', badge: stats.unfinishedSignups || undefined },
     { id: 'job-requests', label: 'Job Requests', icon: FileText, href: '/admin/crm/job-requests' },
     { id: 'realtors', label: 'Realtors', icon: Home, href: '/admin/crm/realtors' },
@@ -382,6 +396,8 @@ export default function AdminCRMPage() {
             {[
               { href: '/admin/crm/applications', icon: Clock, title: 'Applications', image: '/images/admin-nav/applications.webp', desc: 'Review pending contractor applications', badge: stats.pendingApplications > 0 ? `${stats.pendingApplications} pending` : null },
               { href: '/admin/crm/assistant', icon: Sparkles, title: 'MIA', mia: true, desc: 'My IronClad Assistant: outreach, follow-ups, posts, replies and live ListWorx lookups', badge: null },
+              { href: '/admin/crm/calls', icon: Phone, title: 'Call Tracker', desc: 'Today\'s call list: tap to dial, log outcomes, call-back reminders', badge: stats.dueCallbacks > 0 ? `${stats.dueCallbacks} call-backs due` : null },
+              { href: '/admin/crm/contacts', icon: BookUser, title: 'Contractor Database', desc: 'Every contractor from the Nashville sheet: search, filter, track how each one is handled', badge: null },
               { href: '/admin/crm/signups', icon: UserPlus, title: 'Signed Up, No Application', desc: 'New contractor logins that never sent an application, for follow-up', badge: stats.unfinishedSignups > 0 ? `${stats.unfinishedSignups} outstanding` : null },
               { href: '/admin/crm/job-requests', icon: FileText, title: 'Job Requests', image: '/images/admin-nav/job-requests.webp', desc: 'View requests, referrals, and update referral status', badge: stats.recentJobRequests > 0 ? `${stats.recentJobRequests} this week` : null },
               { href: '/admin/crm/contractors', icon: Users, title: 'Contractors', image: '/images/admin-nav/contractors.webp', desc: 'Manage status, performance, and email controls', badge: stats.pausedContractors > 0 ? `${stats.pausedContractors} paused` : null },
