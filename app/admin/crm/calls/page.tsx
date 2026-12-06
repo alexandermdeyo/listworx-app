@@ -4,14 +4,48 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CalendarClock, Check, Mail, Phone, Plus, X } from 'lucide-react';
 import { authFetch } from '@/lib/auth-fetch';
-import { OUTCOMES, callProgress, nextUp, outcomeLabel, telHref } from '@/lib/call-tracker';
+import { OUTCOMES, callProgress, extractRatings, nextUp, outcomeLabel, telHref } from '@/lib/call-tracker';
 
 type Item = {
   id: string; section: string; position: number; company: string; contact_person: string | null; town: string | null; trade: string | null;
   phone: string | null; background: string | null; outcome: string | null; callback_date: string | null; note: string | null; contact_id: string | null;
   contactEmail: string | null; lastNotify: { id: string; notify_status: string; notify_error: string | null } | null;
   applicationStatus?: { applicationStatus: string; memberStatus: string | null; license: string; insurance: string } | null;
+  research?: { notes: string | null; role: string | null; website: string | null; alreadyInvited: string | null } | null;
 };
+
+/** The research notes from the contractor sheet (reviews, owners, verdicts), shown in full on the card. */
+function ResearchNotes({ research }: { research: NonNullable<Item['research']> }) {
+  const [open, setOpen] = useState(false);
+  const notes = research.notes || '';
+  const long = notes.length > 320;
+  return (
+    <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-[#F06000]">Research notes</p>
+      <p className="mt-1 text-xs text-zinc-400">
+        {[research.role, research.alreadyInvited ? `Already invited: ${research.alreadyInvited}` : null].filter(Boolean).join(' · ')}
+        {research.website && (
+          <>
+            {' · '}
+            <a href={research.website} target="_blank" rel="noreferrer" className="text-[#F06000] underline">Website</a>
+          </>
+        )}
+      </p>
+      {notes ? (
+        <>
+          <p className={`mt-2 whitespace-pre-wrap break-words text-sm text-zinc-200 ${!open && long ? 'line-clamp-6' : ''}`}>{notes}</p>
+          {long && (
+            <button className="mt-1 text-sm font-semibold text-[#F06000]" onClick={() => setOpen(!open)}>
+              {open ? 'Show less' : 'Show all notes'}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-zinc-500">No research notes for this contractor.</p>
+      )}
+    </div>
+  );
+}
 type List = { id: string; name: string };
 type Reminder = { id: string; item_id: string; due_date: string; title: string };
 
@@ -106,6 +140,15 @@ function CallCard({ item, isNext, onChanged }: { item: Item; isNext: boolean; on
           <h3 className="text-lg font-bold leading-tight text-white">{item.company}</h3>
           <p className="text-sm text-zinc-400">{[item.town, item.trade].filter(Boolean).join(' · ')}</p>
           {item.contact_person && <p className="text-sm text-zinc-200">{item.contact_person}</p>}
+          {extractRatings(item.research?.notes).length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {extractRatings(item.research?.notes).map((r) => (
+                <span key={`${r.source}-${r.count}`} className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
+                  <span aria-hidden="true">★</span> {r.rating} · {r.count} {r.source ? `${r.source} ` : ''}reviews
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         {item.outcome && <span className="shrink-0 rounded-full bg-zinc-700 px-2 py-1 text-xs font-semibold text-white">{outcomeLabel(item.outcome)}{item.outcome === 'call_back' && item.callback_date ? ` · ${item.callback_date}` : ''}</span>}
       </div>
@@ -115,7 +158,10 @@ function CallCard({ item, isNext, onChanged }: { item: Item; isNext: boolean; on
           <Phone className="h-5 w-5" /> {item.phone}
         </a>
       )}
-      {item.background && <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{item.background}</p>}
+      {item.background && !(item.research?.notes && item.research.notes.startsWith(item.background)) && (
+        <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{item.background}</p>
+      )}
+      {item.research && <ResearchNotes research={item.research} />}
 
       {item.applicationStatus && (
         <div className="mt-3 rounded-lg bg-zinc-800 p-3 text-sm text-zinc-200">

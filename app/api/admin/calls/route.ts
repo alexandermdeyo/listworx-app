@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const listId = request.nextUrl.searchParams.get('list') || lists?.[0]?.id;
   let items: any[] = [];
   if (listId) {
-    const { data } = await db.from('call_list_items').select('*, contractor_contacts(email)').eq('list_id', listId).order('position');
+    const { data } = await db.from('call_list_items').select('*, contractor_contacts(email, notes, role, website, already_invited)').eq('list_id', listId).order('position');
     items = data || [];
     const ids = items.map((i) => i.id);
     if (ids.length) {
@@ -24,6 +24,9 @@ export async function GET(request: NextRequest) {
       for (const i of items) {
         i.lastNotify = latest.get(i.id) || null;
         i.contactEmail = i.contractor_contacts?.email || null;
+        i.research = i.contractor_contacts
+          ? { notes: i.contractor_contacts.notes || null, role: i.contractor_contacts.role || null, website: i.contractor_contacts.website || null, alreadyInvited: i.contractor_contacts.already_invited || null }
+          : null;
         delete i.contractor_contacts;
         if (i.application_id) i.applicationStatus = await applicationStatus(db, i.application_id);
       }
