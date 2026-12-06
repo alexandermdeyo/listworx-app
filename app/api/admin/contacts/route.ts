@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { requireAdminRequest } from '@/lib/server/require-admin';
+import { extractRatings } from '@/lib/call-tracker';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const LIST_COLUMNS = 'id, business_name, trade, contact_person, phone, email, city, already_invited, handling_status, last_touch_at, contractor_profile_id, contractor_application_id';
+const LIST_COLUMNS = 'id, business_name, trade, contact_person, phone, email, city, already_invited, handling_status, last_touch_at, contractor_profile_id, contractor_application_id, notes';
 
 /** GET ?q=&trade=&city=&invited=&status=&page= -> contacts page + filter options. */
 export async function GET(request: NextRequest) {
@@ -39,7 +40,8 @@ export async function GET(request: NextRequest) {
     const uniq = (k: string) => Array.from(new Set(all.map((r) => r[k] ?? '(blank)'))).sort();
     options = { trade: uniq('trade'), city: uniq('city'), invited: uniq('already_invited') };
   }
-  return NextResponse.json({ contacts: data, total: count ?? 0, page, size, options });
+  const contacts = ((data || []) as any[]).map(({ notes, ...c }) => ({ ...c, ratings: extractRatings(notes) }));
+  return NextResponse.json({ contacts, total: count ?? 0, page, size, options });
 }
 
 /**

@@ -78,4 +78,15 @@ test('rating line comes straight from the notes, with the source and "about" kep
   assert.deepEqual(extractRatings('Rating 5.0 (8 reviews)'), [{ rating: '5.0', count: '8', source: null }]);
   assert.deepEqual(extractRatings('Google about 5.0 from 194 reviews, Angi 4.9 from 93 reviews, HomeAdvisor 4.8 from 98 reviews').map((r) => r.source), ['Google', 'Angi', 'HomeAdvisor']);
   assert.deepEqual(extractRatings('Owner is Chris. No reviews found.'), []);
+  assert.deepEqual(extractRatings('Rating 5, 7 reviews'), [{ rating: '5', count: '7', source: null }]);
+  assert.deepEqual(extractRatings('Instagram graphic claims 4.9 stars, 1,000+ Google reviews'), [{ rating: '4.9', count: '1,000+', source: 'Google' }]);
+  assert.deepEqual(extractRatings('Reviews 2026-12-02: Google 4.8 stars (6,800+ reviews, national brand)'), [{ rating: '4.8', count: '6,800+', source: 'Google' }]);
+  assert.deepEqual(extractRatings('4.9 Google rating claimed on site'), [{ rating: '4.9', count: null, source: 'Google' }]);
+  assert.deepEqual(extractRatings('Google approximately 5.0 stars from roughly 217 to 269 ratings'), [{ rating: '5.0', count: 'roughly 217 to 269', source: 'Google' }]);
+  assert.deepEqual(extractRatings('Setmore booking page shows 5/5 across 18 reviews'), [{ rating: '5', count: '18', source: 'Setmore' }]);
+  assert.deepEqual(extractRatings("Site claims 5-star average rating. 'Hundreds of 5-star reviews' claimed. Yelp has at least 5 positive reviews."), []);
+  assert.deepEqual(extractRatings('Started 2026-12-02. Rated A+ by BBB.'), []);
+  assert.deepEqual(extractRatings('Reviews strong: site claims 5.0 across 1,000+, Birdeye 4.9 across 24. Angi 5.0, Facebook page'), [{ rating: '5.0', count: '1,000+', source: null }, { rating: '4.9', count: '24', source: 'Birdeye' }, { rating: '5.0', count: null, source: 'Angi' }]);
+  assert.deepEqual(extractRatings('Reviews: 5.0 from 108 reviews. Google shows 5.0 stars across 108 reviews.'), [{ rating: '5.0', count: '108', source: 'Google' }]);
+  assert.deepEqual(extractRatings('54 years of experience, rated 4.8 on Angi, residential'), [{ rating: '4.8', count: null, source: 'Angi' }]);
 });

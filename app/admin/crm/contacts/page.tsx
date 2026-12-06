@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { authFetch } from '@/lib/auth-fetch';
-import { CONTACT_COLUMNS, HANDLING_STATUSES, csvRowsToContacts, handlingLabel, outcomeLabel, parseCsv, telHref } from '@/lib/call-tracker';
+import RatingChips from '@/components/admin/RatingChips';
+import type { RatingFact } from '@/lib/call-tracker';
+import { CONTACT_COLUMNS, HANDLING_STATUSES, csvRowsToContacts, extractRatings, handlingLabel, outcomeLabel, parseCsv, telHref } from '@/lib/call-tracker';
 
-type Row = { id: string; business_name: string; trade: string | null; contact_person: string | null; phone: string | null; email: string | null; city: string | null; already_invited: string | null; handling_status: string; last_touch_at: string | null };
+type Row = { id: string; business_name: string; trade: string | null; contact_person: string | null; phone: string | null; email: string | null; city: string | null; already_invited: string | null; handling_status: string; last_touch_at: string | null; ratings?: RatingFact[] };
 const input = 'rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-[16px] text-white';
 const btn = 'rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40';
 
@@ -67,6 +69,24 @@ function Importer({ onDone, startOpen }: { onDone: () => void; startOpen: boolea
   );
 }
 
+function ReviewsBox({ notes }: { notes: string | null }) {
+  const [all, setAll] = useState(false);
+  const ratings = extractRatings(notes);
+  return (
+    <div className="rounded-xl border border-amber-400/30 bg-zinc-800 p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Reviews and research</p>
+      <RatingChips ratings={ratings} className="mt-2" />
+      {!ratings.length && notes && <p className="mt-1 text-xs text-zinc-400">No star rating with a number in the notes. Read them below.</p>}
+      {notes ? (
+        <>
+          <p className={`mt-2 whitespace-pre-wrap break-words text-zinc-100 ${all ? '' : 'line-clamp-6'}`}>{notes}</p>
+          {notes.length > 400 && <button className="mt-1 text-sm font-semibold text-[#F06000]" onClick={() => setAll(!all)}>{all ? 'Show less' : 'Show all notes'}</button>}
+        </>
+      ) : <p className="mt-1 text-zinc-500">No research notes in the sheet for this contractor.</p>}
+    </div>
+  );
+}
+
 function Detail({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
   const [data, setData] = useState<any>(null);
   const [notes, setNotes] = useState('');
@@ -91,6 +111,7 @@ function Detail({ id, onClose, onChanged }: { id: string; onClose: () => void; o
         {c && (
           <div className="space-y-4 text-sm">
             {c.phone && <a href={telHref(c.phone)} className="block rounded-xl bg-green-600 py-3 text-center text-lg font-bold text-white">Call {c.phone}</a>}
+            <ReviewsBox notes={c.notes} />
             <div className="rounded-xl bg-zinc-800 p-3">
               <p className="text-xs font-bold uppercase tracking-wide text-zinc-400">How I'm handling him</p>
               <select className={`${input} mt-2 w-full`} value={c.handling_status} onChange={(e) => patch({ handling_status: e.target.value })}>
@@ -110,7 +131,7 @@ function Detail({ id, onClose, onChanged }: { id: string; onClose: () => void; o
             </div>
             {data.application && <p className="rounded-lg bg-zinc-800 p-3 text-zinc-200">Application: {data.application.applicationStatus} · License: {data.application.license} · Insurance: {data.application.insurance}</p>}
             <dl className="divide-y divide-zinc-800 rounded-xl border border-zinc-800">
-              {Object.entries(CONTACT_COLUMNS).map(([label, field]) => (
+              {Object.entries(CONTACT_COLUMNS).filter(([, field]) => field !== 'notes').map(([label, field]) => (
                 <div key={field} className="grid grid-cols-3 gap-2 px-3 py-2">
                   <dt className="text-zinc-400">{label}</dt>
                   <dd className="col-span-2 whitespace-pre-wrap break-words text-zinc-100">
@@ -196,6 +217,7 @@ function ContactsPageInner() {
                 <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300">{handlingLabel(r.handling_status)}</span>
               </div>
               <p className="text-sm text-zinc-400">{[r.trade, r.city, r.contact_person, r.phone].filter(Boolean).join(' · ')}{r.already_invited ? ` · Invited: ${r.already_invited}` : ''}</p>
+              <RatingChips ratings={r.ratings || []} className="mt-1.5" />
             </button>
           ))}
           {!rows.length && !error && <p className="px-4 py-6 text-zinc-400">No contractors yet. Import the sheet above.</p>}
