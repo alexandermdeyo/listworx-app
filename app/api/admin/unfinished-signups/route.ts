@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   if (!(await requireAdminRequest(request))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const db = createSupabaseAdminClient();
   const [users, apps, profiles] = await Promise.all([
-    db.from('users').select('id, role, name, email, phone, created_at').ilike('role', 'contractor'),
+    db.from('users').select('id, role, name, email, phone, created_at').in('role', ['CONTRACTOR']),
     db.from('contractor_applications').select('email'),
     db.from('contractor_profiles').select('user_id'),
   ]);
