@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CalendarClock, Check, Mail, Phone, Plus, X } from 'lucide-react';
 import { authFetch } from '@/lib/auth-fetch';
+import RatingChips from '@/components/admin/RatingChips';
 import { OUTCOMES, callProgress, extractRatings, nextUp, outcomeLabel, telHref } from '@/lib/call-tracker';
 
 type Item = {
@@ -140,15 +141,7 @@ function CallCard({ item, isNext, onChanged }: { item: Item; isNext: boolean; on
           <h3 className="text-lg font-bold leading-tight text-white">{item.company}</h3>
           <p className="text-sm text-zinc-400">{[item.town, item.trade].filter(Boolean).join(' · ')}</p>
           {item.contact_person && <p className="text-sm text-zinc-200">{item.contact_person}</p>}
-          {extractRatings(item.research?.notes).length > 0 && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {extractRatings(item.research?.notes).map((r) => (
-                <span key={`${r.source}-${r.count}`} className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
-                  <span aria-hidden="true">★</span> {r.rating} · {r.count} {r.source ? `${r.source} ` : ''}reviews
-                </span>
-              ))}
-            </div>
-          )}
+          <RatingChips ratings={extractRatings(item.research?.notes)} className="mt-1.5" />
         </div>
         {item.outcome && <span className="shrink-0 rounded-full bg-zinc-700 px-2 py-1 text-xs font-semibold text-white">{outcomeLabel(item.outcome)}{item.outcome === 'call_back' && item.callback_date ? ` · ${item.callback_date}` : ''}</span>}
       </div>

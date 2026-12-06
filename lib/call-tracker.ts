@@ -138,27 +138,57 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-export type RatingFact = { rating: string; count: string; source: string | null };
+export type RatingFact = { rating: string; count: string | null; source: string | null };
+
+const RATING_SOURCES = /(Google|Yelp|Angi|HomeAdvisor|Thumbtack|BBB|Facebook|Houzz|Nextdoor|Birdeye|Setmore)/i;
 
 /**
  * Pulls ratings and review counts out of research notes, as written there
- * ("4.9 stars, 1,739 Google reviews", "Rating 5.0 (8 reviews)", "5.0 from 6 Angi reviews").
- * Up to three, one per source. Nothing is computed or rounded: the numbers are the note's own.
+ * ("4.9 stars, 1,739 Google reviews", "Rating 5, 7 reviews", "4.8 stars (6,800+ reviews)",
+ * "5.0 Google rating per website"). Up to three, one per source. Nothing is computed or rounded:
+ * the numbers and their qualifiers ("about", "+", "217 to 269") are the note's own. A count is
+ * left out when the note gives none. Loose claims like "5-star testimonials" are skipped.
  */
 export function extractRatings(notes: string | null | undefined): RatingFact[] {
   if (!notes) return [];
-  const re = /([1-5]\.\d{1,2})\s*(?:-?\s*stars?|\/5)?[^.;]{0,40}?(\d[\d,]*)\s*(Google|Yelp|Angi|HomeAdvisor|Thumbtack|BBB|Facebook|Houzz|Nextdoor)?\s*(?:customer\s+|verified\s+)?reviews/gi;
   const out: RatingFact[] = [];
   const seen = new Set<string>();
-  for (const m of notes.matchAll(re)) {
-    const before = notes.slice(Math.max(0, (m.index ?? 0) - 25), m.index ?? 0);
-    const sourceRe = /(Google|Yelp|Angi|HomeAdvisor|Thumbtack|BBB|Facebook|Houzz|Nextdoor)/i;
-    const source = m[3] || sourceRe.exec(m[0])?.[1] || sourceRe.exec(before)?.[1] || null;
-    const about = /\babout\s+$/i.test(m[0].slice(0, m[0].lastIndexOf(m[2])));
-    const key = (source || '').toLowerCase();
-    if (seen.has(key)) continue;
+  const num = /(?<![\d.,/$-])([1-5](?:\.\d{1,2})?)(?!\d|,\d|\.\d|-\s*star)/g;
+  let skipUntil = -1;
+  for (const m of notes.matchAll(num)) {
+    const at = m.index ?? 0;
+    if (at < skipUntil) continue;
+    const rating = m[1];
+    const rest = notes.slice(at + rating.length);
+    const after = rest.slice(0, 70).split(/;|\n|\.\s|\)\s*[,;]/)[0];
+    const beforeAll = notes.slice(Math.max(0, at - 30), at);
+    const before = beforeAll.split(/;|\n|\.\s/).pop() || '';
+    const starish = /^\s*(?:\/\s*5\b|out of 5\b|stars?\b|(?:\w+\s+)?(?:star\s+)?rating\b)/i.test(after);
+    const ratingWord = /\b(?:rated|rating[s]?)\s*(?:of|is|:)?\s*(?:about\s+|approximately\s+)?$/i.test(before);
+    const sourceLead = new RegExp(`${RATING_SOURCES.source}\\s+(?:about\\s+|approximately\\s+)?$`, 'i').test(before) || (RATING_SOURCES.test(before.slice(-22)) && /^\s+(?:from|across|with|stars?|rating)\b/i.test(after));
+    const decimal = rating.includes('.');
+    if (!(starish || ratingWord || (decimal && sourceLead) || (decimal && /^\s+(?:from|across|with)\s.*\breviews?\b/i.test(after)) || (decimal && /^\s+(?:from|across)\s+(?:about\s+|roughly\s+)?\d/i.test(after) && /\breviews?\b/i.test(notes.slice(Math.max(0, at - 60), at))))) continue;
+    if (!sourceLead && !/\b(stars?|reviews?|ratings?|rating|rated)\b|\/\s*5|out of 5/i.test(notes.slice(Math.max(0, at - 60), at) + rating + after)) continue;
+    const cm = /(?:(about|approximately|roughly|over|at least|nearly)\s+)?(\d[\d,]*(?:\s+to\s+\d[\d,]*)?)(\+|\s+plus)?\s+(?:[A-Za-z-]+\s+){0,2}?(?:reviews?|ratings)\b/i.exec(after.replace(/^\s*(?:\/\s*5|out of 5)/i, (x) => ' '.repeat(x.length)));
+    const cm2 = cm ? null : /^\s*(?:stars?\s+)?(?:from|across)\s+(?:(about|approximately|roughly|over|nearly)\s+)?(\d[\d,]*(?:\s+to\s+\d[\d,]*)?)(\+)?(?![\d.])/i.exec(after);
+    let count: string | null = null;
+    if (cm2) {
+      count = `${cm2[1] ? `${cm2[1].toLowerCase()} ` : ''}${cm2[2]}${cm2[3] ? '+' : ''}`;
+      skipUntil = at + rating.length + cm2[0].length;
+    } else if (cm) {
+      count = `${cm[1] ? `${cm[1].toLowerCase()} ` : ''}${cm[2]}${cm[3] ? '+' : ''}`;
+      skipUntil = at + rating.length + cm.index + cm[0].length;
+    }
+    const leading = new RegExp(`${RATING_SOURCES.source}\\s+(?:about\\s+|approximately\\s+)?$`, 'i').exec(before)?.[1];
+    const source = leading || RATING_SOURCES.exec(after.slice(0, cm2 ? cm2[0].length : cm ? cm.index + cm[0].length : 40))?.[1] || RATING_SOURCES.exec(before)?.[1] || null;
+    const norm = source ? source[0].toUpperCase() + source.slice(1).toLowerCase() : null;
+    const fixed = norm === 'Bbb' ? 'BBB' : norm === 'Homeadvisor' ? 'HomeAdvisor' : norm;
+    const key = (fixed || '').toLowerCase();
+    if (seen.has(key) || (!fixed && !count && out.length)) continue;
+    const same = out.find((f) => f.rating === rating && f.count === count && count !== null);
+    if (same) { if (!same.source && fixed && !seen.has(key)) { seen.delete(''); same.source = fixed; seen.add(key); } continue; }
     seen.add(key);
-    out.push({ rating: m[1], count: about ? `about ${m[2]}` : m[2], source });
+    out.push({ rating, count, source: fixed });
     if (out.length === 3) break;
   }
   return out;

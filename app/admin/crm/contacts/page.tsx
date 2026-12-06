@@ -5,13 +5,15 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { authFetch } from '@/lib/auth-fetch';
-import { CONTACT_COLUMNS, HANDLING_STATUSES, csvRowsToContacts, handlingLabel, outcomeLabel, parseCsv, telHref } from '@/lib/call-tracker';
+import RatingChips from '@/components/admin/RatingChips';
+import type { RatingFact } from '@/lib/call-tracker';
+import { CONTACT_COLUMNS, HANDLING_STATUSES, csvRowsToContacts, extractRatings, handlingLabel, outcomeLabel, parseCsv, telHref } from '@/lib/call-tracker';
 
-type Row = { id: string; business_name: string; trade: string | null; contact_person: string | null; phone: string | null; email: string | null; city: string | null; already_invited: string | null; handling_status: string; last_touch_at: string | null };
+type Row = { id: string; business_name: string; trade: string | null; contact_person: string | null; phone: string | null; email: string | null; city: string | null; already_invited: string | null; handling_status: string; last_touch_at: string | null; ratings?: RatingFact[] };
 const input = 'rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-[16px] text-white';
 const btn = 'rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40';
 
-function Importer({ onDone }: { onDone: () => void }) {
+function Importer({ onDone, startOpen }: { onDone: () => void; startOpen: boolean }) {
   const [contacts, setContacts] = useState<Record<string, string | null>[] | null>(null);
   const [preview, setPreview] = useState<any>(null);
   const [links, setLinks] = useState<Record<string, { profileId?: string; applicationId?: string }>>({});
@@ -24,10 +26,13 @@ function Importer({ onDone }: { onDone: () => void }) {
     return j;
   };
   return (
-    <details className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-      <summary className="cursor-pointer font-semibold text-white">Import the contractor sheet (CSV)</summary>
+    <details open={startOpen} className="rounded-2xl border border-[#F06000]/60 bg-zinc-900 p-4">
+      <summary className="cursor-pointer text-base font-bold text-white">Import the contractor sheet (CSV)</summary>
       <div className="mt-3 space-y-3 text-sm text-zinc-300">
-        <input type="file" accept=".csv,text/csv" onChange={async (e) => {
+        <p>Step 1: choose the file. Step 2: check the matches. Step 3: tap Import.</p>
+        <label className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#F06000] px-5 py-3 text-base font-bold text-white">
+          {contacts ? 'Choose a different file' : 'Choose the CSV file'}
+          <input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => {
           const f = e.target.files?.[0]; if (!f) return;
           setMsg(''); setPreview(null);
           const { contacts: c, missing } = csvRowsToContacts(parseCsv(await f.text()));
@@ -35,6 +40,8 @@ function Importer({ onDone }: { onDone: () => void }) {
           setContacts(c);
           try { setBusy(true); const p = await post({ action: 'preview', contacts: c.map((x) => ({ business_name: x.business_name })) }); setPreview(p); } catch (err: any) { setMsg(err.message); } finally { setBusy(false); }
         }} />
+        </label>
+        {busy && !preview && <p>Reading the file…</p>}
         {preview && contacts && (
           <div className="space-y-2">
             <p><strong className="text-white">{contacts.length}</strong> rows in the file. {preview.alreadyImported ? <span className="text-amber-300">{preview.alreadyImported} contractors are already in the database; importing again would add copies.</span> : 'The database is empty, so every row will be added.'}</p>
@@ -50,7 +57,7 @@ function Importer({ onDone }: { onDone: () => void }) {
                 </label>
               );
             })}
-            <button className={`${btn} bg-[#F06000] text-white`} disabled={busy} onClick={async () => {
+            <button className="w-full rounded-xl bg-[#F06000] px-5 py-3 text-base font-bold text-white disabled:opacity-40" disabled={busy} onClick={async () => {
               setBusy(true); setMsg('');
               try { const r = await post({ action: 'import', contacts, links }); setMsg(`Imported ${r.inserted} of ${contacts.length} rows.${r.linkedCalls ? ` Linked ${r.linkedCalls} call cards to their records.` : ''}`); onDone(); } catch (err: any) { setMsg(err.message); } finally { setBusy(false); }
             }}>{busy ? 'Importing…' : `Import ${contacts.length} rows`}</button>
@@ -59,6 +66,24 @@ function Importer({ onDone }: { onDone: () => void }) {
         {msg && <p className="text-white">{msg}</p>}
       </div>
     </details>
+  );
+}
+
+function ReviewsBox({ notes }: { notes: string | null }) {
+  const [all, setAll] = useState(false);
+  const ratings = extractRatings(notes);
+  return (
+    <div className="rounded-xl border border-amber-400/30 bg-zinc-800 p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Reviews and research</p>
+      <RatingChips ratings={ratings} className="mt-2" />
+      {!ratings.length && notes && <p className="mt-1 text-xs text-zinc-400">No star rating with a number in the notes. Read them below.</p>}
+      {notes ? (
+        <>
+          <p className={`mt-2 whitespace-pre-wrap break-words text-zinc-100 ${all ? '' : 'line-clamp-6'}`}>{notes}</p>
+          {notes.length > 400 && <button className="mt-1 text-sm font-semibold text-[#F06000]" onClick={() => setAll(!all)}>{all ? 'Show less' : 'Show all notes'}</button>}
+        </>
+      ) : <p className="mt-1 text-zinc-500">No research notes in the sheet for this contractor.</p>}
+    </div>
   );
 }
 
@@ -86,6 +111,7 @@ function Detail({ id, onClose, onChanged }: { id: string; onClose: () => void; o
         {c && (
           <div className="space-y-4 text-sm">
             {c.phone && <a href={telHref(c.phone)} className="block rounded-xl bg-green-600 py-3 text-center text-lg font-bold text-white">Call {c.phone}</a>}
+            <ReviewsBox notes={c.notes} />
             <div className="rounded-xl bg-zinc-800 p-3">
               <p className="text-xs font-bold uppercase tracking-wide text-zinc-400">How I'm handling him</p>
               <select className={`${input} mt-2 w-full`} value={c.handling_status} onChange={(e) => patch({ handling_status: e.target.value })}>
@@ -105,7 +131,7 @@ function Detail({ id, onClose, onChanged }: { id: string; onClose: () => void; o
             </div>
             {data.application && <p className="rounded-lg bg-zinc-800 p-3 text-zinc-200">Application: {data.application.applicationStatus} · License: {data.application.license} · Insurance: {data.application.insurance}</p>}
             <dl className="divide-y divide-zinc-800 rounded-xl border border-zinc-800">
-              {Object.entries(CONTACT_COLUMNS).map(([label, field]) => (
+              {Object.entries(CONTACT_COLUMNS).filter(([, field]) => field !== 'notes').map(([label, field]) => (
                 <div key={field} className="grid grid-cols-3 gap-2 px-3 py-2">
                   <dt className="text-zinc-400">{label}</dt>
                   <dd className="col-span-2 whitespace-pre-wrap break-words text-zinc-100">
@@ -174,7 +200,7 @@ function ContactsPageInner() {
       </header>
       <main className="mx-auto max-w-5xl space-y-4 px-4 py-4">
         {error && <p className="text-red-400">{error}</p>}
-        <Importer onDone={() => load(true)} />
+        <Importer onDone={() => load(true)} startOpen={total === 0 && !q && !Object.values(f).some(Boolean)} />
         <div className="grid gap-2 sm:grid-cols-5">
           <input className={`${input} sm:col-span-5`} placeholder="Search business, person, phone or email" value={q} onChange={(e) => { setPage(0); setQ(e.target.value); }} />
           {select('trade', 'Trade', options.trade.map((v) => ({ value: v, label: v })))}
@@ -191,6 +217,7 @@ function ContactsPageInner() {
                 <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300">{handlingLabel(r.handling_status)}</span>
               </div>
               <p className="text-sm text-zinc-400">{[r.trade, r.city, r.contact_person, r.phone].filter(Boolean).join(' · ')}{r.already_invited ? ` · Invited: ${r.already_invited}` : ''}</p>
+              <RatingChips ratings={r.ratings || []} className="mt-1.5" />
             </button>
           ))}
           {!rows.length && !error && <p className="px-4 py-6 text-zinc-400">No contractors yet. Import the sheet above.</p>}
