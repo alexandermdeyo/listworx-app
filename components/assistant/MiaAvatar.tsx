@@ -29,3 +29,12 @@ export function MiaWordmark({ subtitle }: { subtitle: string }) {
     </div>
   );
 }
+
+/** Small MIA mark for navigation menus (takes the same className prop as the menu icons). */
+export function MiaNavIcon({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`inline-flex items-center justify-center ${className || ''}`}>
+      <MiaAvatar size={20} />
+    </span>
+  );
+}
