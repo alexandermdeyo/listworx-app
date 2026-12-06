@@ -17,3 +17,10 @@ test('lists contractor logins with no application and no profile, newest first',
   const out = findUnfinishedSignups(users, ['b@x.com '], ['c']);
   assert.deepEqual(out.map((x) => x.id), ['f', 'a']);
 });
+
+import { readFileSync } from 'node:fs';
+test('route filters role with an exact match (role is a database enum; ilike fails on enums)', () => {
+  const src = readFileSync('app/api/admin/unfinished-signups/route.ts', 'utf8');
+  assert.ok(!src.includes(".ilike('role'"));
+  assert.ok(src.includes(".in('role', ['CONTRACTOR'])"));
+});
