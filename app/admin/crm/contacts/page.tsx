@@ -11,7 +11,7 @@ type Row = { id: string; business_name: string; trade: string | null; contact_pe
 const input = 'rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-[16px] text-white';
 const btn = 'rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40';
 
-function Importer({ onDone }: { onDone: () => void }) {
+function Importer({ onDone, startOpen }: { onDone: () => void; startOpen: boolean }) {
   const [contacts, setContacts] = useState<Record<string, string | null>[] | null>(null);
   const [preview, setPreview] = useState<any>(null);
   const [links, setLinks] = useState<Record<string, { profileId?: string; applicationId?: string }>>({});
@@ -24,10 +24,13 @@ function Importer({ onDone }: { onDone: () => void }) {
     return j;
   };
   return (
-    <details className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-      <summary className="cursor-pointer font-semibold text-white">Import the contractor sheet (CSV)</summary>
+    <details open={startOpen} className="rounded-2xl border border-[#F06000]/60 bg-zinc-900 p-4">
+      <summary className="cursor-pointer text-base font-bold text-white">Import the contractor sheet (CSV)</summary>
       <div className="mt-3 space-y-3 text-sm text-zinc-300">
-        <input type="file" accept=".csv,text/csv" onChange={async (e) => {
+        <p>Step 1: choose the file. Step 2: check the matches. Step 3: tap Import.</p>
+        <label className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#F06000] px-5 py-3 text-base font-bold text-white">
+          {contacts ? 'Choose a different file' : 'Choose the CSV file'}
+          <input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => {
           const f = e.target.files?.[0]; if (!f) return;
           setMsg(''); setPreview(null);
           const { contacts: c, missing } = csvRowsToContacts(parseCsv(await f.text()));
@@ -35,6 +38,8 @@ function Importer({ onDone }: { onDone: () => void }) {
           setContacts(c);
           try { setBusy(true); const p = await post({ action: 'preview', contacts: c.map((x) => ({ business_name: x.business_name })) }); setPreview(p); } catch (err: any) { setMsg(err.message); } finally { setBusy(false); }
         }} />
+        </label>
+        {busy && !preview && <p>Reading the file…</p>}
         {preview && contacts && (
           <div className="space-y-2">
             <p><strong className="text-white">{contacts.length}</strong> rows in the file. {preview.alreadyImported ? <span className="text-amber-300">{preview.alreadyImported} contractors are already in the database; importing again would add copies.</span> : 'The database is empty, so every row will be added.'}</p>
@@ -50,7 +55,7 @@ function Importer({ onDone }: { onDone: () => void }) {
                 </label>
               );
             })}
-            <button className={`${btn} bg-[#F06000] text-white`} disabled={busy} onClick={async () => {
+            <button className="w-full rounded-xl bg-[#F06000] px-5 py-3 text-base font-bold text-white disabled:opacity-40" disabled={busy} onClick={async () => {
               setBusy(true); setMsg('');
               try { const r = await post({ action: 'import', contacts, links }); setMsg(`Imported ${r.inserted} of ${contacts.length} rows.${r.linkedCalls ? ` Linked ${r.linkedCalls} call cards to their records.` : ''}`); onDone(); } catch (err: any) { setMsg(err.message); } finally { setBusy(false); }
             }}>{busy ? 'Importing…' : `Import ${contacts.length} rows`}</button>
@@ -174,7 +179,7 @@ function ContactsPageInner() {
       </header>
       <main className="mx-auto max-w-5xl space-y-4 px-4 py-4">
         {error && <p className="text-red-400">{error}</p>}
-        <Importer onDone={() => load(true)} />
+        <Importer onDone={() => load(true)} startOpen={total === 0 && !q && !Object.values(f).some(Boolean)} />
         <div className="grid gap-2 sm:grid-cols-5">
           <input className={`${input} sm:col-span-5`} placeholder="Search business, person, phone or email" value={q} onChange={(e) => { setPage(0); setQ(e.target.value); }} />
           {select('trade', 'Trade', options.trade.map((v) => ({ value: v, label: v })))}
