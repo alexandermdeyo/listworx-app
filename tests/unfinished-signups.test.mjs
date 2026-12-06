@@ -24,3 +24,10 @@ test('route filters role with an exact match (role is a database enum; ilike fai
   assert.ok(!src.includes(".ilike('role'"));
   assert.ok(src.includes(".in('role', ['CONTRACTOR'])"));
 });
+
+import { findIdleRequesters } from '../lib/unfinished-signups.ts';
+test('idle requesters: homeowners, realtors and property managers with no request or listing', () => {
+  const users = [u('h1', 'HOMEOWNER', 'h1@x.com', '2026-11-01T00:00:00Z'), u('h2', 'HOMEOWNER', 'h2@x.com'), u('r1', 'REALTOR', 'r1@x.com'), u('p1', 'PROPERTY_MANAGER', 'p1@x.com', '2026-12-04T00:00:00Z'), u('c1', 'CONTRACTOR', 'c1@x.com')];
+  const out = findIdleRequesters(users, ['H2@x.com'], ['r1']);
+  assert.deepEqual(out.map((x) => x.id), ['p1', 'h1']);
+});
