@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { MiaNavIcon } from '@/components/assistant/MiaAvatar';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { Button } from '@/components/ui/button';
@@ -645,8 +646,8 @@ export default function ContractorDashboard() {
       : []),
     {
       id: 'assistant',
-      label: 'Assistant',
-      icon: Sparkles,
+      label: 'MIA',
+      icon: MiaNavIcon,
       onClick: () => router.push('/contractor-dashboard/assistant'),
     },
     {

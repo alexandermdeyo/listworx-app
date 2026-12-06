@@ -19,8 +19,9 @@ export default function AdminAssistantPage() {
       starters={STARTERS}
       backHref="/admin/crm"
       backLabel="Admin CRM"
-      intro="Drafts recruiting and partner outreach, follow-ups, ListWorx posts and replies, and answers business questions from the Playbook. It can look up live ListWorx data (read only). It never sends, posts or changes anything."
-      footnote="It won't make up member counts, results or prices: it leaves a blank for you to fill. For legal or tax questions it gives general information only."
+      subtitle="My IronClad Assistant · Admin"
+      intro="MIA drafts recruiting and partner outreach, follow-ups, ListWorx posts and replies, and answers business questions from the Playbook. She can look up live ListWorx data (read only). She never sends, posts or changes anything."
+      footnote="MIA won't make up member counts, results or prices: it leaves a blank for you to fill. For legal or tax questions she gives general information only."
       signedOutText="Admin sign-in required."
     />
   );

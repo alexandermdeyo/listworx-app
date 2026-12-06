@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const adminId = await requireAdminRequest(request);
   if (!adminId) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
-  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'The assistant is not set up yet: the Claude API key is missing.' }, { status: 503 });
+  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'MIA is not set up yet: the Claude API key is missing.' }, { status: 503 });
 
   const body = await request.json().catch(() => ({}));
   const messages = trimChat(Array.isArray(body?.messages) ? body.messages : []);
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       const detail = (await res.text()).slice(0, 500);
       console.error('[admin-assistant] Anthropic error', res.status, detail);
       const keyProblem = res.status === 401 || res.status === 403;
-      return NextResponse.json({ error: keyProblem ? 'The Claude API key on this site is not valid. Update ANTHROPIC_API_KEY in Netlify.' : 'The assistant could not answer just now. Please try again.' }, { status: 502 });
+      return NextResponse.json({ error: keyProblem ? 'The Claude API key on this site is not valid. Update ANTHROPIC_API_KEY in Netlify.' : 'MIA could not answer just now. Please try again.' }, { status: 502 });
     }
     const data = await res.json();
     model = data.model || MODEL;

@@ -84,3 +84,21 @@ test('admin data access is read only and leaves secrets out', () => {
   }
   assert.ok(!('admin_settings' in ADMIN_READABLE) && !('promo_partner_private' in ADMIN_READABLE));
 });
+
+test('MIA: named in all capitals, introduces herself, never claims to be a person', () => {
+  const p = buildAssistantSystemPrompt(profile, []);
+  assert.match(p, /You are MIA, the My IronClad Assistant inside the ListWorx contractor dashboard/);
+  assert.match(p, /Never claim to be Alex Deyo, a ListWorx employee or any human/);
+  const page = readFileSync('app/contractor-dashboard/assistant/page.tsx', 'utf8');
+  assert.ok(page.includes("I'm MIA, your My IronClad Assistant. I can draft emails, build posts from your job photos, and answer questions about running your business. Everything I write waits for your approval before it goes anywhere."));
+  const chat = readFileSync('components/assistant/AssistantChat.tsx', 'utf8');
+  for (const s of ['Drafted by MIA', 'MIA is working on it', 'Ask MIA', 'My IronClad Assistant']) assert.ok(chat.includes(s) || readFileSync('components/assistant/MiaAvatar.tsx', 'utf8').includes(s) || chat.includes("subtitle = 'My IronClad Assistant'"), s);
+  for (const f of ['components/assistant/AssistantChat.tsx', 'components/assistant/MiaAvatar.tsx', 'app/contractor-dashboard/assistant/page.tsx', 'app/admin/crm/assistant/page.tsx', 'lib/first-visit.ts']) {
+    const src = readFileSync(f, 'utf8');
+    assert.ok(!/\bMia\b/.test(src) && !src.includes('M.I.A.'), `${f}: MIA must be all capitals with no periods`);
+  }
+});
+
+test('MIA wordmark has no period after the name', () => {
+  assert.ok(!readFileSync('components/assistant/MiaAvatar.tsx', 'utf8').includes('MIA<span'), 'no punctuation after MIA');
+});

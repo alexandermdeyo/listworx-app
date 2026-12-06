@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import QuickNavCard from '@/components/admin/QuickNavCard';
+import { MiaNavIcon } from '@/components/assistant/MiaAvatar';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -192,7 +194,7 @@ export default function AdminCRMPage() {
 
   const adminNavItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/admin/crm' },
-    { id: 'assistant', label: 'Assistant', icon: Sparkles, href: '/admin/crm/assistant' },
+    { id: 'assistant', label: 'MIA', icon: MiaNavIcon, href: '/admin/crm/assistant' },
     { id: 'site-editor', label: 'Site Editor', icon: MonitorCog, href: '/admin/crm/site-editor' },
     { id: 'partners', label: 'Promo Partners', icon: Handshake, href: '/admin/crm/partners' },
     { id: 'partner-inquiries', label: 'Partner Inquiries', icon: Inbox, href: '/admin/crm/partner-inquiries' },
@@ -378,38 +380,21 @@ export default function AdminCRMPage() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-4">Quick Navigation</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { href: '/admin/crm/applications', icon: Clock, title: 'Applications', desc: 'Review pending contractor applications', badge: stats.pendingApplications > 0 ? `${stats.pendingApplications} pending` : null },
-              { href: '/admin/crm/assistant', icon: Sparkles, title: 'Assistant', desc: 'Draft outreach, follow-ups, posts and replies with AI', badge: null },
+              { href: '/admin/crm/applications', icon: Clock, title: 'Applications', image: '/images/admin-nav/applications.webp', desc: 'Review pending contractor applications', badge: stats.pendingApplications > 0 ? `${stats.pendingApplications} pending` : null },
+              { href: '/admin/crm/assistant', icon: Sparkles, title: 'MIA', mia: true, desc: 'My IronClad Assistant: outreach, follow-ups, posts, replies and live ListWorx lookups', badge: null },
               { href: '/admin/crm/signups', icon: UserPlus, title: 'Signed Up, No Application', desc: 'New contractor logins that never sent an application, for follow-up', badge: stats.unfinishedSignups > 0 ? `${stats.unfinishedSignups} outstanding` : null },
-              { href: '/admin/crm/job-requests', icon: FileText, title: 'Job Requests', desc: 'View requests, referrals, and update referral status', badge: stats.recentJobRequests > 0 ? `${stats.recentJobRequests} this week` : null },
-              { href: '/admin/crm/contractors', icon: Users, title: 'Contractors', desc: 'Manage status, performance, and email controls', badge: stats.pausedContractors > 0 ? `${stats.pausedContractors} paused` : null },
-              { href: '/admin/crm/realtors', icon: Briefcase, title: 'Requesters', desc: 'Manage homeowners, realtors, and property managers', badge: null },
-              { href: '/admin/crm/reviews', icon: Star, title: 'Reviews', desc: 'See client feedback and contractor ratings', badge: null },
-              { href: '/admin/crm/media', icon: Video, title: 'Media Library', desc: 'Manage YouTube videos, social content, and featured media', badge: null },
-              { href: '/admin/crm/partners', icon: Handshake, title: 'Promo Partners', desc: 'Logos for the homepage "trusted by local businesses" strip', badge: null },
-              { href: '/admin/crm/partner-inquiries', icon: Inbox, title: 'Partner Inquiries', desc: 'Supplier and brokerage partnership form submissions', badge: null },
-              { href: '/admin/crm/media-commissions', icon: Video, title: 'Media Commissions', desc: 'Monthly commission owed by media partners, for invoicing', badge: null },
-              { href: '/admin/crm/media-orders', icon: Video, title: 'Media Orders', desc: 'Paid ListWorx Media Services orders: confirm, reschedule, deliver, refund', badge: null },
-              { href: '/admin/crm/media-schedule', icon: Video, title: 'Media Schedule', desc: 'Available hours, blocked days, durations, and appointments', badge: null },
-              { href: '/admin/crm/social-posts', icon: Video, title: 'Social Posts', desc: 'Business Pro monthly social post requests', badge: null },
-            ].map(item => (
-              <Link key={item.title} href={item.href}>
-                <div className="rounded-lg border border-gray-200 bg-white p-5 hover:border-lw-rust/30 hover:shadow-md transition-all cursor-pointer group h-full shadow-sm">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="h-10 w-10 rounded-lg bg-lw-rust/5 flex items-center justify-center border border-lw-rust/10 group-hover:bg-lw-rust/10 transition-colors">
-                      <item.icon className="h-5 w-5 text-lw-rust" />
-                    </div>
-                    {item.badge && (
-                      <span className="text-xs px-2 py-0.5 rounded-full border font-medium bg-amber-50 text-amber-600 border-amber-200">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-semibold text-gray-900 mb-1">{item.title}</h3>
-                  <p className="text-xs text-gray-500 referraling-relaxed">{item.desc}</p>
-                </div>
-              </Link>
-            ))}
+              { href: '/admin/crm/job-requests', icon: FileText, title: 'Job Requests', image: '/images/admin-nav/job-requests.webp', desc: 'View requests, referrals, and update referral status', badge: stats.recentJobRequests > 0 ? `${stats.recentJobRequests} this week` : null },
+              { href: '/admin/crm/contractors', icon: Users, title: 'Contractors', image: '/images/admin-nav/contractors.webp', desc: 'Manage status, performance, and email controls', badge: stats.pausedContractors > 0 ? `${stats.pausedContractors} paused` : null },
+              { href: '/admin/crm/realtors', icon: Briefcase, title: 'Requesters', image: '/images/admin-nav/requesters.webp', desc: 'Manage homeowners, realtors, and property managers', badge: null },
+              { href: '/admin/crm/reviews', icon: Star, title: 'Reviews', image: '/images/admin-nav/reviews.webp', desc: 'See client feedback and contractor ratings', badge: null },
+              { href: '/admin/crm/media', icon: Video, title: 'Media Library', image: '/images/admin-nav/media-library.webp', desc: 'Manage YouTube videos, social content, and featured media', badge: null },
+              { href: '/admin/crm/partners', icon: Handshake, title: 'Promo Partners', image: '/images/admin-nav/promo-partners.webp', desc: 'Logos for the homepage "trusted by local businesses" strip', badge: null },
+              { href: '/admin/crm/partner-inquiries', icon: Inbox, title: 'Partner Inquiries', image: '/images/admin-nav/partner-inquiries.webp', desc: 'Supplier and brokerage partnership form submissions', badge: null },
+              { href: '/admin/crm/media-commissions', icon: Video, title: 'Media Commissions', image: '/images/admin-nav/media-commissions.webp', desc: 'Monthly commission owed by media partners, for invoicing', badge: null },
+              { href: '/admin/crm/media-orders', icon: Video, title: 'Media Orders', image: '/images/admin-nav/media-orders.webp', desc: 'Paid ListWorx Media Services orders: confirm, reschedule, deliver, refund', badge: null },
+              { href: '/admin/crm/media-schedule', icon: Video, title: 'Media Schedule', image: '/images/admin-nav/media-schedule.webp', desc: 'Available hours, blocked days, durations, and appointments', badge: null },
+              { href: '/admin/crm/social-posts', icon: Video, title: 'Social Posts', image: '/images/admin-nav/social-posts.webp', desc: 'Business Pro monthly social post requests', badge: null },
+            ].map((item: any) => <QuickNavCard key={item.title} {...item} />)}
           </div>
         </div>
       </div>
