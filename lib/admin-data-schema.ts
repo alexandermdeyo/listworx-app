@@ -2,6 +2,10 @@
 // storage paths, IP addresses, settings) are left out on purpose. Import-free for tests.
 
 export const ADMIN_READABLE: Record<string, string[]> = {
+  "contractor_contacts": ["id", "business_name", "trade", "contact_person", "role", "email", "phone", "city", "state", "website", "already_invited", "source", "notes", "contractor_profile_id", "contractor_application_id", "handling_status", "handling_notes", "last_touch_at", "created_at"],
+  "outreach_campaigns": ["id", "name", "subject", "body_template", "status", "created_by", "filters", "approved_at", "created_at"],
+  "outreach_messages": ["id", "campaign_id", "contact_id", "to_email", "to_name", "company", "status", "error", "sent_at", "created_at"],
+  "email_suppressions": ["email", "reason", "created_at"],
   "ai_usage_log": [
     "id",
     "contractor_id",

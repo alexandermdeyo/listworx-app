@@ -7,6 +7,8 @@ type SendEmailArgs = {
   replyTo?: string;
   /** Base64 file contents. Resend allows up to 40 MB per email in total. */
   attachments?: Array<{ filename: string; content: string }>;
+  /** Extra email headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>;
 };
 
 export async function sendEmail({
@@ -17,6 +19,7 @@ export async function sendEmail({
   from,
   replyTo,
   attachments,
+  headers,
 }: SendEmailArgs) {
   const apiKey = process.env.RESEND_API_KEY;
   const defaultFrom = process.env.RESEND_FROM_EMAIL;
@@ -45,6 +48,7 @@ export async function sendEmail({
       text,
       reply_to: replyTo,
       ...(attachments && attachments.length ? { attachments } : {}),
+      ...(headers ? { headers } : {}),
     }),
   });
 

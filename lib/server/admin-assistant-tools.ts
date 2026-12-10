@@ -1,8 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ADMIN_READABLE } from '@/lib/admin-data-schema';
+import { cleanFilters, createDraftCampaign, findRecipients } from '@/lib/server/outreach';
+import { TARGETABLE_STATUSES, unknownMergeFields } from '@/lib/outreach';
 
-// Read-only data tools for the admin Assistant. Every table and column is checked
-// against ADMIN_READABLE; nothing here can insert, update, delete, send or post.
+// Data tools for the admin Assistant. Reads are checked against ADMIN_READABLE.
+// The only write is draft_outreach_campaign, which saves a DRAFT: nothing is sent until
+// Alex reviews it on the Outreach page and presses Approve and send himself.
 
 const OPS = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'ilike', 'in', 'is_null', 'not_null'] as const;
 type Filter = { column: string; op: (typeof OPS)[number]; value?: unknown };
@@ -17,6 +20,19 @@ const filterSchema = {
   },
 };
 
+const outreachFilters = {
+  type: 'object',
+  description: 'Which Contractor Database contacts to email. Use exact trade and city values from contractor_contacts.',
+  properties: {
+    trades: { type: 'array', items: { type: 'string' } },
+    cities: { type: 'array', items: { type: 'string' } },
+    statuses: { type: 'array', items: { type: 'string', enum: [...TARGETABLE_STATUSES] }, description: 'handling_status values. Default not_contacted.' },
+    contact_ids: { type: 'array', items: { type: 'string' }, description: 'Specific contractor_contacts ids. Overrides trades, cities and statuses.' },
+    skipInvited: { type: 'boolean', description: 'Leave out contacts marked Already Invited. Default true.' },
+    skipEmailedBefore: { type: 'boolean', description: 'Leave out anyone an earlier campaign emailed. Default true.' },
+    limit: { type: 'integer', minimum: 1, maximum: 500, description: 'Most recipients. Default 50.' },
+  },
+};
 export const ADMIN_TOOLS = [
   {
     name: 'query_table',
@@ -39,7 +55,29 @@ export const ADMIN_TOOLS = [
     description: 'Count rows in one ListWorx table that match the filters (read only).',
     input_schema: { type: 'object', properties: { table: { type: 'string', enum: Object.keys(ADMIN_READABLE) }, filters: filterSchema }, required: ['table'] },
   },
+  {
+    name: 'count_outreach_recipients',
+    description: 'How many Contractor Database contacts an outreach campaign with these filters would email, and why others are left out (unsubscribed, members, already invited, already emailed). Nothing is saved.',
+    input_schema: { type: 'object', properties: { filters: outreachFilters }, required: [] },
+  },
+  {
+    name: 'draft_outreach_campaign',
+    description:
+      'Save an outreach email campaign as a DRAFT on the admin Outreach page. Nothing is sent: Alex reviews the recipients and the email there and approves the batch himself. Merge fields: {first_name}, {name}, {company}, {trade}, {city}. Do not add a sign-off, postal address or unsubscribe line: those are added automatically.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Short internal name, e.g. "Painters, Gallatin, Dec"' },
+        subject: { type: 'string' },
+        body: { type: 'string', description: 'Plain text. Blank line between paragraphs.' },
+        filters: outreachFilters,
+      },
+      required: ['name', 'subject', 'body'],
+    },
+  },
 ];
+
+
 
 /** Table list for the system prompt. */
 export function adminSchemaSummary() {
@@ -67,6 +105,19 @@ function applyFilters(q: any, filters: Filter[]) {
 
 export async function runAdminTool(db: SupabaseClient<any>, name: string, input: any): Promise<string> {
   try {
+    if (name === 'count_outreach_recipients') {
+      const { recipients, skipped, matched } = await findRecipients(db, cleanFilters(input?.filters));
+      return JSON.stringify({ would_email: recipients.length, matched, left_out: skipped, sample: recipients.slice(0, 5).map((c) => c.business_name) });
+    }
+    if (name === 'draft_outreach_campaign') {
+      const subject = String(input?.subject || '').trim();
+      const body = String(input?.body || '').trim();
+      if (!subject || !body) throw new Error('A subject and a body are required.');
+      const unknown = unknownMergeFields(`${subject}\n${body}`);
+      if (unknown.length) throw new Error(`Unsupported merge fields: ${unknown.join(', ')}. Use {first_name}, {name}, {company}, {trade} or {city}.`);
+      const r = await createDraftCampaign(db, { name: String(input?.name || 'MIA draft').trim(), subject, body, filters: cleanFilters(input?.filters), createdBy: 'mia' });
+      return JSON.stringify({ saved_as_draft: true, campaign_id: r.id, recipients: r.recipients, left_out: r.skipped, review_at: '/admin/crm/outreach', note: 'Not sent. Alex must review and approve it on the Outreach page.' });
+    }
     const table = String(input?.table || '');
     const filters: Filter[] = Array.isArray(input?.filters) ? input.filters : [];
     const allowed = check(table, filters.map((f) => f.column));
