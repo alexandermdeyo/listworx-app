@@ -98,6 +98,17 @@ export function sortForContractor<T extends { is_featured?: boolean | null; trad
     );
 }
 
+/**
+ * Does this partner serve the contractor's area? A partner with no counties picked serves everywhere.
+ * A contractor with no counties on file sees every partner, so nobody ends up with an empty tab.
+ */
+export function servesContractorArea(partnerCountyIds: string[] | null | undefined, contractorCountyIds: string[]): boolean {
+  const mine = (partnerCountyIds || []).map(String);
+  if (!mine.length || !contractorCountyIds.length) return true;
+  const theirs = new Set(contractorCountyIds.map(String));
+  return mine.some((c) => theirs.has(c));
+}
+
 /** Click totals for a partner report: by month (YYYY-MM, Central time) and by placement. */
 export function summarizeClicks(rows: Array<{ placement: string; clicked_at: string; contractor_id?: string | null }>) {
   const byMonth: Record<string, number> = {};

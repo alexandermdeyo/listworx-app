@@ -5,9 +5,9 @@ import { isPartnerLive, normalizePartnerType as normalizeType } from '@/lib/part
 // Public: no contact details or member discount codes (those live in
 // promo_partner_private and are only shown to signed-in contractors).
 const PUBLIC_COLUMNS =
-  'id, name, logo_url, link_url, is_featured, display_order, partner_type, description, category, member_perk, trades, is_visible, starts_at, ends_at';
+  'id, name, logo_url, link_url, is_featured, display_order, partner_type, description, category, member_perk, trades, county_ids, is_visible, starts_at, ends_at';
 const ADMIN_COLUMNS =
-  'id, name, logo_url, link_url, is_visible, is_featured, display_order, partner_type, description, category, member_perk, trades, starts_at, ends_at, created_at, updated_at';
+  'id, name, logo_url, link_url, is_visible, is_featured, display_order, partner_type, description, category, member_perk, trades, county_ids, starts_at, ends_at, created_at, updated_at';
 
 const text = (v: unknown, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) || null : null);
 const dateOrNull = (v: unknown) => {
@@ -25,6 +25,7 @@ function detailFields(raw: Record<string, any>) {
   if ('category' in raw) out.category = text(raw.category, 80);
   if ('member_perk' in raw) out.member_perk = text(raw.member_perk, 200);
   if ('trades' in raw) out.trades = tradesList(raw.trades);
+  if ('county_ids' in raw) out.county_ids = Array.isArray(raw.county_ids) ? Array.from(new Set(raw.county_ids.map((c: unknown) => String(c).trim()).filter((c: string) => /^[\w-]{1,64}$/.test(c)))).slice(0, 200) : [];
   if ('starts_at' in raw) out.starts_at = dateOrNull(raw.starts_at);
   if ('ends_at' in raw) out.ends_at = dateOrNull(raw.ends_at);
   return out;

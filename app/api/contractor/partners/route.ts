@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { getToolboxViewer } from '@/lib/server/toolbox-access';
-import { isPartnerLive, sortForContractor } from '@/lib/partners/rules';
+import { isPartnerLive, servesContractorArea, sortForContractor } from '@/lib/partners/rules';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,20 +16,24 @@ export async function GET(request: NextRequest) {
   const db = createSupabaseAdminClient();
 
   let trades: string[] = [];
+  let countyIds: string[] = [];
   let active = viewer.isAdmin;
   if (viewer.contractorId) {
-    const [{ data: cats }, { data: profile }] = await Promise.all([
+    const [{ data: cats }, { data: profile }, { data: counties }] = await Promise.all([
       db.from('contractor_categories').select('categories(name)').eq('contractor_id', viewer.contractorId),
       db.from('contractor_profiles').select('partner_status, archived').eq('id', viewer.contractorId).maybeSingle(),
+      db.from('contractor_counties').select('county_id').eq('contractor_id', viewer.contractorId),
     ]);
+    countyIds = (counties || []).map((r: any) => String(r.county_id));
     trades = (cats || []).map((r: any) => (Array.isArray(r.categories) ? r.categories[0]?.name : r.categories?.name)).filter(Boolean);
     active = active || (profile?.partner_status === 'active' && profile?.archived !== true);
   }
 
   const { data } = await db
     .from('promo_partners')
-    .select('id, name, logo_url, link_url, is_visible, is_featured, display_order, partner_type, description, category, member_perk, trades, starts_at, ends_at');
-  const live = (data || []).filter((p: any) => isPartnerLive(p));
+    .select('id, name, logo_url, link_url, is_visible, is_featured, display_order, partner_type, description, category, member_perk, trades, county_ids, starts_at, ends_at');
+  // Only partners that serve this contractor's counties (partners with no counties serve everywhere).
+  const live = (data || []).filter((p: any) => isPartnerLive(p) && servesContractorArea(p.county_ids, countyIds));
   const codes = new Map<string, string>();
   if (active && live.length) {
     const { data: priv } = await db.from('promo_partner_private').select('partner_id, perk_code').in('partner_id', live.map((p: any) => p.id));

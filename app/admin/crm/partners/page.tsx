@@ -52,6 +52,7 @@ interface PromoPartner {
   category: string | null;
   member_perk: string | null;
   trades: string[];
+  county_ids?: string[];
   starts_at: string | null;
   ends_at: string | null;
   perk_code: string;
@@ -80,6 +81,7 @@ const EMPTY_FORM = {
   member_perk: '',
   perk_code: '',
   trades: [] as string[],
+  county_ids: [] as string[],
   starts_at: '',
   ends_at: '',
   contact_name: '',
@@ -103,6 +105,8 @@ export default function AdminPartnersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [tradeOptions, setTradeOptions] = useState<string[]>([]);
+  const [countyOptions, setCountyOptions] = useState<Array<{ id: string; name: string; state_code: string }>>([]);
+  const [countySearch, setCountySearch] = useState('');
   const [openLogins, setOpenLogins] = useState<string | null>(null);
 
   useEffect(() => {
@@ -111,6 +115,13 @@ export default function AdminPartnersPage() {
       .select('name')
       .order('name')
       .then(({ data }) => setTradeOptions((data || []).map((c: any) => c.name).filter(Boolean)));
+    supabase
+      .from('counties')
+      .select('id, name, state_code')
+      .eq('is_active', true)
+      .order('state_code')
+      .order('name')
+      .then(({ data }) => setCountyOptions((data || []).map((c: any) => ({ id: String(c.id), name: c.name, state_code: c.state_code }))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -198,6 +209,7 @@ export default function AdminPartnersPage() {
       member_perk: p.member_perk || '',
       perk_code: p.perk_code || '',
       trades: p.trades || [],
+      county_ids: p.county_ids || [],
       starts_at: toDateInput(p.starts_at),
       ends_at: toDateInput(p.ends_at),
       contact_name: p.contact_name || '',
@@ -237,6 +249,7 @@ export default function AdminPartnersPage() {
         member_perk: form.member_perk,
         perk_code: form.perk_code,
         trades: form.trades,
+        county_ids: form.county_ids,
         // Dates are whole days in Central time: start at the beginning, end at the end of the day.
         starts_at: form.starts_at ? `${form.starts_at}T00:00:00-06:00` : null,
         ends_at: form.ends_at ? `${form.ends_at}T23:59:59-06:00` : null,
@@ -556,6 +569,42 @@ export default function AdminPartnersPage() {
                   </div>
                 </div>
               )}
+
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-1.5 block">
+                  Counties they serve <span className="text-zinc-600 font-normal">(only contractors in these counties see them on their dashboard; leave empty to show everyone)</span>
+                </label>
+                {form.county_ids.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {form.county_ids.map((id) => {
+                      const c = countyOptions.find((x) => x.id === id);
+                      return (
+                        <button type="button" key={id} onClick={() => setForm((f) => ({ ...f, county_ids: f.county_ids.filter((x) => x !== id) }))} className="rounded-full border border-lw-rust bg-lw-rust px-2.5 py-1 text-xs text-white">
+                          {c ? `${c.name}, ${c.state_code}` : id} ×
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <input
+                  value={countySearch}
+                  onChange={(e) => setCountySearch(e.target.value)}
+                  placeholder="Type a county name, e.g. Sumner"
+                  className="w-full rounded-xl border border-lw-dark-border bg-lw-dark-surface px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-lw-rust"
+                />
+                {countySearch.trim() && (
+                  <div className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-lw-dark-border">
+                    {countyOptions
+                      .filter((c) => !form.county_ids.includes(c.id) && `${c.name} ${c.state_code}`.toLowerCase().includes(countySearch.trim().toLowerCase()))
+                      .slice(0, 30)
+                      .map((c) => (
+                        <button type="button" key={c.id} onClick={() => { setForm((f) => ({ ...f, county_ids: [...f.county_ids, c.id] })); setCountySearch(''); }} className="block w-full px-3 py-1.5 text-left text-sm text-zinc-200 hover:bg-lw-dark-surface">
+                          {c.name}, {c.state_code}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
 
               {/* Toggles */}
               <div className="flex flex-wrap gap-6 pt-1">
