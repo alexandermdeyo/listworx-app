@@ -121,7 +121,7 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
       : logo
         ? ['ListWorx member', 'listworx.co']
         : [company || (c.forClients ? 'Free checklist' : 'Contractor Toolbox'), company && !c.forClients ? 'Contractor Toolbox' : 'listworx.co'];
-    if (!first) right.splice(1);
+    if (!first) right.splice(0, right.length, brand.sharedBy ? `Shared by ${brand.sharedBy.name}` : right[0]);
     right.forEach((r, i) => {
       // Co-branded handouts: small "Shared with you by", then the realtor's name, bigger.
       const lead = brand.sharedBy ? i === 1 : i === 0;

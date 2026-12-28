@@ -158,7 +158,7 @@ export default function KevinCraigPage() {
               <Link href="/apply" className="kc-btn kc-btn-light">Join as a contractor</Link>
               <Link href="/realtors" className="kc-btn kc-btn-line">Join as a realtor</Link>
             </div>
-            <p className="mt-8 text-[16px] opacity-85">Member media discounts don’t apply to Kevin’s packages. Website hosting is billed monthly. Drone work happens only where it’s legally permitted and safe to fly.</p>
+            <p className="mt-8 text-[16px] opacity-85">Growth members save 5% and Business Pro members save 10%. Website hosting is billed monthly. Drone work happens only where it’s legally permitted and safe to fly.</p>
           </div>
           <div className="text-[#22201a]"><BookKevinForm /></div>
         </div>
