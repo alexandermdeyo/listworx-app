@@ -81,6 +81,33 @@ function SignupTable({ rows, showRole, draft }: { rows: Signup[]; showRole?: boo
   );
 }
 
+type PropertyUsers = { goal: number; investors: number; people: Array<{ id: string; name: string | null; email: string | null; rentals: number; flips: number; homeSales: number; last: string }> };
+
+/** How many people really use the free investor tools. The paid investor plan waits until this reaches the goal. */
+function InvestorCount() {
+  const [d, setD] = useState<PropertyUsers | null>(null);
+  useEffect(() => {
+    authFetch('/api/admin/property-tool-users').then((r) => (r.ok ? r.json() : null)).then(setD).catch(() => {});
+  }, []);
+  if (!d) return null;
+  return (
+    <section className="mb-10 rounded-xl border border-zinc-800 p-5">
+      <h2 className="text-lg font-bold text-white">Investors using the free tools: {d.investors} of {d.goal}</h2>
+      <p className="mt-1 text-sm text-zinc-400">People who saved at least one rental or flip. Your own saves don&apos;t count. At {d.goal}, it&apos;s time to build the paid investor plan.</p>
+      {d.people.length > 0 && (
+        <ul className="mt-3 divide-y divide-zinc-800 text-sm">
+          {d.people.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="text-white">{p.name || 'No name given'} <span className="break-all text-zinc-400">{p.email}</span></span>
+              <span className="text-zinc-300">{p.rentals} rentals, {p.flips} flips, {p.homeSales} home sales. Last used {fmt(p.last)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function UnfinishedSignupsPage() {
   const [contractors, setContractors] = useState<Signup[] | null>(null);
   const [requesters, setRequesters] = useState<Signup[] | null>(null);
@@ -97,6 +124,7 @@ export default function UnfinishedSignupsPage() {
   return (
     <AdminApiPage title="Signed up, nothing sent yet" description="People who created a login but stopped there. Follow up with them by email.">
       {error && <p className="text-red-400">{error}</p>}
+      <InvestorCount />
 
       {contractors && (
         <section className="mb-10">

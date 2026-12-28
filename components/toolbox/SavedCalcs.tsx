@@ -16,11 +16,14 @@ export default function SavedCalcs<T extends object>({
   value,
   onLoad,
   defaultName,
+  freeAccount,
 }: {
-  tool: 'labor-rate' | 'break-even' | 'job-profitability' | 'project-estimating' | 'cleaning-estimator';
+  tool: 'labor-rate' | 'break-even' | 'job-profitability' | 'project-estimating' | 'cleaning-estimator' | 'rental-property' | 'fix-and-flip' | 'home-sale';
   value: T;
   onLoad: (data: T) => void;
   defaultName?: string;
+  /** Free property tools: invite signed-out visitors to make a free account, and keep what they typed while they do. */
+  freeAccount?: 'investor' | 'homeowner';
 }) {
   const [saved, setSaved] = useState<Saved[] | null>(null);
   const [signedOut, setSignedOut] = useState(false);
@@ -41,6 +44,29 @@ export default function SavedCalcs<T extends object>({
   useEffect(() => {
     load();
   }, [load]);
+
+  // Back from signing up: put their numbers back on the page.
+  const draftKey = `lw-draft-${tool}`;
+  useEffect(() => {
+    if (!freeAccount) return;
+    try {
+      const draft = window.sessionStorage.getItem(draftKey);
+      if (draft) {
+        window.sessionStorage.removeItem(draftKey);
+        onLoad(JSON.parse(draft));
+      }
+    } catch {
+      // Storage blocked: they retype it.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const keepDraft = () => {
+    try {
+      window.sessionStorage.setItem(draftKey, JSON.stringify(value));
+    } catch {
+      // Same as above.
+    }
+  };
 
   const save = async (asNew: boolean) => {
     const n = (name || current?.name || defaultName || '').trim();
@@ -73,6 +99,21 @@ export default function SavedCalcs<T extends object>({
     if (current?.id === id) setCurrent(null);
     load();
   };
+
+  if (signedOut && freeAccount) {
+    const back = encodeURIComponent(`/tools/${tool}`);
+    return (
+      <div className="no-print flex flex-col gap-3 rounded-xl border border-lw-rust/40 bg-lw-rust/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-white/80">
+          <strong className="text-white">Save this property with a free account.</strong> Come back to it, change the numbers, and keep every one you look at in one place.
+        </p>
+        <span className="flex shrink-0 items-center gap-4 text-sm font-semibold">
+          <Link href={`/signup?for=${freeAccount}&redirect=${back}`} onClick={keepDraft} className="rounded-lg bg-lw-rust px-4 py-2.5 text-white hover:bg-lw-rust-hover">Create free account</Link>
+          <Link href={`/login?redirect=${back}`} onClick={keepDraft} className="text-white underline underline-offset-2 hover:text-lw-rust">Sign in</Link>
+        </span>
+      </div>
+    );
+  }
 
   if (signedOut) {
     return (
