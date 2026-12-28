@@ -8,9 +8,9 @@ import PropertyNextStep from '@/components/toolbox/PropertyNextStep';
 import ToolDocument, { DocRows, DocSection, type DocBrand } from '@/components/toolbox/ToolDocument';
 import { Card, Faqs, HowFigured, NumberField, Related, ResultPanel, Rows, StickyAnswer, ToolPage, inputClass, num } from '@/components/toolbox/ToolParts';
 import { money, pct } from '@/lib/toolbox/calculators';
-import { fixAndFlip, rentalProperty, sellerNet, type FlipInputs, type RentalInputs, type SellerInputs } from '@/lib/toolbox/property';
+import { fixAndFlip, maxOffer, meetsGoal, rentalProperty, sellerNet, type FlipInputs, type RentalInputs, type SellerInputs } from '@/lib/toolbox/property';
 
-type Unit = '$' | '%' | '';
+type Unit = '$' | '%' | 'sq ft' | '';
 type Field = [key: string, label: string, unit: Unit, help?: string];
 type Group = { title: string; sub?: string; fields: Field[] };
 type Answer = { label: string; value: string; line: string; warn?: boolean; rows: Array<[string, string]>; math: Array<[string, string]> };
@@ -26,11 +26,14 @@ const signed = (n: number) => (n < 0 ? `-${money(-n)}` : money(n));
 
 const RENTAL: Config = {
   title: 'Rental Property', accent: 'Calculator', docTitle: 'Rental Property Worksheet', next: 'investor',
-  intro: 'See what a rental puts in your pocket each month after the mortgage, taxes, insurance and repairs. Works for one unit or many.',
+  intro: 'See what a rental puts in your pocket each month after the loans, taxes, insurance and repairs, and check it against your own goals. Works for one unit or many.',
   empty: 'Enter the price and the monthly rent to see your cash flow.', required: ['price', 'rent'],
   groups: [
     { title: 'Buying it', sub: 'Paying cash? Put 100% down and skip the loan boxes.', fields: [
-      ['price', 'Purchase price', '$'], ['downPct', 'Down payment', '%'], ['ratePct', 'Loan interest rate', '%'], ['years', 'Loan length in years', ''], ['mortgageInsurance', 'Mortgage insurance a month', '$', 'Lenders often ask for it with less than 20% down.'], ['loanFees', 'Loan fees and points', '$'], ['closing', 'Other closing costs', '$', 'Title, attorney, inspection, appraisal, recording, prepaid taxes and insurance.'], ['repairs', 'Repairs before you can rent it', '$'], ['reserves', 'Cash set aside at the start', '$', 'For the first vacancy or surprise repair.'],
+      ['price', 'Purchase price', '$'], ['units', 'Number of units', '', 'Leave blank for a single house.'], ['downPct', 'Down payment', '%'], ['ratePct', 'Loan interest rate', '%'], ['years', 'Loan length in years', ''], ['mortgageInsurance', 'Mortgage insurance a month', '$', 'Lenders often ask for it with less than 20% down.'], ['loanFees', 'Loan fees and points', '$'], ['closing', 'Other closing costs', '$', 'Title, attorney, inspection, appraisal, recording, prepaid taxes and insurance.'], ['repairs', 'Repairs before you can rent it', '$'], ['reserves', 'Cash set aside at the start', '$', 'For the first vacancy or surprise repair.'],
+    ] },
+    { title: 'More financing (optional)', sub: 'For a second loan, money from the seller or a private lender. Skip it if you only have one loan.', fields: [
+      ['secondLoan', 'Second loan amount', '$'], ['secondRatePct', 'Second loan interest rate', '%'], ['secondYears', 'Second loan length in years', ''], ['noteLoan', 'Private or seller note', '$', 'Counted as interest-only. You still owe the full amount when it comes due.'], ['noteRatePct', 'Note interest rate', '%'], ['sellerCredit', 'Credit from the seller at closing', '$', 'Enter the full purchase price above. This comes off the cash you bring.'],
     ] },
     { title: 'Money in, each month', fields: [
       ['rent', 'Total rent for every unit', '$', 'Use what it rents for today, not what you hope for.'], ['parking', 'Parking and storage', '$'], ['laundry', 'Laundry', '$'], ['otherIncome', 'Pet rent and other income', '$'], ['vacancyPct', 'Vacancy', '%', 'The share of the year you expect it to sit empty. One month is about 8%.'],
@@ -38,6 +41,9 @@ const RENTAL: Config = {
     { title: 'Money out', fields: [
       ['taxes', 'Property taxes a year', '$', 'Taxes can go up after a sale. Check with the county.'], ['insurance', 'Insurance a year', '$'], ['hoa', 'HOA a month', '$'], ['water', 'Water, sewer and trash you pay a month', '$'], ['power', 'Electric and gas you pay a month', '$'], ['grounds', 'Lawn, snow and pest control a month', '$'], ['license', 'Rental license and inspections a year', '$'], ['admin', 'Accounting, legal and software a year', '$'],
       ['maintenancePct', 'Repairs and upkeep', '%', 'Percent of the rent you collect.'], ['replacePct', 'Saving for big items', '%', 'Percent of rent set aside for a roof, HVAC or water heater.'], ['managementPct', 'Property manager', '%', 'Percent of rent. Enter it even if you manage it yourself, to see if the deal still works.'],
+    ] },
+    { title: 'Your goals (optional)', sub: 'Type in your own targets and each result will say if it meets them. Blank ones are skipped.', fields: [
+      ['goalUnit', 'Cash flow per unit a month, at least', '$'], ['goalCoc', 'Cash-on-cash return, at least', '%'], ['goalCap', 'Cap rate, at least', '%'], ['goalDscr', 'Debt coverage (DSCR), at least', ''], ['goalGrm', 'Gross rent multiplier (GRM), at most', ''], ['goalUnitPrice', 'Price per unit, at most', '$'], ['goalLtv', 'Loans compared to price, at most', '%'], ['marketCapPct', 'Cap rate buyers want in that area', '%', 'Used to estimate what the property is worth from its income. Ask a commercial broker or appraiser.'],
     ] },
   ],
   solve: (n) => {
@@ -50,20 +56,35 @@ const RENTAL: Config = {
     });
     if (!r.ok) return r;
     const v = r.value;
+    const units = n.units || 1;
+    const goals: Array<boolean | null> = [];
+    const check = (text: string, value: number | null, goal: number, want: 'at least' | 'at most') => {
+      const met = meetsGoal(value, goal, want);
+      goals.push(met);
+      return met === null ? text : `${text} · ${met ? 'meets goal' : 'misses goal'}`;
+    };
+    const rows: Array<[string, string]> = [
+      ...((units > 1 || n.goalUnit > 0) ? ([['Cash flow per unit a month', check(signed(v.perUnit), v.perUnit, n.goalUnit, 'at least')]] as Array<[string, string]>) : []),
+      ['Cash-on-cash return', check(v.cashOnCash === null ? 'No cash in' : pct(v.cashOnCash), v.cashOnCash === null && v.cashFlow < 0 ? -1 : v.cashOnCash, n.goalCoc, 'at least')],
+      ['Cap rate', check(pct(v.capRate), v.capRate, n.goalCap, 'at least')],
+      ['Debt coverage (DSCR)', check(v.dscr === null ? 'No loan' : v.dscr.toFixed(2), v.dscr, n.goalDscr, 'at least')],
+      ['Gross rent multiplier (GRM)', check(v.grm.toFixed(2), v.grm, n.goalGrm, 'at most')],
+      ...((units > 1 || n.goalUnitPrice > 0) ? ([['Price per unit', check(money(v.pricePerUnit), v.pricePerUnit, n.goalUnitPrice, 'at most')]] as Array<[string, string]>) : []),
+      ['Loans compared to price', check(pct(v.loanToPrice), v.loanToPrice, n.goalLtv, 'at most')],
+      [v.cashIn < 0 ? 'Cash back to you at closing' : 'Cash you need to buy it', money(Math.abs(v.cashIn))],
+      ['Total borrowed', money(v.borrowed)],
+      ['Income after costs, a year (NOI)', signed(v.noiYear)],
+      ['Costs as a share of income', pct(v.expenseRatio)],
+      ['Break-even income a month', v.breakEvenIncome === null ? 'Not possible' : money(v.breakEvenIncome)],
+      ...(v.worth !== null ? ([['Worth, based on its income', v.worth > 0 ? money(v.worth) : 'No income to value']] as Array<[string, string]>) : []),
+    ];
+    const set = goals.filter((g) => g !== null);
+    if (set.length) rows.unshift(['Goals met', `${set.filter(Boolean).length} of ${set.length}`]);
     return { ok: true, answer: {
       label: 'Cash flow each month', value: signed(v.cashFlow), warn: v.cashFlow < 0,
       line: v.cashFlow >= 0 ? `left over after every cost you entered. That's ${money(v.cashFlow * 12)} a year.` : `You'd be adding ${money(-v.cashFlow)} of your own money every month.`,
-      rows: [
-        ['Cash you need to buy it', money(v.cashIn)],
-        ['Loan amount', money(v.loan)],
-        ['Income after costs, a year (NOI)', signed(v.noiYear)],
-        ['Break-even income a month', v.breakEvenIncome === null ? 'Not possible' : money(v.breakEvenIncome)],
-        ['Cash-on-cash return', v.cashOnCash === null ? 'No cash in' : pct(v.cashOnCash)],
-        ['Cap rate', pct(v.capRate)],
-        ['Gross rent multiplier (GRM)', v.grm.toFixed(2)],
-        ['Debt coverage (DSCR)', v.dscr === null ? 'No loan' : v.dscr.toFixed(2)],
-      ],
-      math: [['Income after vacancy', money(v.collected)], ['Operating costs', `-${money(v.expenses)}`], ['Loan payment and mortgage insurance', `-${money(v.payment)}`], ['Cash flow each month', signed(v.cashFlow)]],
+      rows,
+      math: [['Income after vacancy', money(v.collected)], ['Operating costs', `-${money(v.expenses)}`], ['Loan payments and mortgage insurance', `-${money(v.payment)}`], ['Cash flow each month', signed(v.cashFlow)]],
     } };
   },
   how: (<>
@@ -72,6 +93,9 @@ const RENTAL: Config = {
     <p><strong className="text-white">Cash-on-cash</strong> = a year of cash flow ÷ the cash you put in.</p>
     <p><strong className="text-white">GRM</strong> = purchase price ÷ a year of full rent. A quick way to compare listings, since it ignores expenses.</p>
     <p><strong className="text-white">DSCR</strong> = income after operating costs ÷ the loan payment. Under 1.00 means the rent doesn&apos;t cover the loan.</p>
+    <p><strong className="text-white">Loans compared to price</strong> = everything you borrow ÷ the purchase price. A lender may use the appraised value instead.</p>
+    <p><strong className="text-white">Worth, based on its income</strong> = a year of income after operating costs ÷ the cap rate you entered.</p>
+    <p><strong className="text-white">Cash you need</strong> = down payment, closing costs, repairs and reserves, minus a second loan, a note and any seller credit. Your earnest money is part of it, not on top of it.</p>
     <p><strong className="text-white">Break-even income</strong> = the monthly rent and other income it takes, before vacancy, to end up at zero.</p>
     <p>It doesn&apos;t include income tax, depreciation or future changes in value or rent.</p>
   </>),
@@ -177,8 +201,72 @@ const SELLER: Config = {
   related: { text: 'Getting ready to list? Start with the room-by-room prep list.', links: [['Home Sale Prep Checklist', '/tools/home-sale-prep']] },
 };
 
-const CONFIGS = { rental: RENTAL, flip: FLIP, seller: SELLER };
-const TOOL = { rental: 'rental-property', flip: 'fix-and-flip', seller: 'home-sale' } as const;
+const OFFER: Config = {
+  title: 'Maximum Offer', accent: 'Calculator', docTitle: 'Maximum Offer Worksheet', next: 'investor',
+  intro: 'Find your top offer on a house that needs work, using the 70% rule or any percent you choose. Then see what paying more does to your profit.',
+  empty: 'Enter what it should sell for once it is fixed up, and the percent you want to use.', required: ['arv', 'rulePct'],
+  groups: [
+    { title: 'The house', fields: [
+      ['arv', 'Sale price after repairs', '$', 'The number everything else depends on. Use recent sales nearby that are close in size and already fixed up.'], ['rulePct', 'Percent of that price', '%', 'The 70% rule uses 70. The rest has to cover your profit and the cost to buy, borrow and sell.'], ['list', 'Asking price (optional)', '$'], ['sqft', 'Square feet', 'sq ft'],
+    ] },
+    { title: 'Repairs', sub: 'No bids yet? Use a cost per square foot. Once you have bids, enter the total and it takes over.', fields: [
+      ['repairPerSqft', 'Repair cost per square foot', '$', 'Ask a local contractor what light, average and full remodels run right now.'], ['repairTotal', 'Total from your bids', '$'], ['cushionPct', 'Cushion for surprises', '%', 'Extra on top of the repairs.'],
+    ] },
+    { title: 'Holding it', fields: [
+      ['months', 'Months until it sells', '', 'Repairs, time on the market and time to close.'], ['taxes', 'Property taxes a month', '$'], ['insurance', 'Insurance a month', '$', 'Empty houses usually need a special policy.'], ['utilities', 'Utilities a month', '$'], ['hoa', 'HOA a month', '$'], ['upkeep', 'Lawn, pool, pest and security a month', '$'],
+    ] },
+    { title: 'Buying and selling', fields: [
+      ['buyPct', 'Your closing costs to buy', '%', 'Percent of your offer.'], ['commissionPct', 'Realtor commissions when you sell', '%', 'Percent of the sale price. Negotiable.'], ['sellClosingPct', 'Your closing costs to sell', '%', 'Percent of the sale price.'],
+    ] },
+    { title: 'Borrowing (optional)', sub: 'Leave it blank if you are paying cash.', fields: [
+      ['borrowPct', 'How much you will borrow', '%', 'Percent of the offer, repairs and holding costs together.'], ['ratePct', 'Interest rate', '%'], ['points', 'Points', '%', 'One point is 1% of the loan.'],
+    ] },
+  ],
+  solve: (n) => {
+    const r = maxOffer({
+      arv: n.arv, rulePct: n.rulePct, sqft: n.sqft, repairPerSqft: n.repairPerSqft, repairTotal: n.repairTotal, cushionPct: n.cushionPct,
+      months: n.months, monthly: n.taxes + n.insurance + n.utilities + n.hoa + n.upkeep, buyPct: n.buyPct, sellPct: n.commissionPct + n.sellClosingPct,
+      borrowPct: n.borrowPct, ratePct: n.ratePct, points: n.points,
+    });
+    if (!r.ok) return r;
+    const v = r.value;
+    const m = v.main;
+    const loan = n.borrowPct > 0;
+    const profit = (o: typeof m) => (loan ? o.profitLoan : o.profitCash);
+    const gap = n.list - m.offer;
+    return { ok: true, answer: {
+      label: 'Your top offer', value: m.offer > 0 ? money(m.offer) : '$0', warn: m.offer <= 0,
+      line: m.offer > 0 ? `${n.rulePct}% of the sale price, minus repairs and holding costs.` : 'The repairs and holding costs use up the whole budget. This one does not work at any price.',
+      rows: m.offer <= 0 ? [['Repairs with cushion', money(v.base + v.cushion)], ['Cost to hold', money(v.holding)]] : [
+        ...(n.list > 0 ? ([[gap > 0 ? 'Asking price is over your top offer by' : 'Asking price is under your top offer by', money(Math.abs(gap))]] as Array<[string, string]>) : []),
+        ...(n.list > 0 && n.sqft > 0 ? ([['Asking price per square foot', money(n.list / n.sqft)]] as Array<[string, string]>) : []),
+        [loan ? 'Profit after the loan' : 'Profit paying cash', signed(profit(m))],
+        ...(loan ? ([['Profit if you paid cash', signed(m.profitCash)], ['Interest and points', money(m.interest + m.pointsCost)], ['Your own cash in the deal', m.ownCash > 0 ? money(m.ownCash) : '$0'], ['Return on your own cash', m.returnOwnCash === null ? 'No cash in' : pct(m.returnOwnCash)]] as Array<[string, string]>) : ([['Return on what you put in', pct(m.returnCash)]] as Array<[string, string]>)),
+        ['Total in it before selling costs', money(m.allIn + m.interest + m.pointsCost)],
+        ['Repairs with cushion', money(v.base + v.cushion)],
+        ['Cost to hold', money(v.holding)],
+        ...v.higher.filter((o) => o.offer > 0).map((o) => [`Offer at ${o.pct}%: ${money(o.offer)}`, `${profit(o) < 0 ? 'Lose' : 'Make'} ${money(Math.abs(profit(o)))}`] as [string, string]),
+      ],
+      math: [['Sale price after repairs', money(n.arv)], [`${n.rulePct}% of it`, money(n.arv * (n.rulePct / 100))], ['Repairs', `-${money(v.base)}`], ['Cushion', `-${money(v.cushion)}`], ['Holding costs', `-${money(v.holding)}`], ['Your top offer', signed(m.offer)]],
+    } };
+  },
+  how: (<>
+    <p>Top offer = sale price after repairs × your percent, minus repairs, cushion and holding costs.</p>
+    <p>Profit = sale price, minus selling costs, your offer, your closing costs, repairs, cushion, holding, and any interest and points.</p>
+    <p>Interest is figured on the full loan for every month you own it. If your lender pays out repair money in stages, you may pay less.</p>
+    <p>Return on your own cash = profit ÷ the money that comes out of your pocket.</p>
+    <p>Profit is before income tax.</p>
+  </>),
+  faqs: [
+    ['Is 70% always the right number?', "No. It's a quick way to sort houses, not a law. On a cheaper house the fixed costs take a bigger bite, so 70% can still leave you thin. Watch the profit line, not just the percent."],
+    ['How is this different from the Fix and Flip Calculator?', 'This one is fast. Use it to decide if a house is worth a closer look. The Fix and Flip Calculator goes line by line once you have real bids.'],
+    ['Why show me the higher percents?', "Because sellers push back. It's easier to hold your number when you can see what each step up costs you."],
+  ],
+  related: { text: 'Got real bids? Run every line before you sign.', links: [['Fix and Flip Calculator', '/tools/fix-and-flip'], ['Rental Property Calculator', '/tools/rental-property']] },
+};
+
+const CONFIGS = { rental: RENTAL, flip: FLIP, seller: SELLER, offer: OFFER };
+const TOOL = { rental: 'rental-property', flip: 'fix-and-flip', seller: 'home-sale', offer: 'max-offer' } as const;
 
 /** One screen for the free investor and home seller calculators. */
 export default function PropertyCalc({ kind, brand }: { kind: keyof typeof CONFIGS; brand: DocBrand }) {
@@ -191,7 +279,7 @@ export default function PropertyCalc({ kind, brand }: { kind: keyof typeof CONFI
   const filled = c.required.every((k) => f[k].trim() !== '');
   const result = filled ? c.solve(n) : null;
   const a = result && result.ok ? result.answer : null;
-  const show = (k: string, unit: Unit) => (unit === '$' ? money(n[k]) : unit === '%' ? `${n[k]}%` : String(n[k]));
+  const show = (k: string, unit: Unit) => (unit === '$' ? money(n[k]) : unit === '%' ? `${n[k]}%` : unit ? `${n[k].toLocaleString('en-US')} ${unit}` : String(n[k]));
 
   return (
     <ToolPage free title={c.title} accent={c.accent} intro={c.intro}>
@@ -273,11 +361,11 @@ export default function PropertyCalc({ kind, brand }: { kind: keyof typeof CONFI
           </div>
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <DocSection title="The math"><DocRows compact totalLast rows={a.math} /></DocSection>
-              <DocSection title="Results"><DocRows compact rows={a.rows} /></DocSection>
+              <DocSection title="The math"><DocRows dense totalLast rows={a.math} /></DocSection>
+              <DocSection title="Results" splits><DocRows dense rows={a.rows} /></DocSection>
             </div>
-            <DocSection title="Numbers entered">
-              <DocRows compact rows={c.groups.flatMap((g) => g.fields).filter(([k]) => f[k].trim() !== '').map(([k, l, u]) => [l.replace(' (optional)', ''), show(k, u)] as [string, string])} />
+            <DocSection title="Numbers entered" splits>
+              <DocRows dense rows={c.groups.flatMap((g) => g.fields).filter(([k]) => f[k].trim() !== '').map(([k, l, u]) => [l.replace(' (optional)', ''), show(k, u)] as [string, string])} />
             </DocSection>
           </div>
         </ToolDocument>

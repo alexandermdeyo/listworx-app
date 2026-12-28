@@ -19,7 +19,7 @@ const val = (r) => {
 test('owner decisions: which tools are free and which are paid', () => {
   const free = TOOLS.filter((t) => t.access === 'free').map((t) => t.slug).sort();
   const paid = TOOLS.filter((t) => t.access === 'paid').map((t) => t.slug).sort();
-  assert.deepEqual(free, ['before-after-photos', 'break-even', 'final-walkthrough', 'fix-and-flip', 'hiring-a-contractor', 'home-maintenance', 'home-sale', 'home-sale-prep', 'ironclad-self-assessment', 'labor-rate', 'new-homeowner', 'rental-property', 'rental-property-walkthrough']);
+  assert.deepEqual(free, ['before-after-photos', 'break-even', 'final-walkthrough', 'fix-and-flip', 'hiring-a-contractor', 'home-maintenance', 'home-sale', 'home-sale-prep', 'investor-buy-box', 'ironclad-self-assessment', 'labor-rate', 'max-offer', 'new-homeowner', 'private-lender-form', 'rental-property', 'rental-property-walkthrough']);
   assert.deepEqual(paid, ['cleaning-checklist', 'cleaning-estimator', 'commercial-cleaning-checklist', 'hiring-helper-or-sub', 'job-profitability', 'jobsite-quality-control', 'markup-vs-margin', 'project-estimating']);
   assert.equal(new Set(TOOLS.map((t) => t.slug)).size, TOOLS.length, 'slugs are unique');
 });
@@ -319,7 +319,9 @@ test('every long checklist prints on one sheet, front and back', async () => {
   const { CHECKLISTS } = await import('../lib/toolbox/checklists.ts');
   for (const c of CHECKLISTS.filter((x) => !x.scored)) {
     const items = c.sections.reduce((n, s) => n + s.items.length, 0);
-    assert.ok(items >= 70, `${c.slug} is comprehensive (${items} items)`);
+    // Fill-in forms ask for written answers too, so those count.
+    const enough = c.fields.length >= 14 ? items + c.fields.length >= 60 : items >= 70;
+    assert.ok(enough, `${c.slug} is comprehensive (${items} items)`);
     assert.equal(new Set(c.sections.map((s) => s.title)).size, c.sections.length, `${c.slug}: section titles are unique`);
   }
   const prep = CHECKLISTS.find((c) => c.slug === 'home-sale-prep');

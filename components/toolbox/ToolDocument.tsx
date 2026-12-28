@@ -36,9 +36,10 @@ export function PrintStyles() {
   );
 }
 
-export function DocSection({ title, children }: { title: string; children: ReactNode }) {
+/** `splits` lets a long section run onto the next page instead of jumping there whole. */
+export function DocSection({ title, children, splits }: { title: string; children: ReactNode; splits?: boolean }) {
   return (
-    <section className="mb-5 break-inside-avoid">
+    <section className={`mb-5 ${splits ? '' : 'break-inside-avoid'}`}>
       <h2 className="mb-2 border-b-2 border-brand-orange pb-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-orange">
         {title}
       </h2>
@@ -48,15 +49,15 @@ export function DocSection({ title, children }: { title: string; children: React
 }
 
 /** Label / value rows. The last row can be shown as the total. */
-export function DocRows({ rows, totalLast, compact }: { rows: Array<[string, string]>; totalLast?: boolean; compact?: boolean }) {
-  const py = compact ? 'py-1.5' : 'py-2';
+export function DocRows({ rows, totalLast, compact, dense }: { rows: Array<[string, string]>; totalLast?: boolean; compact?: boolean; dense?: boolean }) {
+  const py = dense ? 'py-[3px]' : compact ? 'py-1.5' : 'py-2';
   return (
-    <table className="w-full border-collapse text-[13px]">
+    <table className={`w-full border-collapse ${dense ? 'text-[11px]' : 'text-[13px]'}`}>
       <tbody>
         {rows.map(([k, v], i) => {
           const total = totalLast && i === rows.length - 1;
           return (
-            <tr key={k} className={total ? 'border-t-2 border-brand-navy' : 'border-b border-brand-line'}>
+            <tr key={k} className={`break-inside-avoid ${total ? 'border-t-2 border-brand-navy' : 'border-b border-brand-line'}`}>
               <td className={`${py} pr-4 ${total ? 'font-extrabold text-brand-ink' : 'text-[#3B4656]'}`}>{k}</td>
               <td className={`${py} text-right tabular-nums ${total ? 'text-base font-extrabold text-brand-ink' : 'font-semibold text-brand-ink'}`}>{v}</td>
             </tr>

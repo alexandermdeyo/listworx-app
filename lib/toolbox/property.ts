@@ -22,6 +22,14 @@ export type RentalInputs = {
   utilities: number; maintenancePct: number; replacePct: number; managementPct: number;
   /** Mortgage insurance a month, added to the loan payment. */
   mortgageInsurance?: number;
+  units?: number;
+  secondLoan?: number; secondRatePct?: number; secondYears?: number;
+  /** Interest-only loan from a private lender or the seller. */
+  noteLoan?: number; noteRatePct?: number;
+  /** Money the seller gives you at closing. */
+  sellerCredit?: number;
+  /** Cap rate buyers want in that area, to estimate what the property is worth. */
+  marketCapPct?: number;
 };
 export function rentalProperty(i: RentalInputs) {
   if (!valid(i)) return bad(NUMBERS);
@@ -31,15 +39,22 @@ export function rentalProperty(i: RentalInputs) {
   const down = i.price * (i.downPct / 100);
   const loan = i.price - down;
   if (loan > 0 && i.years <= 0) return bad('Enter the loan length in years, or 100% down for a cash purchase.');
+  const second = i.secondLoan || 0;
+  const note = i.noteLoan || 0;
+  if (second > 0 && !i.secondYears) return bad('Enter how many years you have to pay back the second loan.');
+  const units = i.units || 1;
+  if (units < 1) return bad('Enter at least 1 unit.');
   const gross = i.rent + i.otherIncome;
   const collected = gross * (1 - i.vacancyPct / 100);
   const expenses = i.taxes / 12 + i.insurance / 12 + i.hoa + i.utilities + collected * ((i.maintenancePct + i.replacePct + i.managementPct) / 100);
   const noiMonthly = collected - expenses;
-  const payment = monthlyPayment(loan, i.ratePct, i.years) + (loan > 0 ? i.mortgageInsurance || 0 : 0);
+  const payment = monthlyPayment(loan, i.ratePct, i.years) + (loan > 0 ? i.mortgageInsurance || 0 : 0)
+    + monthlyPayment(second, i.secondRatePct || 0, i.secondYears || 0) + (note * (i.noteRatePct || 0)) / 100 / 12;
   const pctCosts = (i.maintenancePct + i.replacePct + i.managementPct) / 100;
   const fixedCosts = i.taxes / 12 + i.insurance / 12 + i.hoa + i.utilities;
   const cashFlow = noiMonthly - payment;
-  const cashIn = down + i.closing + i.repairs;
+  const cashIn = down + i.closing + i.repairs - second - note - (i.sellerCredit || 0);
+  const borrowed = loan + second + note;
   return {
     ok: true as const,
     value: {
@@ -51,6 +66,12 @@ export function rentalProperty(i: RentalInputs) {
       grm: i.price / (i.rent * 12),
       cashOnCash: cashIn > 0 ? ((cashFlow * 12) / cashIn) * 100 : null,
       dscr: payment > 0 ? noiMonthly / payment : null,
+      borrowed,
+      loanToPrice: (borrowed / i.price) * 100,
+      expenseRatio: collected > 0 ? (expenses / collected) * 100 : 0,
+      perUnit: cashFlow / units,
+      pricePerUnit: i.price / units,
+      worth: i.marketCapPct ? (noiMonthly * 12) / (i.marketCapPct / 100) : null,
     },
   };
 }
@@ -86,4 +107,51 @@ export function sellerNet(i: SellerInputs) {
   const costs = commission + closing + i.repairs + i.credits + i.taxes + i.moving;
   const owed = i.payoff + i.otherLiens;
   return { ok: true as const, value: { commission, closing, costs, owed, net: i.price - costs - owed } };
+}
+
+/** Checks a result against a goal the person typed in. Null when they left the goal blank. */
+export function meetsGoal(value: number | null, goal: number, want: 'at least' | 'at most'): boolean | null {
+  if (!(goal > 0)) return null;
+  if (value === null) return want === 'at least';
+  return want === 'at least' ? value >= goal - 1e-9 : value <= goal + 1e-9;
+}
+
+export type MaxOfferInputs = {
+  arv: number; rulePct: number; sqft: number; repairPerSqft: number; repairTotal: number; cushionPct: number;
+  months: number; monthly: number; buyPct: number; sellPct: number;
+  borrowPct: number; ratePct: number; points: number;
+};
+export type OfferAt = {
+  pct: number; offer: number; buying: number; allIn: number; profitCash: number; returnCash: number;
+  loan: number; interest: number; pointsCost: number; profitLoan: number; ownCash: number; returnOwnCash: number | null;
+};
+/**
+ * Percent-of-value offer rule: value after repairs x a percent, less repairs,
+ * cushion and holding costs. Also works out the same deal paying 5, 10 and 15
+ * points more, so the person can see what a smaller margin does to the profit.
+ */
+export function maxOffer(i: MaxOfferInputs) {
+  if (!valid(i)) return bad(NUMBERS);
+  if (i.arv <= 0) return bad('Enter what the house should sell for once it is fixed up.');
+  if (i.rulePct <= 0 || i.rulePct >= 100) return bad('The percent of value has to be between 1 and 99.');
+  if (i.sellPct >= 100) return bad('Selling costs have to be under 100%.');
+  if (i.borrowPct > 100) return bad('You can not borrow more than 100%.');
+  const base = i.repairTotal > 0 ? i.repairTotal : i.sqft * i.repairPerSqft;
+  const cushion = base * (i.cushionPct / 100);
+  const holding = i.monthly * i.months;
+  const project = base + cushion + holding;
+  const kept = i.arv * (1 - i.sellPct / 100);
+  const at = (pct: number): OfferAt => {
+    const offer = i.arv * (pct / 100) - project;
+    const buying = Math.max(0, offer) * (i.buyPct / 100);
+    const allIn = offer + buying + project;
+    const loan = Math.max(0, offer + project) * (i.borrowPct / 100);
+    const interest = (loan * (i.ratePct / 100) * i.months) / 12;
+    const pointsCost = loan * (i.points / 100);
+    const profitCash = kept - allIn;
+    const profitLoan = profitCash - interest - pointsCost;
+    const ownCash = allIn + interest + pointsCost - loan;
+    return { pct, offer, buying, allIn, profitCash, returnCash: allIn > 0 ? (profitCash / allIn) * 100 : 0, loan, interest, pointsCost, profitLoan, ownCash, returnOwnCash: ownCash > 0 ? (profitLoan / ownCash) * 100 : null };
+  };
+  return { ok: true as const, value: { base, cushion, holding, project, kept, main: at(i.rulePct), higher: [5, 10, 15].map((x) => i.rulePct + x).filter((p) => p < 100).map(at) } };
 }

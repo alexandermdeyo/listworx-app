@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const { data: rows, error } = await db
     .from('toolbox_saved_calculations')
     .select('user_id, tool, updated_at')
-    .in('tool', ['rental-property', 'fix-and-flip', 'home-sale'])
+    .in('tool', ['rental-property', 'fix-and-flip', 'home-sale', 'max-offer'])
     .order('updated_at', { ascending: false })
     .limit(5000);
   if (error) return NextResponse.json({ error: 'Could not load.' }, { status: 500 });

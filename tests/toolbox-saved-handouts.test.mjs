@@ -28,7 +28,7 @@ test('realtor handouts: realtors only, free client checklists only, co-branded',
 
 test('property calculators save to a free account, and the database allows the same tools', () => {
   const api = readFileSync('app/api/toolbox/saved/route.ts', 'utf8');
-  const sql = readFileSync('supabase/migrations/20261228120000_save_property_calculators.sql', 'utf8');
+  const sql = readFileSync('supabase/migrations/20261228150000_save_max_offer.sql', 'utf8');
   const allowed = api.match(/SAVABLE_TOOLS = \[([^\]]+)\]/)[1].match(/'[^']+'/g);
   for (const t of allowed) assert.ok(sql.includes(t), `${t} allowed by the database`);
   for (const t of ["'rental-property'", "'fix-and-flip'", "'home-sale'"]) assert.ok(allowed.includes(t));
