@@ -50,7 +50,7 @@ export function DocSection({ title, children, splits }: { title: string; childre
 
 /** Label / value rows. The last row can be shown as the total. */
 export function DocRows({ rows, totalLast, compact, dense }: { rows: Array<[string, string]>; totalLast?: boolean; compact?: boolean; dense?: boolean }) {
-  const py = dense ? 'py-[3px]' : compact ? 'py-1.5' : 'py-2';
+  const py = dense ? 'py-[2px]' : compact ? 'py-1.5' : 'py-2';
   return (
     <table className={`w-full border-collapse ${dense ? 'text-[11px]' : 'text-[13px]'}`}>
       <tbody>

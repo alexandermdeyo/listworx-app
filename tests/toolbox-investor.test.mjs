@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { maxOffer, meetsGoal, rentalProperty } from '../lib/toolbox/property.ts';
+import { maxOffer, meetsGoal, rentalProperty, yearlyNoi } from '../lib/toolbox/property.ts';
 
 const near = (a, b, t = 0.01) => assert.ok(Math.abs(a - b) <= t, `${a} vs ${b}`);
 const rent4 = { price: 450000, closing: 12100, repairs: 0, downPct: 20, ratePct: 8, years: 30, rent: 4800, otherIncome: 0, vacancyPct: 5, taxes: 6000, insurance: 2400, hoa: 0, utilities: 225, maintenancePct: 5, replacePct: 0, managementPct: 10, units: 4 };
@@ -38,4 +38,20 @@ test('max offer: bids replace the per-foot estimate, and bad input is refused', 
   assert.deepEqual(maxOffer({ ...ex, rulePct: 90 }).value.higher.map((h) => h.pct), [95]);
   assert.ok(maxOffer({ ...ex, repairTotal: 900000 }).value.main.offer < 0);
   for (const b of [{ arv: 0 }, { rulePct: 0 }, { rulePct: 100 }, { sellPct: 100 }, { borrowPct: 101 }, { months: NaN }]) assert.equal(maxOffer({ ...ex, ...b }).ok, false);
+});
+
+test('ROI counts everything put in, at the top offer and at a price the person enters', () => {
+  const v = maxOffer({ ...ex, list: 280000 }).value;
+  near(v.main.roi, (75226.24 / (337833.76 + 23940)) * 100);
+  assert.equal(v.atList.offer, 280000);
+  assert.ok(v.atList.roi < v.main.roi, 'paying more earns less');
+  near(maxOffer({ ...ex, list: v.main.offer }).value.atList.roi, v.main.roi);
+  assert.equal(maxOffer(ex).value.atList, null);
+  const cash = maxOffer({ ...ex, borrowPct: 0 }).value.main;
+  near(cash.roi, (99166.24 / 337833.76) * 100);
+});
+test('NOI from rent matches the rental calculator', () => {
+  const noi = yearlyNoi({ rent: 4800, vacancyPct: 5, costPct: 15, fixedMonthly: 6000 / 12 + 2400 / 12 + 225 });
+  near(noi, rentalProperty(rent4).value.noiYear);
+  near(noi, 35412);
 });

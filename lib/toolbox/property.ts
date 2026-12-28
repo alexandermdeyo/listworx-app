@@ -120,10 +120,14 @@ export type MaxOfferInputs = {
   arv: number; rulePct: number; sqft: number; repairPerSqft: number; repairTotal: number; cushionPct: number;
   months: number; monthly: number; buyPct: number; sellPct: number;
   borrowPct: number; ratePct: number; points: number;
+  /** Asking price, or the price you plan to offer: works out the deal at that number too. */
+  list?: number;
 };
 export type OfferAt = {
   pct: number; offer: number; buying: number; allIn: number; profitCash: number; returnCash: number;
   loan: number; interest: number; pointsCost: number; profitLoan: number; ownCash: number; returnOwnCash: number | null;
+  /** Everything put in before it sells, interest and points included, and profit as a share of it. */
+  totalIn: number; roi: number;
 };
 /**
  * Percent-of-value offer rule: value after repairs x a percent, less repairs,
@@ -141,8 +145,7 @@ export function maxOffer(i: MaxOfferInputs) {
   const holding = i.monthly * i.months;
   const project = base + cushion + holding;
   const kept = i.arv * (1 - i.sellPct / 100);
-  const at = (pct: number): OfferAt => {
-    const offer = i.arv * (pct / 100) - project;
+  const atPrice = (pct: number, offer: number): OfferAt => {
     const buying = Math.max(0, offer) * (i.buyPct / 100);
     const allIn = offer + buying + project;
     const loan = Math.max(0, offer + project) * (i.borrowPct / 100);
@@ -151,7 +154,16 @@ export function maxOffer(i: MaxOfferInputs) {
     const profitCash = kept - allIn;
     const profitLoan = profitCash - interest - pointsCost;
     const ownCash = allIn + interest + pointsCost - loan;
-    return { pct, offer, buying, allIn, profitCash, returnCash: allIn > 0 ? (profitCash / allIn) * 100 : 0, loan, interest, pointsCost, profitLoan, ownCash, returnOwnCash: ownCash > 0 ? (profitLoan / ownCash) * 100 : null };
+    const totalIn = allIn + interest + pointsCost;
+    return { totalIn, roi: totalIn > 0 ? (profitLoan / totalIn) * 100 : 0, pct, offer, buying, allIn, profitCash, returnCash: allIn > 0 ? (profitCash / allIn) * 100 : 0, loan, interest, pointsCost, profitLoan, ownCash, returnOwnCash: ownCash > 0 ? (profitLoan / ownCash) * 100 : null };
   };
-  return { ok: true as const, value: { base, cushion, holding, project, kept, main: at(i.rulePct), higher: [5, 10, 15].map((x) => i.rulePct + x).filter((p) => p < 100).map(at) } };
+  const at = (pct: number) => atPrice(pct, i.arv * (pct / 100) - project);
+  return { ok: true as const, value: { base, cushion, holding, project, kept, atList: i.list ? atPrice(0, i.list) : null, main: at(i.rulePct), higher: [5, 10, 15].map((x) => i.rulePct + x).filter((p) => p < 100).map(at) } };
+}
+
+export type NoiInputs = { rent: number; vacancyPct: number; costPct: number; fixedMonthly: number };
+/** A year of rent after vacancy and operating costs, before any loan payment. */
+export function yearlyNoi(i: NoiInputs) {
+  const collected = i.rent * 12 * (1 - Math.min(i.vacancyPct, 100) / 100);
+  return collected * (1 - i.costPct / 100) - i.fixedMonthly * 12;
 }

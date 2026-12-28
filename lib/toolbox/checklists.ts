@@ -36,6 +36,8 @@ export type Checklist = {
   customerFacing?: boolean;
   /** For homeowners, sellers or investors: swaps the contractor wording and membership pitch for a contractor request. */
   forClients?: 'investor' | 'seller' | 'homeowner';
+  /** A form of choices, not a to-do list: no progress bar or counts. */
+  fillIn?: boolean;
   /** Questions and answers shown under free tools (also help people find them in search). */
   faqs?: Array<[string, string]>;
   version: string;
@@ -1383,6 +1385,7 @@ export const CHECKLISTS: Checklist[] = [
   },
   {
     slug: 'investor-buy-box',
+    fillIn: true,
     title: "Investor Buy Box",
     subtitle: "Exactly what you want to buy, on paper, so people bring you the right deals",
     instructions: "Fill in your numbers, check what fits, and give a copy to every realtor, wholesaler and lender you work with. Update it when your plans change.",
@@ -1514,6 +1517,7 @@ export const CHECKLISTS: Checklist[] = [
   },
   {
     slug: 'private-lender-form',
+    fillIn: true,
     title: "Private Lender Form",
     subtitle: "Learn what a private lender wants before you bring them a deal",
     instructions: "Fill this out together the first time you talk. Keep one for each lender, and look at it before you send them a deal.",

@@ -215,6 +215,7 @@ export default function ChecklistTool({
       <section className="bg-mailer-black pb-16">
         <div className="container mx-auto grid max-w-4xl gap-6 px-4">
           {/* Progress */}
+          {!c.fillIn && (
           <div className="sticky top-16 z-20 rounded-xl border border-mailer-border bg-mailer-ink/95 p-4 backdrop-blur md:top-20">
             <div className="flex items-center justify-between text-sm">
               <span className="flex items-center gap-2 font-semibold text-white">
@@ -231,6 +232,7 @@ export default function ChecklistTool({
               <div className="h-full bg-lw-rust transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
             </div>
           </div>
+          )}
 
           <div className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -247,7 +249,7 @@ export default function ChecklistTool({
             <div key={sec.title} className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
               <h2 className="mb-4 flex items-baseline justify-between gap-3 text-lg font-bold text-white">
                 {sec.title}
-                {!c.scored && (
+                {!c.scored && !c.fillIn && (
                   <span className="shrink-0 text-sm font-semibold tabular-nums text-white/60">
                     {sec.items.filter((_, ii) => s.checked[`${si}.${ii}`]).length} of {sec.items.length}
                   </span>
