@@ -8,14 +8,15 @@
  * - Network (free) accounts get only the free tools.
  * - Nothing is shown to the public until Alex publishes it. Drafts are admin-only.
  * - Nov 28 2026: Alex approved publishing every tool on this list.
+ * - Dec 27 2026: free homeowner, seller and investor tools added at Alex's request.
  */
 
 export type ToolKind = 'calculator' | 'checklist';
-export type ToolAudience = 'office' | 'field' | 'customer' | 'homeowner';
+export type ToolAudience = 'office' | 'field' | 'customer' | 'homeowner' | 'investor';
 export type ToolAccess = 'free' | 'paid';
 export type ToolStatus = 'draft' | 'approved' | 'published';
 /** Where a free tool shows in the public Business Tools menu. */
-export type ToolMenu = 'calculators' | 'checklists' | 'homeowner';
+export type ToolMenu = 'calculators' | 'checklists' | 'homeowner' | 'investor';
 
 export type Tool = {
   slug: string;
@@ -171,6 +172,80 @@ export const TOOLS: Tool[] = [
     status: 'published',
     trade: 'cleaning',
   },
+  {
+    slug: 'home-sale-prep',
+    title: 'Home Sale Prep Checklist',
+    summary: 'Room by room, what to fix, clean and put away before photos and showings.',
+    kind: 'checklist',
+    audience: ['homeowner'],
+    access: 'free',
+    status: 'published',
+    menu: 'homeowner',
+    realtorCobrand: true,
+  },
+  {
+    slug: 'home-sale',
+    title: 'Home Sale Calculator',
+    summary: 'Estimate what you walk away with after the mortgage, commissions and closing costs.',
+    kind: 'calculator',
+    audience: ['homeowner'],
+    access: 'free',
+    status: 'published',
+    menu: 'homeowner',
+  },
+  {
+    slug: 'new-homeowner',
+    title: 'New Homeowner Checklist',
+    summary: 'What to do before you move in, on day one and in your first month.',
+    kind: 'checklist',
+    audience: ['homeowner'],
+    access: 'free',
+    status: 'published',
+    menu: 'homeowner',
+    realtorCobrand: true,
+  },
+  {
+    slug: 'home-maintenance',
+    title: 'Seasonal Home Maintenance Checklist',
+    summary: 'Small jobs through the year that help you avoid the big ones, with a log.',
+    kind: 'checklist',
+    audience: ['homeowner'],
+    access: 'free',
+    status: 'published',
+    menu: 'homeowner',
+    realtorCobrand: true,
+  },
+  {
+    slug: 'rental-property',
+    title: 'Rental Property Calculator',
+    summary: 'Monthly cash flow, cap rate, cash-on-cash, GRM and debt coverage for any rental.',
+    kind: 'calculator',
+    audience: ['investor'],
+    access: 'free',
+    status: 'published',
+    menu: 'investor',
+  },
+  {
+    slug: 'fix-and-flip',
+    title: 'Fix and Flip Calculator',
+    summary: 'The most you can pay for a house and still make the profit you want.',
+    kind: 'calculator',
+    audience: ['investor'],
+    access: 'free',
+    status: 'published',
+    menu: 'investor',
+  },
+  {
+    slug: 'rental-property-walkthrough',
+    title: 'Rental Property Walkthrough',
+    summary: 'What to look at and ask for before you make an offer.',
+    kind: 'checklist',
+    audience: ['investor'],
+    access: 'free',
+    status: 'published',
+    menu: 'investor',
+    realtorCobrand: true,
+  },
 ];
 
 export const AUDIENCE_LABELS: Record<ToolAudience, string> = {
@@ -178,7 +253,11 @@ export const AUDIENCE_LABELS: Record<ToolAudience, string> = {
   field: 'Crew & field',
   customer: 'With the customer',
   homeowner: 'Homeowners & realtors',
+  investor: 'Investors',
 };
+
+/** Made for homeowners, sellers or investors rather than contractors. */
+export const isClientTool = (t: Tool) => t.audience.every((a) => a === 'homeowner' || a === 'investor');
 
 export const getTool = (slug: string) => TOOLS.find((t) => t.slug === slug);
 
@@ -215,7 +294,7 @@ export function checkToolAccess(tool: Tool | undefined, viewer: ToolViewer & { s
 
 /** Tools listed in the dashboard Toolbox tab: every published tool (paid ones show locked for Network). */
 export function dashboardTools(viewer: ToolViewer) {
-  return TOOLS.filter((t) => t.audience.some((a) => a !== 'homeowner'))
+  return TOOLS.filter((t) => !isClientTool(t))
     .filter((t) => viewer.isAdmin || isPublished(t))
     .map((t) => ({ ...t, locked: t.access === 'paid' && !viewer.isAdmin && !tierHasPaidTools(viewer.tier) }));
 }

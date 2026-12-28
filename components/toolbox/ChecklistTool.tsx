@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import Navigation from '@/components/Navigation';
 import { PageShell } from '@/components/design-system';
 import Brushstroke from '@/components/brand/Brushstroke';
+import PropertyNextStep from '@/components/toolbox/PropertyNextStep';
 import ToolboxUpsell from '@/components/toolbox/ToolboxUpsell';
 import ToolDocument, { DocSection, PrintStyles, type DocBrand } from '@/components/toolbox/ToolDocument';
 import { COMPARE_ROWS, SCORE_CHOICES, scoreAssessment, type Checklist } from '@/lib/toolbox/checklists';
@@ -397,7 +398,7 @@ export default function ChecklistTool({
             </div>
           ) : null}
 
-          {free && <ToolboxUpsell />}
+          {c.forClients ? <PropertyNextStep kind={c.forClients} /> : free && <ToolboxUpsell />}
         </div>
       </section>
 
