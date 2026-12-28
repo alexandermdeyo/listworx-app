@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, Download, HandCoins, RotateCcw, TrendingDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ListingReader from '@/components/toolbox/ListingReader';
@@ -10,6 +10,7 @@ import ToolDocument, { DocRows, DocSection, type DocBrand } from '@/components/t
 import { Card, Faqs, HowFigured, NumberField, Related, ToolPage, inputClass, num } from '@/components/toolbox/ToolParts';
 import { pct } from '@/lib/toolbox/calculators';
 import { CREATIVE_NOTES, DEAL_DEFAULTS, analyzeDeal, type Call, type Way } from '@/lib/toolbox/deal';
+import { dealFromHash } from '@/lib/toolbox/deal-link';
 import type { ListingFill } from '@/lib/toolbox/listing-fields';
 
 type Unit = '$' | '%' | '';
@@ -106,6 +107,12 @@ export default function DealAnalyzer({ brand }: { brand: DocBrand }) {
   const ordered = v ? [...v.ways].sort((a, z) => Number(z.ready && z.pass) - Number(a.ready && a.pass) || Number(z.ready) - Number(a.ready)) : [];
   const value = { f, address, rentEstimated };
   const load = (d: typeof value) => { setF({ ...blank(), ...(d.f || {}) }); setAddress(d.address || ''); setRentEstimated(!!d.rentEstimated); };
+  // A link can open this page with a property already filled in.
+  useEffect(() => {
+    const d = dealFromHash(window.location.hash, FIELDS.map(([k]) => k));
+    if (d) load(d);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const keys: Array<[string, string, string]> = v
     ? [
         ['ROI', roi === null ? (v.best ? 'No cash in' : 'Add the rent') : pct(roi), v.best ? v.best.name : v.targetWay.startsWith('flip') ? 'Fix and sell' : 'Rent it, bank loan'],
