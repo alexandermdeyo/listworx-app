@@ -661,7 +661,7 @@ export function ListingStudio({
               </div>
               <p className="text-zinc-300 font-semibold text-base mb-1.5">No listings yet</p>
               <p className="text-zinc-500 text-sm mb-6 max-w-xs mx-auto">
-                Create your first listing to generate marketing content, flyers, and landing pages.
+                Create your first listing to generate captions, posts, emails, and a property description.
               </p>
               <Button onClick={handleNewListing} className="bg-lw-rust hover:bg-lw-rust-hover text-white font-semibold">
                 <Plus className="h-4 w-4 mr-2" />New Listing

@@ -14,6 +14,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/founding-partner', destination: '/contractors', permanent: false },
+      // Founding rates ended when Listing Studio prices dropped (Dec 27 2026).
+      { source: '/listing-studio/founding-partner', destination: '/listing-studio', permanent: false },
     ];
   },
   // Non-production sites (SITE_NOINDEX=true) tell search engines not to index

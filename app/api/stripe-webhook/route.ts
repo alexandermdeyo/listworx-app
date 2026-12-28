@@ -1,3 +1,4 @@
+import { getStudioPlan } from '@/lib/listing-studio-plans';
 import { isPartnerSession, handlePartnerCheckoutCompleted, handlePartnerSubscriptionEnded } from '@/lib/server/partner-webhook';
 import { NextRequest, NextResponse } from 'next/server';
 import type Stripe from 'stripe';
@@ -483,7 +484,8 @@ async function handleRealtorListingStudioCheckout(session: any) {
     founding_elite:     { content_packages: 150, flyers: 100, landing_pages: 100, slideshow_videos: 10 },
   };
 
-  const tier = PRICE_TO_TIER[priceId] || 'starter_agent';
+  // Checkouts since Dec 27 2026 name the plan in the subscription's metadata (set on our server).
+  const tier = getStudioPlan(subscription.metadata?.listing_studio_plan)?.id || PRICE_TO_TIER[priceId] || 'starter_agent';
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.starter_agent;
   const isFounder = tier.startsWith('founding_');
   // founding_agent_pro → base tier 'agent'; founding_elite → 'elite'
@@ -585,7 +587,7 @@ async function handleRealtorSubscriptionUpdated(subscription: any) {
   const directoryTiers = ['agent', 'pro_agent', 'founding_agent', 'founding_pro_agent', 'agent_pro', 'elite', 'founding_agent_pro', 'founding_elite'];
 
   if (subscription.status === 'active') {
-    const tier = priceId ? (PRICE_TO_TIER[priceId] || 'starter_agent') : 'starter_agent';
+    const tier = getStudioPlan(subscription.metadata?.listing_studio_plan)?.id || (priceId ? PRICE_TO_TIER[priceId] : undefined) || 'starter_agent';
     const limits = TIER_LIMITS[tier] || TIER_LIMITS.starter_agent;
     const isFounder = tier.startsWith('founding_');
     const rawBase = isFounder ? tier.replace('founding_', '') : tier;

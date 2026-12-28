@@ -402,16 +402,15 @@ export default function RealtorsPage() {
               <p>
                 Put in a property and walk away with Instagram captions, Facebook posts, a LinkedIn
                 update, your email campaign, an open-house announcement, and a rewritten property
-                description, in about 30 seconds. It also builds a clean, branded listing page for
-                every property.
+                description, in about 30 seconds. Plans start at $29 a month.
               </p>
             </div>
             <ul className="mt-6 space-y-3">
               {[
                 'Full content packages. Every caption, post, and email for a listing in one shot',
-                'Branded landing pages, a real URL for every listing, same day it goes live',
-                'PDF listing and open-house flyers, built from your data',
-                'Your name, photo, colors, and contact info on everything',
+                'Written from your photos and details, not a fill-in-the-blank template',
+                'Free with your account: client checklists with your name and brokerage on them',
+                'Your name, brokerage, and contact info built in',
               ].map((line, i) => (
                 <Reveal as="li" key={line} delay={i * 60} className="flex items-start gap-3">
                   <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-lw-rust" />
