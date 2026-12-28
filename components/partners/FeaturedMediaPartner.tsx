@@ -6,14 +6,13 @@ import { KEVIN_LOGO_LIGHT, KEVIN_PATH, PHOTOS } from '@/lib/partners/kevin-craig
 /** Homepage spotlight for the featured media partner. Links to his ListWorx page, never to his own site. */
 export default function FeaturedMediaPartner() {
   return (
-    <section className="relative isolate overflow-hidden bg-[#1c1a14] text-[#f3eee6]">
-      <img src={PHOTOS.dusk.src} alt={PHOTOS.dusk.alt} loading="lazy" className="h-[300px] w-full object-cover md:absolute md:inset-0 md:-z-10 md:h-full md:object-[50%_60%]" />
-      <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#1c1a14] from-[18%] via-[#1c1a14]/80 via-[45%] to-transparent md:block" />
-      <div className="container mx-auto px-4 py-10 md:py-24">
-        <div className="max-w-[560px]">
+    <section className="bg-[#1c1a14] text-[#f3eee6]">
+      <div className="container mx-auto grid items-center gap-8 px-4 py-10 md:py-16 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+        <img src={PHOTOS.front.src} alt={PHOTOS.front.alt} loading="lazy" width={1360} height={860} className="h-auto w-full rounded-md lg:order-2" />
+        <div>
           <p className="text-base font-medium">Featured Media Partner</p>
           <img src={KEVIN_LOGO_LIGHT} alt="Oakridge Visuals" className="mt-4 h-12 w-auto md:h-14" />
-          <h2 className="mt-7 text-[42px] leading-[1.02] md:text-[62px]" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 500 }}>
+          <h2 className="mt-7 text-[42px] leading-[1.02] md:text-[54px]" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 500, textWrap: 'balance' as any }}>
             You built something beautiful. Let people see it.
           </h2>
           <p className="mt-5 text-lg">

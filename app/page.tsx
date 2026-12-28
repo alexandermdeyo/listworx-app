@@ -119,6 +119,7 @@ export default function LandingPage() {
       {/* BRAND REDESIGN: laid out to match the approved homepage mockup */}
       <BrandHomeHero />
       <BrandPathways />
+      <FeaturedMediaPartner />
       <BrandFeaturedManual />
 
 
@@ -131,7 +132,6 @@ export default function LandingPage() {
       {/* admin: /admin/crm/partners  &  /admin/crm/contractors        */}
       {/* ============================================================= */}
       <HomepageTrustBars />
-      <FeaturedMediaPartner />
 
       {/* ============================================================= */}
       {/* HOW IT WORKS — asymmetric, light                             */}

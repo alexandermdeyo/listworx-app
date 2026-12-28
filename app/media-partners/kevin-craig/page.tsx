@@ -75,7 +75,7 @@ export default function KevinCraigPage() {
           </div>
         </div>
         <figure className="mt-10">
-          <img src={PHOTOS.dusk.src} alt={PHOTOS.dusk.alt} className="aspect-[4/3] w-full rounded-md object-cover md:aspect-[21/10]" />
+          <img src={PHOTOS.front.src} alt={PHOTOS.front.alt} className="aspect-[4/3] w-full rounded-md object-cover md:aspect-[21/10]" />
           <figcaption className="mt-3 text-[15px] opacity-75">Motivational Mansion, Franklin. Photographed by Kevin Craig.</figcaption>
         </figure>
       </section>
@@ -100,7 +100,7 @@ export default function KevinCraigPage() {
         <h2 className="kc-serif text-[40px] leading-[1.05] md:text-[60px]">Inside the Motivational Mansion</h2>
         <p className="mt-4 max-w-[60ch]">A gated estate on 4.1 acres in Franklin. Kevin made the film, 70 edited photographs and the website for it.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-6">
-          {([['front', 'md:col-span-4'], ['cabana', 'md:col-span-2'], ['greatRoom', 'md:col-span-3'], ['kitchen', 'md:col-span-3']] as const).map(([k, span]) => (
+          {([['dusk', 'md:col-span-4'], ['cabana', 'md:col-span-2'], ['greatRoom', 'md:col-span-3'], ['kitchen', 'md:col-span-3']] as const).map(([k, span]) => (
             <img key={k} src={PHOTOS[k].src} alt={PHOTOS[k].alt} loading="lazy" className={`h-[260px] w-full rounded-md object-cover md:h-[430px] ${span}`} />
           ))}
         </div>
