@@ -17,6 +17,7 @@ import { BrandHomeHero, BrandPathways, BrandFeaturedManual } from '@/components/
 import IroncladBadge from '@/components/site/IroncladBadge';
 import PhotoDark from '@/components/site/PhotoDark';
 import CountUp from '@/components/site/CountUp';
+import FeaturedMediaPartner from '@/components/partners/FeaturedMediaPartner';
 import HomepageTrustBars from '@/components/site/HomepageTrustBars';
 import FaqSection from '@/components/site/FaqSection';
 import InsiderSignupForm from '@/components/newsletter/InsiderSignupForm';
@@ -130,6 +131,7 @@ export default function LandingPage() {
       {/* admin: /admin/crm/partners  &  /admin/crm/contractors        */}
       {/* ============================================================= */}
       <HomepageTrustBars />
+      <FeaturedMediaPartner />
 
       {/* ============================================================= */}
       {/* HOW IT WORKS — asymmetric, light                             */}

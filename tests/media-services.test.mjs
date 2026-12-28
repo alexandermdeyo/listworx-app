@@ -34,10 +34,10 @@ test('add-ons need a qualifying service; unknown and duplicate codes are rejecte
 test('approved catalog prices', () => {
   const p = (c) => buildMediaQuote(c, [], null).totalCents;
   assert.deepEqual(
-    [p('contractor_essentials'), p('contractor_growth_media'), p('contractor_authority_media'), p('jobsite_progress'), p('before_after'), p('profile_video'), p('team_headshots')],
-    [59900, 149900, 299900, 39900, 74900, 49900, 29900],
+    [p('contractor_essentials'), p('contractor_growth_media'), p('contractor_authority_media'), p('jobsite_progress'), p('profile_video'), p('team_headshots')],
+    [59900, 149900, 299900, 39900, 49900, 29900],
   );
-  assert.equal(buildMediaQuote('before_after', [], null).visits, 2);
+  assert.throws(() => buildMediaQuote('before_after', [], null), MediaQuoteError, 'before and after is now booked with Kevin Craig');
 });
 
 test('checkout never reads a browser price or discount', () => {
@@ -114,7 +114,7 @@ test('booked time (with buffers) is not offered again', () => {
 });
 
 test('add-on time extends the first visit only', () => {
-  const q = buildMediaQuote('before_after', ['extra_hour'], null);
+  const q = { service: { code: 'before_after', minutes: 90, visits: 2 }, addons: [{ addMinutes: 60 }] };
   assert.equal(visitMinutes(q, {}, 1), 150);
   assert.equal(visitMinutes(q, {}, 2), 90);
   assert.equal(visitMinutes(q, { before_after: 120 }, 2), 120);

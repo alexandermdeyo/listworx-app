@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { Reveal } from '@/components/motion';
+import { KEVIN_LOGO, KEVIN_PATH } from '@/lib/partners/kevin-craig';
+
+/** Partners booked through ListWorx: their logo opens their ListWorx page, not their own site. */
+const HOUSE_PARTNERS: LogoItem[] = [
+  { id: 'kevin-craig', name: 'Oakridge Visuals', logo_url: KEVIN_LOGO, link_url: KEVIN_PATH, internal: true },
+];
 
 interface LogoItem {
+  internal?: boolean;
   id: string;
   name: string;
   logo_url: string;
@@ -31,7 +38,7 @@ export default function HomepageTrustBars({
   partnersOnly?: boolean;
   partnersTitle?: string;
 } = {}) {
-  const [partners, setPartners] = useState<LogoItem[]>([]);
+  const [partners, setPartners] = useState<LogoItem[]>(HOUSE_PARTNERS);
   const [pros, setPros] = useState<LogoItem[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -41,15 +48,16 @@ export default function HomepageTrustBars({
       partnersOnly ? Promise.resolve({ contractors: [] }) : fetch('/api/featured-contractors').then((r) => r.json()),
     ]).then(([p, c]) => {
       if (p.status === 'fulfilled' && Array.isArray(p.value?.partners)) {
-        setPartners(
-          p.value.partners.map((x: any) => ({
+        setPartners([
+          ...HOUSE_PARTNERS,
+          ...p.value.partners.map((x: any) => ({
             id: String(x.id),
             name: x.name ?? '',
             logo_url: x.logo_url,
             // Partner clicks go through the counter, then on to their website.
             link_url: x.link_url ? `/go/partner/${x.id}?from=${placement}` : null,
           })),
-        );
+        ]);
       }
       if (!partnersOnly && c.status === 'fulfilled' && Array.isArray(c.value?.contractors)) {
         setPros(
@@ -101,6 +109,8 @@ function LogoMarquee({
   items: LogoItem[];
   durationSeconds: number;
 }) {
+  // A few logos sit still and centered. They start scrolling once there are enough to fill the row.
+  const still = items.length < 5;
   const group = (clone: boolean) => (
     <div
       className="lw-marquee__group"
@@ -112,7 +122,7 @@ function LogoMarquee({
             src={it.logo_url}
             alt={it.name}
             loading="lazy"
-            className="h-10 w-auto max-w-[150px] object-contain opacity-60 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0 md:h-12 md:max-w-[180px]"
+            className="h-10 w-auto max-w-[150px] object-contain transition-all duration-300 md:h-12 md:max-w-[180px]"
           />
         );
         const key = `${clone ? 'c' : 'o'}-${it.id}-${i}`;
@@ -120,8 +130,7 @@ function LogoMarquee({
           <a
             key={key}
             href={it.link_url}
-            target="_blank"
-            rel="noopener nofollow sponsored"
+            {...(it.internal ? {} : { target: '_blank', rel: 'noopener nofollow sponsored' })}
             className="inline-flex shrink-0"
             aria-label={it.name}
           >
@@ -135,6 +144,8 @@ function LogoMarquee({
       })}
     </div>
   );
+
+  if (still) return <div className="flex flex-wrap items-center justify-center gap-x-14 gap-y-6">{group(false).props.children}</div>;
 
   return (
     <div className="lw-marquee">

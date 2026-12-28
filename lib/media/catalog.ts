@@ -65,9 +65,13 @@ export const MEDIA_PACKAGES: MediaItem[] = [
 
 export const MEDIA_SERVICES: MediaItem[] = [
   { code: 'jobsite_progress', name: 'Jobsite Progress Photography', kind: 'service', priceCents: 39900, minutes: 90, visits: 1, summary: '15 edited photos of a project in progress.', includes: ['15 edited photos', 'One location'] },
-  { code: 'before_after', name: 'Before-and-After Photography', kind: 'service', priceCents: 74900, minutes: 90, visits: 2, summary: 'Two visits: one before the work starts and one after it is finished.', includes: ['Two separate visits', 'Before and after photos of the same project'] },
   { code: 'profile_video', name: 'Contractor Profile Video', kind: 'service', priceCents: 49900, minutes: 120, visits: 1, summary: 'A short video introducing you and your business for your ListWorx profile and website.', includes: ['One edited profile video', 'One location'] },
   { code: 'team_headshots', name: 'Team Headshots', kind: 'service', priceCents: 29900, minutes: 60, visits: 1, summary: 'Professional headshots for up to five people.', includes: ['Up to five people', 'Edited headshots'] },
+];
+
+/** No longer sold, kept so past orders still show their name. Kevin Craig's Before and After replaces it. */
+export const RETIRED_MEDIA: MediaItem[] = [
+  { code: 'before_after', name: 'Before-and-After Photography', kind: 'service', priceCents: 74900, minutes: 90, visits: 2, summary: 'Two visits: one before the work starts and one after it is finished.', includes: ['Two separate visits', 'Before and after photos of the same project'] },
 ];
 
 export const MEDIA_ADDONS: MediaItem[] = [
@@ -80,7 +84,7 @@ export const MEDIA_ADDONS: MediaItem[] = [
 /** Add-ons that need an existing shoot can only be bought with one of these. */
 export const QUALIFYING_FOR_ADDONS = [...MEDIA_PACKAGES, ...MEDIA_SERVICES].map((i) => i.code);
 
-const ALL = [...MEDIA_PACKAGES, ...MEDIA_SERVICES, ...MEDIA_ADDONS];
+const ALL = [...MEDIA_PACKAGES, ...MEDIA_SERVICES, ...MEDIA_ADDONS, ...RETIRED_MEDIA];
 
 export function getMediaItem(code: string): MediaItem | undefined {
   return ALL.find((i) => i.code === code);
@@ -89,7 +93,7 @@ export function getMediaItem(code: string): MediaItem | undefined {
 /** Bookable main services (packages + à la carte services). */
 export function getBookableService(code: string): MediaItem | undefined {
   const item = getMediaItem(code);
-  return item && item.kind !== 'addon' ? item : undefined;
+  return item && item.kind !== 'addon' && !RETIRED_MEDIA.includes(item) ? item : undefined;
 }
 
 export type MembershipTier = 'network' | 'growth' | 'business_pro' | null;

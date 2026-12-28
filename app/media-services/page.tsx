@@ -116,6 +116,18 @@ export default function MediaServicesPage() {
                   </div>
                 </li>
               ))}
+              <li className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-semibold">Before and After Photography</p>
+                  <p className="text-sm text-white/60">Two visits and 25 edited images with matched pairs, by our featured media partner, Kevin Craig.</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-lg font-bold">$900</span>
+                  <Link href="/media-partners/kevin-craig?package=Before%20and%20After#book" className="whitespace-nowrap rounded-md border-2 border-lw-rust px-4 py-1.5 text-sm font-semibold hover:bg-lw-rust/10">
+                    See Kevin
+                  </Link>
+                </div>
+              </li>
             </ul>
           </div>
           <div>
