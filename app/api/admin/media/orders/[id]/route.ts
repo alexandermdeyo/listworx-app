@@ -6,6 +6,7 @@ import { buildMediaQuote, canTransition, visitMinutes } from '@/lib/media/catalo
 import { availableSlots, isPublishedSlot, localDate, slotFor, slotsOverlap } from '@/lib/media/schedule';
 import { loadScheduleContext } from '@/lib/server/media-schedule';
 import { sendCustomerMediaEmail } from '@/lib/server/media-emails';
+import { parsePartnerPay } from '@/lib/server/media-partner-pay';
 import { reconcileRefunds, liveVisitCount } from '@/lib/media/refunds';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,13 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       const patch: Record<string, unknown> = { updated_at: now() };
       for (const k of ['assigned_provider', 'admin_notes', 'deliverables_url']) if (k in body) patch[k] = String(body[k] ?? '').slice(0, 4000) || null;
       await db.from('media_orders').update(patch).eq('id', order.id);
+    } else if (action === 'partner_pay') {
+      // Bookkeeping only: records a payment made outside the site. No money moves here.
+      if (['pending', 'expired'].includes(order.payment_status)) return fail('The customer has not paid for this order.');
+      const pay = parsePartnerPay(body);
+      if (!pay.ok) return fail(pay.error);
+      const { error } = await db.from('media_orders').update({ ...pay.patch, updated_at: now() }).eq('id', order.id);
+      if (error) return fail('Could not save that. Try again.', 500);
     } else if (action === 'confirm') {
       if (!canTransition(order.fulfillment_status, 'confirmed', order.payment_status)) return fail('This order cannot be confirmed (it must be paid and awaiting confirmation).');
       if (liveVisitCount(liveAppts(order)) < (order.visits_required || 1)) {
@@ -94,7 +102,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     } else if (action === 'cancel') {
       if (!canTransition(order.fulfillment_status, 'canceled', order.payment_status)) return fail('This order cannot be canceled.');
       await db.from('media_appointments').update({ status: 'canceled', updated_at: now() }).eq('order_id', order.id).in('status', ['hold', ...LIVE_APPT]);
-      await db.from('media_orders').update({ fulfillment_status: 'canceled', updated_at: now() }).eq('id', order.id);
+      await db.from('media_orders').update({ fulfillment_status: 'canceled', ...(order.partner_paid_on ? {} : { partner_cost_cents: 0 }), updated_at: now() }).eq('id', order.id);
       if (order.payment_status !== 'pending') await sendCustomerMediaEmail('canceled', order, []);
     } else if (action === 'refund') {
       return await refund(order, body, fail);

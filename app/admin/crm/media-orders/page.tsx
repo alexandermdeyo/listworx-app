@@ -5,9 +5,59 @@ import { useSearchParams } from 'next/navigation';
 import AdminApiPage, { adminBtn, adminBtnGhost, adminInput } from '@/components/admin/AdminApiPage';
 import { authFetch } from '@/lib/auth-fetch';
 import { FULFILLMENT_LABELS, FULFILLMENT_TRANSITIONS, formatUsd, type FulfillmentStatus } from '@/lib/media/catalog';
+import { partnerPayState, partnerTotals } from '@/lib/media/partner-owed';
 
 const fmt = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+
+const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+
+/** Internal record of what Kevin is owed on this order. Customers never see it. */
+function KevinPay({ order, busy, act }: { order: any; busy: boolean; act: (body: Record<string, unknown>, confirmText?: string) => void }) {
+  const [amount, setAmount] = useState(order.partner_cost_cents == null ? '' : String(order.partner_cost_cents / 100));
+  const [paid, setPaid] = useState(!!order.partner_paid_on);
+  const [on, setOn] = useState(order.partner_paid_on || today());
+  const [note, setNote] = useState(order.partner_paid_note || '');
+  useEffect(() => { setAmount(order.partner_cost_cents == null ? '' : String(order.partner_cost_cents / 100)); }, [order.partner_cost_cents]);
+  const state = partnerPayState(order);
+  return (
+    <div className="space-y-3 rounded-lg border border-zinc-700 p-4">
+      <p className="font-semibold text-zinc-300">
+        Kevin&apos;s pay{' '}
+        <span className={state === 'paid' ? 'text-green-400' : state === 'due' ? 'text-amber-300' : 'text-zinc-400'}>
+          {state === 'paid' ? `Paid ${day(order.partner_paid_on)}` : state === 'due' ? 'Pay him now' : state === 'upcoming' ? 'Pay him after delivery' : 'Nothing owed'}
+        </span>
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="text-xs text-zinc-400">
+          Amount owed ($)
+          <input className={`${adminInput} mt-1 block w-28`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </label>
+        <label className="flex min-h-[40px] items-center gap-2 font-semibold text-white">
+          <input type="checkbox" className="h-5 w-5" checked={paid} onChange={(e) => setPaid(e.target.checked)} /> Paid Kevin
+        </label>
+        {paid && (
+          <>
+            <label className="text-xs text-zinc-400">
+              Date paid
+              <input type="date" className={`${adminInput} mt-1 block`} value={on} onChange={(e) => setOn(e.target.value)} />
+            </label>
+            <label className="text-xs text-zinc-400">
+              Check number or note
+              <input className={`${adminInput} mt-1 block`} value={note} onChange={(e) => setNote(e.target.value)} />
+            </label>
+          </>
+        )}
+        <button disabled={busy} className={adminBtn} onClick={() => act({ action: 'partner_pay', amount, paid, paid_on: on, note })}>Save Kevin&apos;s pay</button>
+      </div>
+      <p className="text-xs text-zinc-500">
+        This is only a record. It doesn&apos;t send money.
+        {order.fulfillment_status === 'canceled' ? ' Canceled orders go to $0. If you still owe him something, type it in.' : ''}
+      </p>
+    </div>
+  );
+}
 
 function OrderCard({ order, onChange }: { order: any; onChange: (o: any) => void }) {
   const [busy, setBusy] = useState(false);
@@ -79,7 +129,7 @@ function OrderCard({ order, onChange }: { order: any; onChange: (o: any) => void
 
       {next.includes('reschedule_proposed') && (
         <div className="flex flex-wrap items-end gap-2">
-          {order.service_code === 'before_after' && (
+          {order.visits_required === 2 && (
             <select className={adminInput} value={propose.visit} onChange={(e) => setPropose({ ...propose, visit: e.target.value })}>
               <option value="1">Visit 1</option>
               <option value="2">Visit 2</option>
@@ -107,6 +157,8 @@ function OrderCard({ order, onChange }: { order: any; onChange: (o: any) => void
           <span className="text-xs text-zinc-500">Blank = full remaining amount</span>
         </div>
       )}
+
+      {order.payment_status !== 'pending' && order.payment_status !== 'expired' && <KevinPay order={order} busy={busy} act={act} />}
 
       <div className="grid gap-2 md:grid-cols-3">
         <input className={adminInput} placeholder="Assigned provider (internal)" value={fields.assigned_provider} onChange={(e) => setFields({ ...fields, assigned_provider: e.target.value })} />
@@ -138,15 +190,29 @@ function Orders() {
   useEffect(() => { load(); }, [load]);
 
   const shown = (orders || []).filter((o) =>
-    filter === 'all' ? true : filter === 'active' ? !['completed', 'canceled'].includes(o.fulfillment_status) : o.fulfillment_status === filter,
+    filter === 'all' ? true : filter === 'owed' ? partnerPayState(o) === 'due' : filter === 'active' ? !['completed', 'canceled'].includes(o.fulfillment_status) : o.fulfillment_status === filter,
   );
+
+  const owed = partnerTotals(orders || []);
 
   return (
     <>
+      {orders && (
+        <div className="mb-5 grid gap-3 sm:grid-cols-3">
+          {([['You owe Kevin now', owed.due, 'Delivered, not paid yet'], ['Coming up', owed.upcoming, 'Booked, not delivered yet'], ['Paid to Kevin', owed.paid, 'All orders so far']] as const).map(([label, cents, sub], i) => (
+            <div key={label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+              <p className="text-sm text-zinc-400">{label}</p>
+              <p className={`text-2xl font-bold ${i === 0 && cents > 0 ? 'text-amber-300' : 'text-white'}`}>{formatUsd(cents)}</p>
+              <p className="text-xs text-zinc-500">{sub}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <select className={adminInput} value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="active">Open orders</option>
           <option value="all">All</option>
+          <option value="owed">Owe Kevin now</option>
           {Object.entries(FULFILLMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         <label className="flex items-center gap-2 text-sm text-zinc-400"><input type="checkbox" checked={unpaid} onChange={(e) => setUnpaid(e.target.checked)} /> Include unpaid/abandoned checkouts</label>
@@ -166,6 +232,7 @@ function Orders() {
                 <div className="text-right text-sm">
                   <p>{appt ? fmt(appt.starts_at) : 'No time'}</p>
                   <p className="text-zinc-400">{FULFILLMENT_LABELS[o.fulfillment_status as FulfillmentStatus]} · {formatUsd(o.total_cents)} {o.payment_status}</p>
+                  {partnerPayState(o) === 'due' && <p className="font-semibold text-amber-300">Pay Kevin {formatUsd(o.partner_cost_cents)}</p>}
                 </div>
               </button>
               {open === o.id && <OrderCard order={o} onChange={(u) => setOrders((list) => (list || []).map((x) => (x.id === u.id ? { ...x, ...u } : x)))} />}

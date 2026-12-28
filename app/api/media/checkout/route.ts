@@ -1,3 +1,4 @@
+import { partnerCostFor } from '@/lib/server/media-partner-pay';
 import { NextRequest, NextResponse } from 'next/server';
 import { createStripeServerClient } from '@/lib/stripe-server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
@@ -82,6 +83,7 @@ export async function POST(request: NextRequest) {
         total_cents: quote.totalCents,
         membership_tier: membership?.tier || null,
         visits_required: quote.visits,
+        partner_cost_cents: partnerCostFor(quote.service.code),
         hold_expires_at: holdExpiresAt,
       })
       .select('id, order_number')
