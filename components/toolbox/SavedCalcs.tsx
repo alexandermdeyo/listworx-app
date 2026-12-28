@@ -18,7 +18,7 @@ export default function SavedCalcs<T extends object>({
   defaultName,
   freeAccount,
 }: {
-  tool: 'labor-rate' | 'break-even' | 'job-profitability' | 'project-estimating' | 'cleaning-estimator' | 'rental-property' | 'fix-and-flip' | 'home-sale' | 'max-offer';
+  tool: 'labor-rate' | 'break-even' | 'job-profitability' | 'project-estimating' | 'cleaning-estimator' | 'rental-property' | 'fix-and-flip' | 'home-sale' | 'max-offer' | 'deal-analyzer';
   value: T;
   onLoad: (data: T) => void;
   defaultName?: string;

@@ -59,6 +59,7 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
         { label: 'Final Walkthrough Checklist', href: '/tools/final-walkthrough' },
         { label: 'Before and After Photo Checklist', href: '/tools/before-after-photos' },
         { label: 'IronClad Self-Assessment', href: '/tools/ironclad-self-assessment' },
+        { label: 'Deal Analyzer', href: '/tools/deal-analyzer' },
         { label: 'Rental Property Calculator', href: '/tools/rental-property' },
         { label: 'Maximum Offer Calculator', href: '/tools/max-offer' },
         { label: 'Fix and Flip Calculator', href: '/tools/fix-and-flip' },

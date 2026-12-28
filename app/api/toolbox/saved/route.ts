@@ -4,7 +4,7 @@ import { getRequestUser } from '@/lib/server/require-admin';
 
 export const dynamic = 'force-dynamic';
 
-const SAVABLE_TOOLS = ['labor-rate', 'break-even', 'job-profitability', 'project-estimating', 'cleaning-estimator', 'rental-property', 'fix-and-flip', 'home-sale', 'max-offer'] as const;
+const SAVABLE_TOOLS = ['labor-rate', 'break-even', 'job-profitability', 'project-estimating', 'cleaning-estimator', 'rental-property', 'fix-and-flip', 'home-sale', 'max-offer', 'deal-analyzer'] as const;
 const MAX_PER_USER = 200;
 const MAX_BYTES = 50_000;
 

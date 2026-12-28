@@ -226,6 +226,16 @@ export const TOOLS: Tool[] = [
     menu: 'investor',
   },
   {
+    slug: 'deal-analyzer',
+    title: 'Deal Analyzer',
+    summary: 'Paste a listing and find out if it is a good buy, including creative ways to pay for it.',
+    kind: 'calculator',
+    audience: ['investor'],
+    access: 'free',
+    status: 'published',
+    menu: 'investor',
+  },
+  {
     slug: 'max-offer',
     title: 'Maximum Offer Calculator',
     summary: 'Your top offer on a house that needs work, using the 70% rule or your own percent.',
