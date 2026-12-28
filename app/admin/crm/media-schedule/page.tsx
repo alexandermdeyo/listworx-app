@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import AdminApiPage, { adminBtn, adminBtnGhost, adminInput } from '@/components/admin/AdminApiPage';
 import { authFetch } from '@/lib/auth-fetch';
-import { MEDIA_PACKAGES, MEDIA_SERVICES } from '@/lib/media/catalog';
+import { MEDIA_SERVICES } from '@/lib/media/catalog';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SERVICES = [...MEDIA_PACKAGES, ...MEDIA_SERVICES];
+const SERVICES = MEDIA_SERVICES;
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const hm = (t: string) => String(t).slice(0, 5);
 

@@ -5,13 +5,13 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import Navigation from '@/components/Navigation';
-import { MEDIA_ADDONS, MEDIA_PACKAGES, MEDIA_SERVICES, formatUsd, getBookableService } from '@/lib/media/catalog';
+import { MEDIA_ADDONS, MEDIA_SERVICES, formatUsd, getBookableService } from '@/lib/media/catalog';
 import { authFetch, getSignedInEmail } from '@/lib/auth-fetch';
 
 type Quote = { lines: Array<{ code: string; name: string; retailCents: number; discountCents: number; finalCents: number }>; retailCents: number; discountPercent: number; discountCents: number; totalCents: number; visits: number; membership: string | null };
 type DateSlots = { date: string; slots: Array<{ starts_at: string; label: string }> };
 
-const SERVICES = [...MEDIA_PACKAGES, ...MEDIA_SERVICES];
+const SERVICES = MEDIA_SERVICES;
 // Matches the site-wide form style (white field, dark text) with light gray example text.
 const input = 'w-full rounded-md border border-zinc-300 px-3 py-2.5 text-base placeholder:text-zinc-400 focus:border-lw-rust focus:outline-none focus:ring-2 focus:ring-lw-rust/30';
 const label = 'mb-1.5 block text-sm font-semibold text-white';
@@ -109,7 +109,7 @@ function VisitPicker({ service, addons, visit, value, onChange, after }: { servi
 
 function BookingForm() {
   const params = useSearchParams();
-  const [service, setService] = useState(getBookableService(params.get('service') || '')?.code || 'contractor_essentials');
+  const [service, setService] = useState(getBookableService(params.get('service') || '')?.code || 'job_photos');
   const [addons, setAddons] = useState<string[]>([]);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [appts, setAppts] = useState<string[]>(['', '']);
@@ -156,6 +156,7 @@ function BookingForm() {
             ))}
           </select>
           <p className="mt-2 text-sm text-white/60">{item.summary}</p>
+          {MEDIA_ADDONS.length > 0 && (<>
           <p className="mt-5 text-sm font-semibold">Add-ons (optional)</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {MEDIA_ADDONS.map((a) => (
@@ -165,6 +166,7 @@ function BookingForm() {
               </label>
             ))}
           </div>
+          </>)}
         </section>
 
         <section className="min-w-0 rounded-2xl border border-mailer-border bg-mailer-card p-6">

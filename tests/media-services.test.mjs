@@ -2,42 +2,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildMediaQuote, MediaQuoteError, mediaDiscountPercent, canTransition, visitMinutes, stripeLineItems, MEDIA_PACKAGES, MEDIA_SERVICES, MEDIA_ADDONS } from '../lib/media/catalog.ts';
+import { buildMediaQuote, MediaQuoteError, mediaDiscountPercent, canTransition, visitMinutes, stripeLineItems, MEDIA_SERVICES, MEDIA_ADDONS, RETIRED_MEDIA, getMediaItem, formatUsd } from '../lib/media/catalog.ts';
 import { reconcileRefunds, liveVisitCount } from '../lib/media/refunds.ts';
 import { availableSlots, isPublishedSlot, slotFor, slotsOverlap, zonedToUtc, openWindows, EARLIEST_START } from '../lib/media/schedule.ts';
 import { currentMembership, hasFlyerBuilder, hasPaidResources, socialPostAllowance, COMPARISON_ROWS, periodMonth } from '../lib/membership/benefits.ts';
 
 // ── Pricing and discounts ───────────────────────────────────────────────────
 test('retail pricing for guests and Network; 5% Growth; 10% Business Pro; never stacked', () => {
-  assert.equal(buildMediaQuote('contractor_essentials', [], null).totalCents, 59900);
-  assert.equal(buildMediaQuote('contractor_essentials', [], 'network').totalCents, 59900);
-  const g = buildMediaQuote('contractor_growth_media', ['drone_photo'], 'growth');
-  assert.equal(g.retailCents, 149900 + 17500);
+  assert.equal(buildMediaQuote('job_photos', [], null).totalCents, 47400);
+  assert.equal(buildMediaQuote('job_photos', [], 'network').totalCents, 47400);
+  const g = buildMediaQuote('editorial_photography', [], 'growth');
   assert.equal(g.discountPercent, 5);
-  assert.equal(g.totalCents, g.retailCents - g.discountCents);
-  assert.equal(g.discountCents, Math.round(149900 * 0.05) + Math.round(17500 * 0.05));
-  const bp = buildMediaQuote('contractor_authority_media', [], 'business_pro');
-  assert.equal(bp.totalCents, 299900 - 29990);
+  assert.equal(g.totalCents, 95400 - 4770);
+  const bp = buildMediaQuote('before_and_after', [], 'business_pro');
+  assert.equal(bp.totalCents, 90000 - 9000);
+  assert.equal(bp.visits, 2);
   assert.equal(mediaDiscountPercent('business_pro'), 10);
   assert.equal(mediaDiscountPercent(/** @type any */ ('elite')), 0, 'legacy/unknown tiers get no discount');
 });
 
-test('add-ons need a qualifying service; unknown and duplicate codes are rejected', () => {
-  assert.throws(() => buildMediaQuote('drone_photo', [], null), MediaQuoteError, 'add-on cannot be bought alone');
-  assert.throws(() => buildMediaQuote('extra_hour', [], 'business_pro'), MediaQuoteError);
-  assert.throws(() => buildMediaQuote('contractor_essentials', ['drone_photo', 'drone_photo'], null), MediaQuoteError);
-  assert.throws(() => buildMediaQuote('contractor_essentials', ['matterport'], null), MediaQuoteError);
-  assert.throws(() => buildMediaQuote('matterport', [], null), MediaQuoteError, 'Matterport is not sold');
-  assert.equal(buildMediaQuote('team_headshots', ['extra_15_photos'], null).totalCents, 29900 + 17500);
+test('unknown, retired and add-on codes are rejected', () => {
+  for (const c of ['matterport', ...RETIRED_MEDIA.map((i) => i.code)]) {
+    assert.throws(() => buildMediaQuote(c, [], null), MediaQuoteError, c);
+    assert.throws(() => buildMediaQuote('job_photos', [c], null), MediaQuoteError, `${c} as add-on`);
+    if (c !== 'matterport') assert.ok(getMediaItem(c)?.name, `${c} still names past orders`);
+  }
 });
 
-test('approved catalog prices', () => {
-  const p = (c) => buildMediaQuote(c, [], null).totalCents;
-  assert.deepEqual(
-    [p('contractor_essentials'), p('contractor_growth_media'), p('contractor_authority_media'), p('jobsite_progress'), p('profile_video'), p('team_headshots')],
-    [59900, 149900, 299900, 39900, 49900, 29900],
-  );
-  assert.throws(() => buildMediaQuote('before_after', [], null), MediaQuoteError, 'before and after is now booked with Kevin Craig');
+test('online prices match the prices shown on Kevin Craig\'s page', () => {
+  const src = readFileSync('lib/partners/kevin-craig.ts', 'utf8');
+  assert.deepEqual(MEDIA_SERVICES.map((s) => s.priceCents), [47400, 90000, 81000, 59400, 95400]);
+  for (const s of MEDIA_SERVICES) assert.ok(src.includes(`name: '${s.name}', price: '${formatUsd(s.priceCents)}'`), s.name);
 });
 
 test('checkout never reads a browser price or discount', () => {
@@ -157,7 +152,7 @@ test('media webhook is verified, paid-only, idempotent, and retries failed notic
 
 test('Stripe checkout total equals the displayed total; browser cannot change it', () => {
   for (const tier of [null, 'network', 'growth', 'business_pro']) {
-    for (const svc of [...MEDIA_PACKAGES, ...MEDIA_SERVICES]) {
+    for (const svc of MEDIA_SERVICES) {
       const q = buildMediaQuote(svc.code, MEDIA_ADDONS.map((a) => a.code), tier);
       const stripeTotal = stripeLineItems(q).reduce((s, li) => s + li.price_data.unit_amount * li.quantity, 0);
       assert.equal(stripeTotal, q.totalCents, `${svc.code} ${tier}`);

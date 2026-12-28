@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowRight, CircleCheck as CheckCircle, Home, Camera, Megaphone } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import MembershipComparison from '@/components/membership/MembershipComparison';
-import { MEDIA_PACKAGES, MEDIA_SERVICES, formatUsd } from '@/lib/media/catalog';
+import { MEDIA_SERVICES, formatUsd } from '@/lib/media/catalog';
+import { BUNDLES } from '@/lib/partners/kevin-craig';
 import Brushstroke from '@/components/brand/Brushstroke';
 import HeroPhoto from '@/components/brand/HeroPhoto';
 import PhotoStrip from '@/components/brand/PhotoStrip';
@@ -51,7 +52,7 @@ export default function PricingPage() {
           {[
             { icon: Home, title: 'Homeowners and realtors', price: 'Free', body: 'Send a request and get up to three approved local contractors to choose from.', href: '/request', cta: 'Find a contractor' },
             { icon: Megaphone, title: 'Contractors', price: '$0 to $299/mo', body: 'Join the network free, or add business resources and member pricing.', href: '#memberships', cta: 'See memberships' },
-            { icon: Camera, title: 'Photo and video', price: `From ${formatUsd(Math.min(...MEDIA_SERVICES.map((s) => s.priceCents), ...MEDIA_PACKAGES.map((p) => p.priceCents)))}`, body: 'Jobsite, branding, real estate, and drone photography plus short video.', href: '#media', cta: 'See media pricing' },
+            { icon: Camera, title: 'Photo and video', price: `From ${formatUsd(Math.min(...MEDIA_SERVICES.map((s) => s.priceCents)))}`, body: 'Job, project, and listing photography, film, and websites.', href: '#media', cta: 'See media pricing' },
           ].map((c) => (
             <div key={c.title} className="flex flex-col rounded-2xl border border-mkt-ink/10 p-6">
               <c.icon className="h-6 w-6 text-lw-rust" />
@@ -88,7 +89,7 @@ export default function PricingPage() {
       <section id="media" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12 md:py-14">
         <h2 className="text-3xl font-bold md:text-4xl">ListWorx Media Services</h2>
         <p className="mt-3 max-w-2xl text-mkt-ink/70">
-          Paid up front when you book. Growth members save 5% and Business Pro members save 10%, applied automatically when you&apos;re signed in.
+          Shot by our featured media partner, Kevin Craig of Oakridge Visuals, and booked through ListWorx. Single shoots are paid up front. Growth members save 5% and Business Pro members save 10%, applied automatically when you&apos;re signed in.
         </p>
         <PhotoStrip
           className="mt-8"
@@ -101,15 +102,15 @@ export default function PricingPage() {
         />
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-mkt-ink/10 p-6">
-            <p className="font-bold">Contractor packages</p>
+            <p className="font-bold">Packages</p>
             <ul className="mt-4 space-y-3 text-sm">
-              {MEDIA_PACKAGES.map((p) => (
-                <li key={p.code} className="flex items-start justify-between gap-4">
+              {BUNDLES.map((p) => (
+                <li key={p.name} className="flex items-start justify-between gap-4">
                   <span>
                     <span className="font-semibold">{p.name}</span>
-                    <span className="block text-mkt-ink/60">{p.includes.slice(0, 3).join(', ')}</span>
+                    <span className="block text-mkt-ink/60">{p.body} {p.hosting}.</span>
                   </span>
-                  <span className="whitespace-nowrap font-bold">{formatUsd(p.priceCents)}</span>
+                  <span className="whitespace-nowrap font-bold">{p.price}</span>
                 </li>
               ))}
             </ul>
@@ -124,7 +125,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-mkt-ink/55">Add-ons like drone photos, extra edited photos, a social reel, or an extra hour are added at booking.</p>
+            <p className="mt-4 text-xs text-mkt-ink/55">Property films, project films, websites, and larger projects are priced by the job.</p>
           </div>
         </div>
         <Link href="/media-services" className="mt-6 inline-flex items-center gap-2 rounded-md bg-lw-rust px-5 py-2.5 font-semibold text-white hover:bg-lw-rust-hover">
