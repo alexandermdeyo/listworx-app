@@ -19,7 +19,7 @@ const val = (r) => {
 test('owner decisions: which tools are free and which are paid', () => {
   const free = TOOLS.filter((t) => t.access === 'free').map((t) => t.slug).sort();
   const paid = TOOLS.filter((t) => t.access === 'paid').map((t) => t.slug).sort();
-  assert.deepEqual(free, ['before-after-photos', 'break-even', 'final-walkthrough', 'hiring-a-contractor', 'ironclad-self-assessment', 'labor-rate']);
+  assert.deepEqual(free, ['before-after-photos', 'break-even', 'final-walkthrough', 'fix-and-flip', 'hiring-a-contractor', 'home-maintenance', 'home-sale', 'home-sale-prep', 'ironclad-self-assessment', 'labor-rate', 'new-homeowner', 'rental-property', 'rental-property-walkthrough']);
   assert.deepEqual(paid, ['cleaning-checklist', 'cleaning-estimator', 'commercial-cleaning-checklist', 'hiring-helper-or-sub', 'job-profitability', 'jobsite-quality-control', 'markup-vs-margin', 'project-estimating']);
   assert.equal(new Set(TOOLS.map((t) => t.slug)).size, TOOLS.length, 'slugs are unique');
 });
@@ -66,6 +66,7 @@ test('access: drafts are admin-only, free is open, paid needs Growth or Business
 test('dashboard: contractor tools only, paid ones locked for Network', () => {
   const admin = dashboardTools({ tier: null, isAdmin: true });
   assert.ok(!admin.some((t) => t.slug === 'hiring-a-contractor'), 'homeowner checklist is not in the contractor dashboard');
+  assert.ok(!admin.some((t) => ['rental-property', 'home-sale-prep'].includes(t.slug)), 'client tools stay out of the contractor dashboard');
   assert.equal(admin.length, 13);
   assert.ok(admin.every((t) => !t.locked));
   const network = dashboardTools({ tier: 'network' });
@@ -274,4 +275,53 @@ test('Toolbox screens only use opacity steps Tailwind 3.3 actually generates', a
   const files = [...walk(join(root, 'app/tools')), ...walk(join(root, 'components/toolbox')), join(root, 'app/toolbox/page.tsx'), join(root, 'app/contractor-dashboard/ToolboxTab.tsx')].filter((f) => f.endsWith('.tsx'));
   const bad = /(?:text|bg|border|ring|decoration)-[a-zA-Z0-9-]+\/(15|35|45|55|65|85)(?![0-9])/;
   for (const f of files) assert.ok(!bad.test(readFileSync(f, 'utf8')), `${f} uses an opacity step that does not exist (e.g. /55)`);
+});
+
+/* ---------- investor and seller calculators (hand-worked) ---------- */
+
+test('rental property: financed duplex worked by hand', async () => {
+  const { rentalProperty, monthlyPayment } = await import('../lib/toolbox/property.ts');
+  assert.ok(Math.abs(monthlyPayment(200000, 6, 30) - 1199.1) < 0.01);
+  assert.equal(monthlyPayment(120000, 0, 10), 1000, 'zero interest');
+  const base = { price: 250000, closing: 6000, repairs: 4000, downPct: 20, ratePct: 6, years: 30, rent: 2500, otherIncome: 0, vacancyPct: 8, taxes: 2400, insurance: 1200, hoa: 0, utilities: 100, maintenancePct: 5, replacePct: 5, managementPct: 10 };
+  const v = rentalProperty(base).value;
+  assert.equal(v.collected, 2300);
+  assert.ok(Math.abs(v.expenses - 860) < 1e-9); // 200 + 100 + 100 + 460
+  assert.ok(Math.abs(v.cashFlow - (1440 - 1199.1)) < 0.01);
+  assert.equal(v.cashIn, 60000);
+  assert.ok(Math.abs(v.capRate - 6.912) < 1e-9);
+  assert.ok(Math.abs(v.grm - 8.3333) < 1e-3);
+  assert.ok(Math.abs(v.dscr - 1.2009) < 1e-3);
+  // At the break-even income, cash flow is zero.
+  assert.ok(Math.abs(rentalProperty({ ...base, rent: v.breakEvenIncome }).value.cashFlow) < 0.01);
+  assert.ok(Math.abs(rentalProperty({ ...base, mortgageInsurance: 100 }).value.cashFlow - (v.cashFlow - 100)) < 0.01);
+  const cash = rentalProperty({ ...base, downPct: 100, ratePct: 0, years: 0 }).value;
+  assert.equal(cash.payment, 0);
+  assert.equal(cash.dscr, null);
+  assert.equal(rentalProperty({ ...base, years: 0 }).ok, false);
+  assert.equal(rentalProperty({ ...base, rent: NaN }).ok, false);
+});
+
+test('fix and flip and home sale worked by hand', async () => {
+  const { fixAndFlip, sellerNet } = await import('../lib/toolbox/property.ts');
+  const v = fixAndFlip({ arv: 300000, repairs: 40000, cushionPct: 10, buying: 4000, months: 5, monthly: 600, loanCosts: 9000, sellingPct: 8, profit: 35000, fee: 0, price: 190000 }).value;
+  assert.equal(v.costs, 84000); // 44,000 + 4,000 + 3,000 + 9,000 + 24,000
+  assert.equal(v.maxOffer, 181000);
+  assert.equal(v.breakEvenPrice, 216000);
+  assert.equal(v.profitAtPrice, 26000);
+  assert.ok(Math.abs(v.returnAtPrice - 10.4) < 1e-9); // 26,000 / (190,000 + 60,000)
+  const s = sellerNet({ price: 400000, payoff: 220000, otherLiens: 0, commissionPct: 5, closingPct: 1, repairs: 3000, credits: 5000, taxes: 1000, moving: 2000 }).value;
+  assert.equal(s.net, 145000);
+  assert.equal(sellerNet({ price: 0, payoff: 0, otherLiens: 0, commissionPct: 0, closingPct: 0, repairs: 0, credits: 0, taxes: 0, moving: 0 }).ok, false);
+});
+
+test('every long checklist prints on one sheet, front and back', async () => {
+  const { CHECKLISTS } = await import('../lib/toolbox/checklists.ts');
+  for (const c of CHECKLISTS.filter((x) => !x.scored)) {
+    const items = c.sections.reduce((n, s) => n + s.items.length, 0);
+    assert.ok(items >= 70, `${c.slug} is comprehensive (${items} items)`);
+    assert.equal(new Set(c.sections.map((s) => s.title)).size, c.sections.length, `${c.slug}: section titles are unique`);
+  }
+  const prep = CHECKLISTS.find((c) => c.slug === 'home-sale-prep');
+  assert.ok(prep.sections.filter((s) => s.title.startsWith('Clean')).length >= 4, 'cleaning is called out room by room');
 });

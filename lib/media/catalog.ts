@@ -22,7 +22,25 @@ export type MediaItem = {
   includes: string[];
 };
 
-export const MEDIA_PACKAGES: MediaItem[] = [
+/**
+ * Kevin Craig's fixed-price shoots, booked and paid for online. Prices are his
+ * price plus 20% and must match lib/partners/kevin-craig.ts (tested). His
+ * packages with a price range, his bundles and his websites are requested, not
+ * bought here, because the final price depends on the job.
+ */
+export const MEDIA_SERVICES: MediaItem[] = [
+  { code: 'job_photos', name: 'Job Photos', kind: 'service', priceCents: 47400, minutes: 60, visits: 1, summary: 'One visit of up to 1 hour and 12 to 15 edited images of a finished job.', includes: ['Up to 1 hour on-site', '12 to 15 edited images'] },
+  { code: 'before_and_after', name: 'Before and After', kind: 'service', priceCents: 90000, minutes: 90, visits: 2, summary: 'Two visits, one before work starts and one when it is done, with 25 edited images.', includes: ['Two visits', '25 edited images', 'Matched before and after pairs'] },
+  { code: 'job_reels', name: 'Job Reels', kind: 'service', priceCents: 81000, minutes: 120, visits: 1, summary: 'One visit of up to 2 hours at one job and three vertical clips with captions.', includes: ['Up to 2 hours on-site', 'Three vertical clips with captions'] },
+  { code: 'listing_essentials', name: 'Listing Essentials', kind: 'service', priceCents: 59400, minutes: 90, visits: 1, summary: 'For homes up to 2,500 sq ft. 20 to 25 edited interior and exterior images.', includes: ['Homes up to 2,500 sq ft', '20 to 25 edited images'] },
+  { code: 'editorial_photography', name: 'Editorial Photography', kind: 'service', priceCents: 95400, minutes: 120, visits: 1, summary: 'For homes up to about 4,000 sq ft. 35 to 50 edited images, with aerial stills where the lot calls for them.', includes: ['Homes up to about 4,000 sq ft', '35 to 50 edited images'] },
+];
+
+/** Add-ons sold at checkout. None right now: Kevin's add-ons are priced per job. */
+export const MEDIA_ADDONS: MediaItem[] = [];
+
+/** No longer sold, kept so past orders still show their name. */
+export const RETIRED_MEDIA: MediaItem[] = [
   {
     code: 'contractor_essentials',
     name: 'Contractor Essentials',
@@ -61,16 +79,10 @@ export const MEDIA_PACKAGES: MediaItem[] = [
       'Drone footage where legally permitted and operationally feasible',
     ],
   },
-];
-
-export const MEDIA_SERVICES: MediaItem[] = [
   { code: 'jobsite_progress', name: 'Jobsite Progress Photography', kind: 'service', priceCents: 39900, minutes: 90, visits: 1, summary: '15 edited photos of a project in progress.', includes: ['15 edited photos', 'One location'] },
-  { code: 'before_after', name: 'Before-and-After Photography', kind: 'service', priceCents: 74900, minutes: 90, visits: 2, summary: 'Two visits: one before the work starts and one after it is finished.', includes: ['Two separate visits', 'Before and after photos of the same project'] },
   { code: 'profile_video', name: 'Contractor Profile Video', kind: 'service', priceCents: 49900, minutes: 120, visits: 1, summary: 'A short video introducing you and your business for your ListWorx profile and website.', includes: ['One edited profile video', 'One location'] },
   { code: 'team_headshots', name: 'Team Headshots', kind: 'service', priceCents: 29900, minutes: 60, visits: 1, summary: 'Professional headshots for up to five people.', includes: ['Up to five people', 'Edited headshots'] },
-];
-
-export const MEDIA_ADDONS: MediaItem[] = [
+  { code: 'before_after', name: 'Before-and-After Photography', kind: 'service', priceCents: 74900, minutes: 90, visits: 2, summary: 'Two visits: one before the work starts and one after it is finished.', includes: ['Two separate visits', 'Before and after photos of the same project'] },
   { code: 'drone_photo', name: 'Drone Photo Add-on', kind: 'addon', priceCents: 17500, minutes: 0, addMinutes: 30, visits: 1, summary: 'Aerial photos where legally permitted and operationally feasible.', includes: [] },
   { code: 'extra_15_photos', name: 'Additional 15 Edited Photos', kind: 'addon', priceCents: 17500, minutes: 0, addMinutes: 0, visits: 1, summary: '15 more edited photos from the same shoot.', includes: [] },
   { code: 'vertical_reel', name: 'Edited Vertical Social Reel', kind: 'addon', priceCents: 24900, minutes: 0, addMinutes: 30, visits: 1, summary: 'One edited vertical reel from the same shoot.', includes: [] },
@@ -78,18 +90,18 @@ export const MEDIA_ADDONS: MediaItem[] = [
 ];
 
 /** Add-ons that need an existing shoot can only be bought with one of these. */
-export const QUALIFYING_FOR_ADDONS = [...MEDIA_PACKAGES, ...MEDIA_SERVICES].map((i) => i.code);
+export const QUALIFYING_FOR_ADDONS = MEDIA_SERVICES.map((i) => i.code);
 
-const ALL = [...MEDIA_PACKAGES, ...MEDIA_SERVICES, ...MEDIA_ADDONS];
+const ALL = [...MEDIA_SERVICES, ...MEDIA_ADDONS, ...RETIRED_MEDIA];
 
 export function getMediaItem(code: string): MediaItem | undefined {
   return ALL.find((i) => i.code === code);
 }
 
-/** Bookable main services (packages + à la carte services). */
+/** Services that can be booked and paid for online. */
 export function getBookableService(code: string): MediaItem | undefined {
   const item = getMediaItem(code);
-  return item && item.kind !== 'addon' ? item : undefined;
+  return item && item.kind !== 'addon' && !RETIRED_MEDIA.includes(item) ? item : undefined;
 }
 
 export type MembershipTier = 'network' | 'growth' | 'business_pro' | null;
@@ -126,7 +138,7 @@ export function buildMediaQuote(serviceCode: string, addonCodes: string[] | unde
   if (new Set(codes).size !== codes.length) throw new MediaQuoteError('Each add-on can be added once.');
   const addons = codes.map((c) => {
     const a = getMediaItem(c);
-    if (!a || a.kind !== 'addon') throw new MediaQuoteError('Unknown add-on.');
+    if (!a || a.kind !== 'addon' || RETIRED_MEDIA.includes(a)) throw new MediaQuoteError('Unknown add-on.');
     return a;
   });
   if (addons.length && !QUALIFYING_FOR_ADDONS.includes(service.code)) {

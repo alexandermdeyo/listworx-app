@@ -17,7 +17,7 @@ test('realtor handouts: realtors only, free client checklists only, co-branded',
   const api = readFileSync('app/api/realtor/handouts/[slug]/route.ts', 'utf8');
   assert.ok(api.includes("u?.role !== 'REALTOR' && u?.role !== 'ADMIN'"));
   const { REALTOR_HANDOUTS } = await import('../lib/toolbox/realtor-handouts.ts');
-  assert.deepEqual(REALTOR_HANDOUTS.map((h) => h.slug), ['hiring-a-contractor', 'final-walkthrough']);
+  assert.deepEqual(REALTOR_HANDOUTS.map((h) => h.slug), ['home-sale-prep', 'new-homeowner', 'home-maintenance', 'hiring-a-contractor', 'final-walkthrough', 'rental-property-walkthrough']);
   const reg = readFileSync('lib/toolbox/registry.ts', 'utf8');
   for (const h of REALTOR_HANDOUTS) {
     const block = reg.slice(reg.indexOf(`slug: '${h.slug}'`), reg.indexOf(`slug: '${h.slug}'`) + 400);

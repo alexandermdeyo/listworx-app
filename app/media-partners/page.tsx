@@ -11,6 +11,7 @@ import MediaPartnerRequestButton from '@/components/site/MediaPartnerRequestButt
 import HeroPhoto from '@/components/brand/HeroPhoto';
 import Brushstroke from '@/components/brand/Brushstroke';
 import { LIB } from '@/lib/brand/photos';
+import FeaturedMediaPartner from '@/components/partners/FeaturedMediaPartner';
 
 interface MediaPartner {
   id: string;
@@ -73,7 +74,9 @@ export default function MediaPartnersPage() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-12 md:py-16">
+      <FeaturedMediaPartner />
+
+      <section className={partners.length ? 'container mx-auto px-4 py-12 md:py-16' : 'hidden'}>
         <div className="mb-8 flex flex-wrap gap-2">
           {FILTERS.map((f, i) => (
             <button

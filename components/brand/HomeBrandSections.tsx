@@ -30,7 +30,7 @@ export const WIDE = 'mx-auto w-full max-w-[1600px] px-4 md:px-6';
 const features = [
   { icon: ShieldCheck, label: 'Vetted & Reliable Contractors', href: '/ironclad' },
   { icon: BookOpen, label: 'Business Training & Manuals', soon: true },
-  { icon: Calculator, label: 'Calculators, Checklists & Forms', soon: true },
+  { icon: Calculator, label: 'Calculators, Checklists & Forms', href: '/toolbox' },
   { icon: Camera, label: 'Professional Media & Marketing Support', href: '/media-services' },
   { icon: TrendingUp, label: 'Real Strategies for Growth & Profitability', href: '/learning-center' },
 ] as const;
@@ -132,8 +132,8 @@ export function BrandPathways() {
           cta="Join the Network"
           href="/apply"
         />
-        <div className="br-card group flex min-h-[210px] flex-col overflow-hidden sm:flex-row">
-          <div className="relative h-44 w-full shrink-0 overflow-hidden bg-brand-navy sm:h-auto sm:w-[48%]">
+        <div className="br-card group flex min-h-[210px] flex-col overflow-hidden sm:flex-row lg:flex-col xl:flex-row">
+          <div className="relative h-44 w-full shrink-0 overflow-hidden bg-brand-navy sm:h-auto sm:w-[48%] lg:h-44 lg:w-full xl:h-auto xl:w-[48%]">
             {BRAND_PHOTOS.pathManualLibrary ? (
               <img
                 src={BRAND_PHOTOS.pathManualLibrary.src}
@@ -145,14 +145,14 @@ export function BrandPathways() {
               <Brushstroke variant="corner" className="absolute left-0 top-0 w-[110px]" />
             )}
           </div>
-          <div className="flex flex-1 flex-col px-4 py-4 md:px-5">
+          <div className="flex min-w-0 flex-1 flex-col px-4 py-4 md:px-5">
             <h3 className="br-display text-[25px] leading-[1.0] text-brand-ink xl:text-[28px]">Manual Library &amp; Business Tools</h3>
             <p className="mt-2 flex-1 text-[16px] leading-snug text-brand-ink/85">
-              In-depth manuals, calculators, worksheets, and jobsite tools built for real contractors.
+              Calculators, checklists, and forms for contractors, homeowners, realtors, and investors. Many are free. In-depth
+              manuals are coming soon.
             </p>
-            <span className="br-soon mt-2 self-start">Coming Soon</span>
-            <Link href="#newsletter" className="br-btn-outline mt-3 self-start">
-              Get Notified <ArrowRight className="h-4 w-4" />
+            <Link href="/toolbox" className="br-btn-outline mt-3 self-start">
+              Open the Toolbox <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
@@ -179,8 +179,8 @@ function PathCard({
   href: string;
 }) {
   return (
-    <div className="br-card group flex min-h-[210px] flex-col overflow-hidden sm:flex-row">
-      <div className="relative h-44 w-full shrink-0 overflow-hidden sm:h-auto sm:w-[48%]">
+    <div className="br-card group flex min-h-[210px] flex-col overflow-hidden sm:flex-row lg:flex-col xl:flex-row">
+      <div className="relative h-44 w-full shrink-0 overflow-hidden sm:h-auto sm:w-[48%] lg:h-44 lg:w-full xl:h-auto xl:w-[48%]">
         <img
           src={img}
           alt={imgAlt}
@@ -188,7 +188,7 @@ function PathCard({
           className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${imgPos}`}
         />
       </div>
-      <div className="flex flex-1 flex-col px-4 py-4 md:px-5">
+      <div className="flex min-w-0 flex-1 flex-col px-4 py-4 md:px-5">
         <h3 className="br-display text-[25px] leading-[1.0] text-brand-ink xl:text-[28px]">{title}</h3>
         <p className="mt-2 flex-1 text-[16px] leading-snug text-brand-ink/85">{body}</p>
         <Link href={href} className="br-btn-outline mt-3 self-start">

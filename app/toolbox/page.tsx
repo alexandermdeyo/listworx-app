@@ -5,14 +5,14 @@ import { PageShell } from '@/components/design-system';
 import Brushstroke from '@/components/brand/Brushstroke';
 import { getPageViewer } from '@/lib/server/toolbox-page';
 import { pageMetadata } from '@/lib/seo';
-import { TOOLS, getTool, isPublished, tierHasPaidTools, type Tool } from '@/lib/toolbox/registry';
+import { TOOLS, getTool, isClientTool, isPublished, tierHasPaidTools, type Tool } from '@/lib/toolbox/registry';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = pageMetadata({
-  title: 'The ListWorx Contractor Toolbox | Calculators, Checklists and Forms',
+  title: 'The ListWorx Toolbox | Calculators, Checklists and Forms',
   description:
-    'Free and member calculators, checklists and print-and-fill forms for contractors: labor rate, break-even, job profitability, estimating, jobsite checklists and more.',
+    'Free and member calculators, checklists and print-and-fill forms for contractors, homeowners, realtors and investors: labor rate, estimating, home sale prep, rental property, fix and flip and more.',
   path: '/toolbox',
 });
 
@@ -48,10 +48,13 @@ export default async function ToolboxPage({ searchParams }: { searchParams: { lo
   const viewer = await getPageViewer();
   const member = viewer.isAdmin || tierHasPaidTools(viewer.tier);
   const shown = TOOLS.filter((t) => viewer.isAdmin || isPublished(t));
-  const contractorTools = shown.filter((t) => !t.audience.includes('homeowner'));
+  const contractorTools = shown.filter((t) => !isClientTool(t));
   const general = contractorTools.filter((t) => !t.trade);
   const cleaning = contractorTools.filter((t) => t.trade === 'cleaning');
-  const homeowner = shown.filter((t) => t.audience.includes('homeowner'));
+  const clientGroups: Array<[string, Tool[]]> = [
+    ['For homeowners and realtors', shown.filter((t) => t.audience.includes('homeowner'))],
+    ['For real estate investors', shown.filter((t) => t.audience.includes('investor'))],
+  ];
   const locked = searchParams.locked ? getTool(searchParams.locked) : undefined;
   const open = (t: Tool) => t.access === 'free' || member;
   const groups: Array<[string, Tool[]]> = [
@@ -71,7 +74,7 @@ export default async function ToolboxPage({ searchParams }: { searchParams: { lo
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">
             Calculators to price jobs and know your numbers, and checklists your crew can use on a phone or print and fill in by hand.
-            Some are free for everyone. Growth and Business Pro members get every tool.
+            Some are free for everyone, including the homeowner, realtor and investor tools. Growth and Business Pro members get every tool.
           </p>
           {locked && !member && (
             <div className="mt-6 flex max-w-2xl flex-col gap-3 rounded-xl border border-lw-rust/40 bg-lw-rust/10 p-4 text-sm text-white/80 sm:flex-row sm:items-center sm:justify-between">
@@ -121,15 +124,17 @@ export default async function ToolboxPage({ searchParams }: { searchParams: { lo
             </div>
           )}
 
-          {homeowner.length > 0 && (
-            <div>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-white/60">For homeowners and realtors</h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {homeowner.map((t) => (
-                  <ToolTile key={t.slug} t={t} open={open(t)} />
-                ))}
+          {clientGroups.map(([title, list]) =>
+            list.length ? (
+              <div key={title}>
+                <h2 className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-white/60">{title}</h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {list.map((t) => (
+                    <ToolTile key={t.slug} t={t} open={open(t)} />
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : null,
           )}
 
           <div className="relative overflow-hidden rounded-2xl border border-lw-rust/30 bg-mailer-ink p-6 md:p-8">

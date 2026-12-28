@@ -12,6 +12,8 @@
     "create-admin": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/jost": "^6.0.0",
     "@hookform/resolvers": "^3.9.0",
     "@netlify/plugin-nextjs": "^5.15.8",
     "@next/swc-wasm-nodejs": "13.5.1",

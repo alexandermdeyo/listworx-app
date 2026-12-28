@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardCheck, Download, FileDown, Printer, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Navigation from '@/components/Navigation';
 import { PageShell } from '@/components/design-system';
 import Brushstroke from '@/components/brand/Brushstroke';
+import PropertyNextStep from '@/components/toolbox/PropertyNextStep';
 import ToolboxUpsell from '@/components/toolbox/ToolboxUpsell';
 import ToolDocument, { DocSection, PrintStyles, type DocBrand } from '@/components/toolbox/ToolDocument';
 import { COMPARE_ROWS, SCORE_CHOICES, scoreAssessment, type Checklist } from '@/lib/toolbox/checklists';
@@ -68,7 +69,7 @@ export function ChecklistDocument({ c, s, brand, preview }: { c: Checklist; s: S
       )}
       {c.sections.map((sec, si) => (
         <DocSection key={sec.title} title={sec.title}>
-          <ul className="grid gap-1 text-[12px]">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11px]">
             {sec.items.map((item, ii) => {
               const k = `${si}.${ii}`;
               const scoreLabel = c.scored && s.scores[k] !== undefined ? SCORE_CHOICES.find((x) => x.points === s.scores[k])?.label : null;
@@ -155,6 +156,26 @@ export default function ChecklistTool({
   faqs?: Array<[string, string]>;
 }) {
   const [s, setS] = useState<State>(() => blank(c, brand.companyName || ''));
+  // Long lists take more than one sitting: keep what's filled in on this device.
+  const storeKey = `lw-checklist-${c.slug}-${c.version}`;
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storeKey);
+      if (saved) setS((p) => ({ ...p, ...JSON.parse(saved) }));
+    } catch {
+      // Private browsing or blocked storage: the list still works, it just isn't remembered.
+    }
+    setLoaded(true);
+  }, [storeKey]);
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      window.localStorage.setItem(storeKey, JSON.stringify(s));
+    } catch {
+      // Same as above.
+    }
+  }, [loaded, s, storeKey]);
   const total = c.sections.reduce((n, sec) => n + sec.items.length, 0);
   const done = c.scored ? Object.values(s.scores).filter((v) => v !== undefined).length : Object.values(s.checked).filter(Boolean).length;
   const score = useMemo(() => (c.scored ? scoreAssessment(c, s.scores) : null), [c, s.scores]);
@@ -224,8 +245,15 @@ export default function ChecklistTool({
 
           {c.sections.map((sec, si) => (
             <div key={sec.title} className="rounded-2xl border border-mailer-border bg-mailer-card/60 p-6 md:p-8">
-              <h2 className="mb-4 text-lg font-bold text-white">{sec.title}</h2>
-              <ul className="grid gap-2">
+              <h2 className="mb-4 flex items-baseline justify-between gap-3 text-lg font-bold text-white">
+                {sec.title}
+                {!c.scored && (
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-white/60">
+                    {sec.items.filter((_, ii) => s.checked[`${si}.${ii}`]).length} of {sec.items.length}
+                  </span>
+                )}
+              </h2>
+              <ul className={`grid gap-2 ${c.scored ? '' : 'sm:grid-cols-2'}`}>
                 {sec.items.map((item, ii) => {
                   const k = `${si}.${ii}`;
                   if (c.scored)
@@ -397,7 +425,7 @@ export default function ChecklistTool({
             </div>
           ) : null}
 
-          {free && <ToolboxUpsell />}
+          {c.forClients ? <PropertyNextStep kind={c.forClients} /> : free && <ToolboxUpsell />}
         </div>
       </section>
 

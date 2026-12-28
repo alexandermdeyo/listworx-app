@@ -1,0 +1,13 @@
+/* Kevin Craig's partner page: his cream, olive and gold look, with ListWorx orange kept for the co-brand mark. */
+.kc { background: #f3eee6; color: #22201a; font-family: 'Jost', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.6; }
+.kc-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.kc h1.kc-serif, .kc h2.kc-serif { text-wrap: balance; }
+.kc-dark { background: #3f3c2f; color: #f3eee6; }
+.kc-wrap { margin: 0 auto; max-width: 1240px; padding-left: 20px; padding-right: 20px; }
+.kc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 26px; border-radius: 6px; background: #22201a; color: #f3eee6; font-weight: 500; }
+.kc-btn:hover { background: #3f3c2f; }
+.kc-btn-light { background: #f3eee6; color: #22201a; }
+.kc-btn-light:hover { background: #fff; }
+.kc-btn-line { background: transparent; border: 1px solid currentColor; color: inherit; }
+.kc-btn-line:hover { background: rgba(127, 120, 100, 0.18); }
+.kc a:focus-visible, .kc button:focus-visible { outline: 3px solid #a08250; outline-offset: 3px; }

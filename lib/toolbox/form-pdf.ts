@@ -75,7 +75,24 @@ async function embedImage(pdf: PDFDocument, bytes?: Uint8Array | null): Promise<
   }
 }
 
+/** Long checklists print in two columns so they stay on one sheet, front and back. */
+const TWO_COLUMN_FROM = 40;
+const TWO_COLUMN_SIZES = [9.5, 9.2, 9, 8.8, 8.6, 8.4];
+
 export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise<Uint8Array> {
+  const items = c.sections.reduce((n, s) => n + s.items.length, 0);
+  if (c.scored || items < TWO_COLUMN_FROM) return (await render(c, brand, null)).bytes;
+  // Largest type that still fits front and back.
+  let out = await render(c, brand, TWO_COLUMN_SIZES[0]);
+  for (const size of TWO_COLUMN_SIZES.slice(1)) {
+    if (out.pages <= 2) break;
+    out = await render(c, brand, size);
+  }
+  return out.bytes;
+}
+
+async function render(c: Checklist, brand: FormBrand, columnSize: number | null): Promise<{ bytes: Uint8Array; pages: number }> {
+  const tight = columnSize !== null;
   const pdf = await PDFDocument.create();
   pdf.setTitle(pdfSafe(c.title));
   pdf.setAuthor('ListWorx');
@@ -120,8 +137,8 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
       ? ['Shared with you by', brand.sharedBy.name]
       : logo
         ? ['ListWorx member', 'listworx.co']
-        : [company || 'Contractor Toolbox', company ? 'Contractor Toolbox' : 'listworx.co'];
-    if (!first) right.splice(1);
+        : [company || (c.forClients ? 'Free checklist' : 'Contractor Toolbox'), company && !c.forClients ? 'Contractor Toolbox' : 'listworx.co'];
+    if (!first) right.splice(0, right.length, brand.sharedBy ? `Shared by ${brand.sharedBy.name}` : right[0]);
     right.forEach((r, i) => {
       // Co-branded handouts: small "Shared with you by", then the realtor's name, bigger.
       const lead = brand.sharedBy ? i === 1 : i === 0;
@@ -145,40 +162,41 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
 
   // Title block
   text(c.customerFacing ? 'Checklist' : 'ListWorx Toolbox', M, y, 8, bold, ORANGE);
-  y -= 20;
-  text(c.title, M, y, 19, bold);
-  y -= 15;
+  y -= tight ? 18 : 20;
+  text(c.title, M, y, tight ? 17 : 19, bold);
+  y -= tight ? 13 : 15;
   text(c.subtitle, M, y, 10, font, MUTED);
-  y -= 16;
+  y -= tight ? 14 : 16;
   for (const l of wrap(c.instructions, font, 9, CW)) {
     text(l, M, y, 9, font, BODY);
-    y -= 12;
+    y -= tight ? 11 : 12;
   }
-  y -= 8;
+  y -= tight ? 5 : 8;
 
   // Header fields: two columns, wide ones span both.
+  const fieldH = tight ? 25 : 30;
   const colW = (CW - 16) / 2;
   let col = 0;
   for (const f of c.fields) {
     if (f.wide && col === 1) {
-      y -= 30;
+      y -= fieldH;
       col = 0;
     }
-    need(30);
+    need(fieldH);
     const x = col === 0 ? M : M + colW + 16;
     const w = f.wide ? CW : colW;
     text(f.label.toUpperCase(), x, y, 6.5, bold, MUTED);
-    hr(x, x + w, y - 16, INK, 0.6);
+    hr(x, x + w, y - (tight ? 14 : 16), INK, 0.6);
     if (f.wide) {
-      y -= 30;
+      y -= fieldH;
       col = 0;
     } else if (col === 0) col = 1;
     else {
       col = 0;
-      y -= 30;
+      y -= fieldH;
     }
   }
-  if (col === 1) y -= 30;
+  if (col === 1) y -= fieldH;
   y -= 4;
 
   // Sections
@@ -188,6 +206,77 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
     hr(M, M + CW, y - 5, ORANGE, 1.2);
     y -= 19;
   };
+
+  /** Sections flow down the left column, then the right. The last page is balanced so tables can follow. */
+  function twoColumns(size: number) {
+    const gap = 20;
+    const cw = (CW - gap) / 2;
+    const lead = size + 1.4;
+    const between = 3.4;
+    const headH = 21;
+    type Block = { head?: string; lines: string[]; section: string; h: number };
+    const blocks: Block[] = c.sections.flatMap((s) => [
+      { head: s.title, lines: [], section: s.title, h: headH },
+      ...s.items.map((item) => {
+        const lines = wrap(item, font, size, cw - 15);
+        return { lines, section: s.title, h: lines.length * lead + between };
+      }),
+    ]);
+    /** How many blocks from `from` fit in `h`. A heading never sits alone at the bottom. */
+    const fill = (from: number, h: number) => {
+      let used = from < blocks.length && !blocks[from].head ? headH : 0; // room for "continued"
+      let i = from;
+      while (i < blocks.length) {
+        const wantsNext = blocks[i].head ? (blocks[i + 1]?.h || 0) + (blocks[i + 2]?.head ? 0 : blocks[i + 2]?.h || 0) : 0;
+        if (used + blocks[i].h + wantsNext > h) break;
+        used += blocks[i].h;
+        i++;
+      }
+      // Don't strand a section's last item by itself in the next column.
+      const lastOfSection = i < blocks.length && !blocks[i].head && (i + 1 === blocks.length || !!blocks[i + 1].head);
+      if (lastOfSection && i - 2 > from && !blocks[i - 1].head && !blocks[i - 2].head) i--;
+      return i;
+    };
+    const draw = (from: number, to: number, x: number, top: number) => {
+      let yy = top;
+      const heading = (t: string) => {
+        text(t.toUpperCase(), x, yy - 9, 8.2, bold, ORANGE);
+        hr(x, x + cw, yy - 13, ORANGE, 1.1);
+        yy -= headH;
+      };
+      if (from < to && !blocks[from].head) heading(`${blocks[from].section}, continued`);
+      for (let i = from; i < to; i++) {
+        const b = blocks[i];
+        if (b.head) heading(b.head);
+        else {
+          box(x, yy - 8.4, 7.8);
+          b.lines.forEach((l, k) => text(l, x + 14, yy - 7.6 - k * lead, size, font, INK));
+          yy -= b.h;
+        }
+      }
+      return yy;
+    };
+    let at = 0;
+    while (at < blocks.length) {
+      const top = y + 6;
+      const room = top - (FOOTER + 6);
+      const mid = fill(at, room);
+      const end = fill(mid, room);
+      if (end >= blocks.length) {
+        // Last page: the shortest height that holds the rest in two columns.
+        let h = 60;
+        while (h < room && fill(fill(at, h), h) < blocks.length) h += 4;
+        const m2 = fill(at, h);
+        y = Math.min(draw(at, m2, M, top), draw(m2, blocks.length, M + cw + gap, top)) - 14;
+        at = blocks.length;
+      } else {
+        draw(at, mid, M, top);
+        draw(mid, end, M + cw + gap, top);
+        at = end;
+        newPage();
+      }
+    }
+  }
 
   if (c.scored) {
     const cols = SCORE_CHOICES.map((s) => s.label);
@@ -214,6 +303,8 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
     text('Yes = 2 points, Partly = 1, Not yet = 0.', M + 10, y - 18, 8.5, font, BODY);
     text('Total: ______ out of ' + c.sections.reduce((n, s) => n + s.items.length * 2, 0), M + CW - 170, y - 13, 10, bold, INK);
     y -= 44;
+  } else if (columnSize !== null) {
+    twoColumns(columnSize);
   } else {
     for (const s of c.sections) {
       sectionTitle(s.title);
@@ -232,7 +323,7 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
   for (const t of c.tables || []) {
     const compare = t.rows === 0;
     const rows = compare ? COMPARE_ROWS.length : t.rows;
-    const rowH = 20;
+    const rowH = tight ? 17 : 20;
     const widths = t.widths || t.columns.map(() => 1 / t.columns.length);
     need(40 + Math.min(rows, 3) * rowH);
     sectionTitle(t.title);
@@ -252,8 +343,8 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
         if (i > 0) page.drawLine({ start: { x: cx, y: top }, end: { x: cx, y: top - rowH }, thickness: 0.5, color: LINE });
         cx += w * CW;
       });
-      if (compare) text(COMPARE_ROWS[r], M + 4, top - 13, 8.5, bold, INK);
-      else if (t.columns[0] === '#') text(String(r + 1), M + 4, top - 13, 8.5, font, MUTED);
+      if (compare) text(COMPARE_ROWS[r], M + 4, top - (tight ? 12 : 13), 8.5, bold, INK);
+      else if (t.columns[0] === '#') text(String(r + 1), M + 4, top - (tight ? 12 : 13), 8.5, font, MUTED);
       y -= rowH;
     }
     y -= 16;
@@ -327,5 +418,5 @@ export async function buildFormPdf(c: Checklist, brand: FormBrand = {}): Promise
     text(pn, M + CW - font.widthOfTextAtSize(pn, 7.5), FOOTER - 20, 7.5, font, MUTED);
   });
 
-  return pdf.save();
+  return { bytes: await pdf.save(), pages: pages.length };
 }
