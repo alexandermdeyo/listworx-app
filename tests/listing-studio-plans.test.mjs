@@ -23,11 +23,22 @@ test('plans never list features that are not built', () => {
 
 test('checkout takes the plan, never a price, from the browser; webhook reads it back', () => {
   const co = readFileSync('app/api/listing-studio/create-checkout/route.ts', 'utf8');
-  assert.ok(co.includes('line_items: [studioLineItem(plan, interval)]'));
+  assert.ok(co.includes('line_items: [pickStudioLineItem(plan, interval, savedPrices.data[0])]'));
   assert.ok(!/priceId/.test(co));
   assert.equal((co.match(/listing_studio_plan: plan\.id/g) || []).length, 2);
   assert.ok(co.includes("listing_studio_status === 'active'"), 'one plan at a time');
   assert.ok(co.includes('/requestor-dashboard/listing-studio?checkout=success'));
   const hook = readFileSync('app/api/stripe-webhook/route.ts', 'utf8');
   assert.equal((hook.match(/getStudioPlan\(subscription\.metadata\?\.listing_studio_plan\)/g) || []).length, 2);
+});
+
+test('checkout uses the Stripe price only when it matches the site', async () => {
+  const m = await import('../lib/listing-studio-plans.ts');
+  const p = m.getStudioPlan('agent');
+  const good = { id: 'price_x', unit_amount: 7900, currency: 'usd', recurring: { interval: 'month' } };
+  assert.equal(m.studioLookupKey(p, 'monthly'), 'ls_agent_monthly');
+  assert.deepEqual(m.pickStudioLineItem(p, 'monthly', good), { quantity: 1, price: 'price_x' });
+  assert.equal(m.pickStudioLineItem(p, 'monthly', { ...good, unit_amount: 29900 }).price_data.unit_amount, 7900);
+  assert.equal(m.pickStudioLineItem(p, 'annual', good).price_data.unit_amount, 79200);
+  assert.equal(m.pickStudioLineItem(p, 'monthly', undefined).price_data.unit_amount, 7900);
 });

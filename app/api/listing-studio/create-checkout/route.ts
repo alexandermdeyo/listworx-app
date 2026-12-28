@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase-server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { createStripeServerClient } from '@/lib/stripe-server';
-import { getStudioPlan, studioLineItem } from '@/lib/listing-studio-plans';
+import { getStudioPlan, pickStudioLineItem, studioLookupKey } from '@/lib/listing-studio-plans';
 
 export async function POST(request: NextRequest) {
   try {
@@ -83,11 +83,13 @@ export async function POST(request: NextRequest) {
     // ── Step 6: Create Stripe checkout session ────────────────────────────────
     const baseUrl = process.env.APP_BASE_URL || 'https://listworx.co';
 
+    const savedPrices = await stripe.prices.list({ lookup_keys: [studioLookupKey(plan, interval)], active: true, limit: 1 });
+
     const checkoutSession = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       mode: 'subscription',
       customer: customerId,
-      line_items: [studioLineItem(plan, interval)],
+      line_items: [pickStudioLineItem(plan, interval, savedPrices.data[0])],
       success_url: `${baseUrl}/requestor-dashboard/listing-studio?checkout=success`,
       cancel_url: `${baseUrl}/listing-studio#pricing`,
       metadata: {

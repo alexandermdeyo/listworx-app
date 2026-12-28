@@ -50,3 +50,15 @@ export function studioLineItem(p: StudioPlan, interval: StudioInterval) {
     },
   };
 }
+
+/** Names the matching price saved in Stripe, such as ls_agent_monthly. */
+export const studioLookupKey = (p: StudioPlan, interval: StudioInterval) => `ls_${p.id}_${interval}`;
+
+type StripePrice = { id: string; unit_amount: number | null; currency: string; recurring?: { interval: string } | null };
+
+/** Uses the price saved in Stripe when it matches this file; otherwise sends the amount directly, so nobody is charged a stale price. */
+export function pickStudioLineItem(p: StudioPlan, interval: StudioInterval, saved?: StripePrice) {
+  const line = studioLineItem(p, interval);
+  const same = saved && saved.currency === 'usd' && saved.unit_amount === line.price_data.unit_amount && saved.recurring?.interval === line.price_data.recurring.interval;
+  return same ? { quantity: 1, price: saved.id } : line;
+}
