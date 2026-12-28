@@ -50,7 +50,8 @@ const SYSTEM = `You copy facts out of real estate listings into a form. Record o
 export async function POST(request: NextRequest) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ error: 'Create a free account or sign in to read a listing.' }, { status: 401 });
-  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'The listing reader is not set up yet. You can still type the numbers in.' }, { status: 503 });
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: 'The listing reader is not set up yet. You can still type the numbers in.' }, { status: 503 });
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return NextResponse.json({ error: 'Those files are too large. Try fewer pages or screenshots.' }, { status: 413 });
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
     fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       signal: deadline,
-      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model, max_tokens: 1200, system: SYSTEM, tools: [TOOL], tool_choice: { type: 'tool', name: TOOL.name }, messages: [{ role: 'user', content }] }),
     });
   let res: Response;
