@@ -48,9 +48,12 @@ export default function SignupPage() {
   const supabase = supabaseRef.current;
 
   const redirect = searchParams.get('redirect') || '/request';
+  const forWho = searchParams.get('for');
 
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<RequestorRole>('HOMEOWNER');
+  const [role, setRole] = useState<RequestorRole>(forWho === 'realtor' ? 'REALTOR' : 'HOMEOWNER');
+  // Investors use the same kind of account as homeowners; the label is kept with their login.
+  const [investor, setInvestor] = useState(forWho === 'investor');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -153,7 +156,7 @@ export default function SignupPage() {
       })
     );
 
-    window.location.href = redirect.startsWith('/') ? redirect : '/request';
+    window.location.href = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/request';
   }
 
   async function handleSignup(e: React.FormEvent) {
@@ -189,6 +192,7 @@ export default function SignupPage() {
             role,
             name: normalizedName,
             full_name: normalizedName,
+            ...(investor ? { account_type: 'investor' } : {}),
           },
         },
       });
@@ -221,10 +225,10 @@ export default function SignupPage() {
         <div className="bg-lw-surface-card rounded-2xl border border-lw-border-light p-8 shadow-sm max-w-xl mx-auto">
           <div className="mb-6 text-center">
             <h1 className="text-3xl font-bold text-lw-text mb-2">
-              Create Requestor Account
+              Create your free account
             </h1>
             <p className="text-lw-text/50 text-sm">
-              Create your free account to request a vetted contractor.
+              {forWho === 'investor' || forWho === 'homeowner' ? 'Save your properties and come back to them any time. No card needed.' : forWho === 'realtor' ? 'Free contractor referrals and client checklists with your name on them. No card needed.' : 'Request a vetted contractor, and save your work in the free tools.'}
             </p>
           </div>
 
@@ -262,13 +266,18 @@ export default function SignupPage() {
                 I am a...
               </Label>
               <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as RequestorRole)}
+                value={investor ? 'INVESTOR' : role}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setInvestor(v === 'INVESTOR');
+                  setRole(v === 'INVESTOR' ? 'HOMEOWNER' : (v as RequestorRole));
+                }}
                 disabled={loading}
                 className="w-full rounded-md border border-lw-border-light bg-white px-3 py-2.5 text-sm text-lw-text focus:outline-none focus:ring-2 focus:ring-lw-rust/20 focus:border-lw-rust"
               >
                 <option value="HOMEOWNER">Homeowner</option>
                 <option value="REALTOR">Realtor</option>
+                <option value="INVESTOR">Real Estate Investor</option>
                 <option value="PROPERTY_MANAGER">Property Manager</option>
               </select>
             </div>
@@ -393,7 +402,7 @@ export default function SignupPage() {
           <p className="text-center text-sm text-lw-text/50 mt-3">
             Already have an account?{' '}
             <Link
-              href="/login"
+              href={searchParams.get('redirect') ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}
               className="text-lw-rust hover:underline font-medium"
             >
               Log in

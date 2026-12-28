@@ -25,3 +25,29 @@ test('realtor handouts: realtors only, free client checklists only, co-branded',
   }
   assert.ok(readFileSync('lib/toolbox/form-pdf.ts', 'utf8').includes('Shared by ${'));
 });
+
+test('property calculators save to a free account, and the database allows the same tools', () => {
+  const api = readFileSync('app/api/toolbox/saved/route.ts', 'utf8');
+  const sql = readFileSync('supabase/migrations/20261228120000_save_property_calculators.sql', 'utf8');
+  const allowed = api.match(/SAVABLE_TOOLS = \[([^\]]+)\]/)[1].match(/'[^']+'/g);
+  for (const t of allowed) assert.ok(sql.includes(t), `${t} allowed by the database`);
+  for (const t of ["'rental-property'", "'fix-and-flip'", "'home-sale'"]) assert.ok(allowed.includes(t));
+  assert.ok(!/drop table|delete from|update /i.test(sql), 'no data changes');
+  assert.ok(readFileSync('app/api/admin/property-tool-users/route.ts', 'utf8').includes('requireAdminRequest(request)'));
+});
+
+test('investor count: people not saves, admins left out, home sellers not counted', async () => {
+  const { summarizePropertyUsers } = await import('../lib/toolbox/property-users.ts');
+  const r = summarizePropertyUsers(
+    [
+      { user_id: 'a', tool: 'rental-property', updated_at: '2027-01-01' },
+      { user_id: 'a', tool: 'fix-and-flip', updated_at: '2027-01-03' },
+      { user_id: 'b', tool: 'home-sale', updated_at: '2027-01-02' },
+      { user_id: 'me', tool: 'fix-and-flip', updated_at: '2027-01-04' },
+    ],
+    [{ id: 'a', name: 'A', email: 'a@x.co', role: 'HOMEOWNER' }, { id: 'me', name: 'Me', email: 'm@x.co', role: 'ADMIN' }],
+  );
+  assert.equal(r.investors, 1);
+  assert.deepEqual(r.people.map((p) => p.id), ['a', 'b']);
+  assert.equal(r.people[0].last, '2027-01-03');
+});

@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Download, Info, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import SavedCalcs from '@/components/toolbox/SavedCalcs';
 import PropertyNextStep from '@/components/toolbox/PropertyNextStep';
 import ToolDocument, { DocRows, DocSection, type DocBrand } from '@/components/toolbox/ToolDocument';
 import { Card, Faqs, HowFigured, NumberField, Related, ResultPanel, Rows, StickyAnswer, ToolPage, inputClass, num } from '@/components/toolbox/ToolParts';
@@ -177,6 +178,7 @@ const SELLER: Config = {
 };
 
 const CONFIGS = { rental: RENTAL, flip: FLIP, seller: SELLER };
+const TOOL = { rental: 'rental-property', flip: 'fix-and-flip', seller: 'home-sale' } as const;
 
 /** One screen for the free investor and home seller calculators. */
 export default function PropertyCalc({ kind, brand }: { kind: keyof typeof CONFIGS; brand: DocBrand }) {
@@ -193,6 +195,18 @@ export default function PropertyCalc({ kind, brand }: { kind: keyof typeof CONFI
 
   return (
     <ToolPage free title={c.title} accent={c.accent} intro={c.intro}>
+      <div className="container mx-auto mb-6 max-w-6xl px-4">
+        <SavedCalcs
+          tool={TOOL[kind]}
+          value={{ f, address }}
+          defaultName={address.trim().slice(0, 80)}
+          freeAccount={kind === 'seller' ? 'homeowner' : 'investor'}
+          onLoad={(d) => {
+            setF({ ...blank(), ...(d.f || {}) });
+            setAddress(d.address || '');
+          }}
+        />
+      </div>
       <div className="container mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[1.2fr_1fr]">
         <div className="grid min-w-0 content-start gap-6">
           {c.groups.map((g, gi) => (
