@@ -20,6 +20,8 @@ export type RentalInputs = {
   price: number; closing: number; repairs: number; downPct: number; ratePct: number; years: number;
   rent: number; otherIncome: number; vacancyPct: number; taxes: number; insurance: number; hoa: number;
   utilities: number; maintenancePct: number; replacePct: number; managementPct: number;
+  /** Mortgage insurance a month, added to the loan payment. */
+  mortgageInsurance?: number;
 };
 export function rentalProperty(i: RentalInputs) {
   if (!valid(i)) return bad(NUMBERS);
@@ -33,7 +35,9 @@ export function rentalProperty(i: RentalInputs) {
   const collected = gross * (1 - i.vacancyPct / 100);
   const expenses = i.taxes / 12 + i.insurance / 12 + i.hoa + i.utilities + collected * ((i.maintenancePct + i.replacePct + i.managementPct) / 100);
   const noiMonthly = collected - expenses;
-  const payment = monthlyPayment(loan, i.ratePct, i.years);
+  const payment = monthlyPayment(loan, i.ratePct, i.years) + (loan > 0 ? i.mortgageInsurance || 0 : 0);
+  const pctCosts = (i.maintenancePct + i.replacePct + i.managementPct) / 100;
+  const fixedCosts = i.taxes / 12 + i.insurance / 12 + i.hoa + i.utilities;
   const cashFlow = noiMonthly - payment;
   const cashIn = down + i.closing + i.repairs;
   return {
@@ -41,6 +45,8 @@ export function rentalProperty(i: RentalInputs) {
     value: {
       collected, expenses, noiYear: noiMonthly * 12, loan, payment, cashFlow, cashIn,
       capRate: ((noiMonthly * 12) / i.price) * 100,
+      /** Total rent and other income needed each month, before vacancy, for cash flow of zero. Null when percentage costs use up all the rent. */
+      breakEvenIncome: pctCosts < 1 ? (fixedCosts + payment) / (1 - pctCosts) / (1 - i.vacancyPct / 100) : null,
       /** Asking or purchase price ÷ a year of scheduled rent. */
       grm: i.price / (i.rent * 12),
       cashOnCash: cashIn > 0 ? ((cashFlow * 12) / cashIn) * 100 : null,
@@ -64,7 +70,7 @@ export function fixAndFlip(i: FlipInputs) {
   const maxOffer = i.arv - costs - i.profit;
   return {
     ok: true as const,
-    value: { repairs, holding, selling, costs, maxOffer, breakEvenPrice: i.arv - costs, profitAtPrice: i.price > 0 ? i.arv - costs - i.price : null },
+    value: { repairs, holding, selling, costs, maxOffer, breakEvenPrice: i.arv - costs, profitAtPrice: i.price > 0 ? i.arv - costs - i.price : null, returnAtPrice: i.price > 0 ? ((i.arv - costs - i.price) / (i.price + costs - selling)) * 100 : null },
   };
 }
 

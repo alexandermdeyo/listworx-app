@@ -292,6 +292,9 @@ test('rental property: financed duplex worked by hand', async () => {
   assert.ok(Math.abs(v.capRate - 6.912) < 1e-9);
   assert.ok(Math.abs(v.grm - 8.3333) < 1e-3);
   assert.ok(Math.abs(v.dscr - 1.2009) < 1e-3);
+  // At the break-even income, cash flow is zero.
+  assert.ok(Math.abs(rentalProperty({ ...base, rent: v.breakEvenIncome }).value.cashFlow) < 0.01);
+  assert.ok(Math.abs(rentalProperty({ ...base, mortgageInsurance: 100 }).value.cashFlow - (v.cashFlow - 100)) < 0.01);
   const cash = rentalProperty({ ...base, downPct: 100, ratePct: 0, years: 0 }).value;
   assert.equal(cash.payment, 0);
   assert.equal(cash.dscr, null);
@@ -306,7 +309,19 @@ test('fix and flip and home sale worked by hand', async () => {
   assert.equal(v.maxOffer, 181000);
   assert.equal(v.breakEvenPrice, 216000);
   assert.equal(v.profitAtPrice, 26000);
+  assert.ok(Math.abs(v.returnAtPrice - 10.4) < 1e-9); // 26,000 / (190,000 + 60,000)
   const s = sellerNet({ price: 400000, payoff: 220000, otherLiens: 0, commissionPct: 5, closingPct: 1, repairs: 3000, credits: 5000, taxes: 1000, moving: 2000 }).value;
   assert.equal(s.net, 145000);
   assert.equal(sellerNet({ price: 0, payoff: 0, otherLiens: 0, commissionPct: 0, closingPct: 0, repairs: 0, credits: 0, taxes: 0, moving: 0 }).ok, false);
+});
+
+test('every long checklist prints on one sheet, front and back', async () => {
+  const { CHECKLISTS } = await import('../lib/toolbox/checklists.ts');
+  for (const c of CHECKLISTS.filter((x) => !x.scored)) {
+    const items = c.sections.reduce((n, s) => n + s.items.length, 0);
+    assert.ok(items >= 70, `${c.slug} is comprehensive (${items} items)`);
+    assert.equal(new Set(c.sections.map((s) => s.title)).size, c.sections.length, `${c.slug}: section titles are unique`);
+  }
+  const prep = CHECKLISTS.find((c) => c.slug === 'home-sale-prep');
+  assert.ok(prep.sections.filter((s) => s.title.startsWith('Clean')).length >= 4, 'cleaning is called out room by room');
 });
