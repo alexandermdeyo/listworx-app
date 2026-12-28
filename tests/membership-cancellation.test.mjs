@@ -69,7 +69,7 @@ test('locked add-ons are refused at checkout and listed with a reason', async ()
   for (const id of ['ironclad_badge_kit', 'featured_spotlight', 'social_content_pack', 'flyer_builder']) {
     assert.ok(isAddonPurchaseDisabled(id), id);
   }
-  for (const id of ['decal_package_standard', 'google_business_optimization', 'contractor_profile_video']) {
+  for (const id of ['decal_package_standard', 'google_business_optimization']) {
     assert.equal(isAddonPurchaseDisabled(id), false, id);
   }
   assert.ok(Object.values(ADDON_PURCHASE_DISABLED).every((r) => typeof r === 'string' && r.length > 10));
@@ -126,9 +126,9 @@ test('contractor dashboard: no legacy Preferred/Elite upgrades, no founder decal
   assert.equal(getAddonById('decal_package_founder'), null, 'refused at checkout');
   assert.ok(isAddonPurchaseDisabled('decal_package_founder'));
   const byId = Object.fromEntries(ADDON_LIST.map((a) => [a.id, a]));
-  // Verified against live Stripe 2026-11-19: $99, $149, $299 (and $249 discounted video price).
+  // Verified against live Stripe 2026-11-19: $99, $149.
   assert.equal(byId.decal_package_standard.price, 99);
   assert.equal(byId.google_business_optimization.price, 149);
-  assert.equal(byId.contractor_profile_video.price, 299);
-  assert.equal(byId.contractor_profile_video.elitePrice, 249);
+  assert.equal(byId.contractor_profile_video, undefined, 'retired 2026-12-27');
+  assert.ok(isAddonPurchaseDisabled('contractor_profile_video'));
 });

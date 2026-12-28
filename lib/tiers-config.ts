@@ -257,6 +257,7 @@ const ALL_ADDONS: AddOn[] = [
   },
   {
     id: 'contractor_profile_video',
+    hidden: true, // owner 2026-12-27: retired, video is now Kevin Craig's packages on Media Services
     name: 'Contractor Profile Video',
     description: '60-90 second professional video for your ListWorx profile and social media. Produced by the ListWorx team.',
     type: 'onetime',
@@ -465,6 +466,7 @@ export const ADDON_PURCHASE_DISABLED: Record<string, string> = {
   flyer_builder: 'A purchase never unlocks the Flyer Builder page (no purchase record is created)',
   territory_lock: 'No live Stripe price and no automated territory locking',
   decal_package_founder: 'Retired founding-member offer',
+  contractor_profile_video: 'Retired Dec 27 2026: priced below what the media partner charges',
 };
 
 export function isAddonPurchaseDisabled(addonId: string | null | undefined): boolean {

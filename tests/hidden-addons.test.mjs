@@ -14,11 +14,13 @@ test('recruiting templates is not offered anywhere', () => {
 });
 
 test('other add-ons are still offered', () => {
-  for (const id of ['ironclad_badge_kit', 'decal_package_standard', 'google_business_optimization', 'contractor_profile_video']) {
+  for (const id of ['ironclad_badge_kit', 'decal_package_standard', 'google_business_optimization']) {
     assert.ok(getAddonById(id), id);
   }
   // Founder decal package retired with founding enrollment (owner 2026-11-19).
   assert.equal(getAddonById('decal_package_founder'), null);
+  // $299 video retired (owner 2026-12-27): Kevin Craig's video packages replaced it.
+  assert.equal(getAddonById('contractor_profile_video'), null);
 });
 
 test('checkout refuses unknown/hidden add-ons and records only charged bundled add-ons', () => {
