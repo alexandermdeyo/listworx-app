@@ -28,6 +28,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { Reveal } from '@/components/motion';
+import { COMING_SOON, STUDIO_PLANS, annualTotal, savingsPct } from '@/lib/listing-studio-plans';
 
 // ─── Sample output data ───────────────────────────────────────────────────────
 
@@ -216,67 +217,7 @@ function SampleOutputSection() {
 
 type BillingPeriod = 'monthly' | 'annual';
 
-const TIERS = [
-  {
-    id: 'starter_agent',
-    name: 'Starter Agent',
-    monthlyPrice: 119,
-    annualPrice: 99,
-    annualTotal: 1188,
-    savingsPct: 17,
-    highlight: false,
-    badge: null as string | null,
-    features: [
-      '8 active listings',
-      '15 content packages per month',
-      '8 flyers per month',
-      '8 landing pages per month',
-      'AI captions posts and email copy',
-    ],
-    noDirectoryListing: true,
-  },
-  {
-    id: 'agent',
-    name: 'Agent Pro',
-    monthlyPrice: 299,
-    annualPrice: 249,
-    annualTotal: 2988,
-    savingsPct: 17,
-    highlight: true,
-    badge: 'Most Popular' as string | null,
-    features: [
-      '25 active listings',
-      '50 content packages per month',
-      '30 flyers per month',
-      '30 landing pages per month',
-      '3 videos per month',
-      'Directory listing and public profile',
-      'Unlimited vendor invites',
-    ],
-    noDirectoryListing: false,
-  },
-  {
-    id: 'elite',
-    name: 'Elite',
-    monthlyPrice: 599,
-    annualPrice: 499,
-    annualTotal: 5988,
-    savingsPct: 17,
-    highlight: false,
-    badge: null as string | null,
-    features: [
-      'Unlimited listings',
-      '150 content packages per month',
-      '100 flyers per month',
-      '100 landing pages per month',
-      '10 videos per month',
-      'Priority directory placement',
-      '5 team seats',
-      'Luxury templates and advanced analytics',
-    ],
-    noDirectoryListing: false,
-  },
-];
+const TIERS = STUDIO_PLANS.map((p) => ({ ...p, annualTotal: annualTotal(p), savingsPct: savingsPct(p), badge: p.highlight ? 'Recommended' : null }));
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -284,45 +225,18 @@ export default function ListingStudioPage() {
   const [period, setPeriod] = useState<BillingPeriod>('monthly');
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
 
-  const PRICE_IDS: Record<string, Record<string, string>> = {
-    starter_agent: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_STARTER_AGENT_MONTHLY || '',
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_STARTER_AGENT_ANNUAL  || '',
-    },
-    agent: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_AGENT_PRO_MONTHLY || '',
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_AGENT_PRO_ANNUAL  || '',
-    },
-    elite: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_ELITE_MONTHLY || '',
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_ELITE_ANNUAL  || '',
-    },
-    founding_agent_pro: {
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_FOUNDING_AGENT_PRO_ANNUAL || '',
-    },
-    founding_elite: {
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_FOUNDING_ELITE_ANNUAL || '',
-    },
-  };
-
   async function handleCheckout(tierId: string, interval: string) {
-    const priceId = PRICE_IDS[tierId]?.[interval];
-    if (!priceId) {
-      console.error('No price ID found for', tierId, interval);
-      return;
-    }
-
     setLoadingTier(tierId);
 
     try {
       const res = await fetch('/api/listing-studio/create-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priceId, interval }),
+        body: JSON.stringify({ plan: tierId, interval }),
       });
 
       if (res.status === 401) {
-        window.location.href = '/login?redirect=/listing-studio';
+        window.location.href = '/signup?for=realtor&redirect=/listing-studio%23pricing';
         return;
       }
 
@@ -336,7 +250,7 @@ export default function ListingStudioPage() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        console.error('No checkout URL returned');
+        alert(data.error || 'Could not start checkout. Please try again.');
       }
     } catch (err) {
       console.error('Checkout error:', err);
@@ -505,53 +419,6 @@ export default function ListingStudioPage() {
               </Card>
               </Reveal>
 
-              {/* Feature 2 — Landing Pages */}
-              <Reveal delay={70}>
-              <Card className="lw-hover-lift bg-white border-zinc-200 text-mkt-ink shadow-sm p-8">
-                <div className="flex items-start gap-4 mb-5">
-                  <div className="h-12 w-12 rounded-xl bg-lw-rust/10 border border-lw-rust/20 flex items-center justify-center shrink-0">
-                    <Globe className="h-6 w-6 text-lw-rust" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-lw-rust mb-1.5">
-                      Listing Landing Pages
-                    </p>
-                    <h3 className="text-xl md:text-2xl font-bold text-mkt-ink">
-                      A real URL for every property. Ready the same day.
-                    </h3>
-                  </div>
-                </div>
-                <p className="text-mkt-ink/80 leading-relaxed mb-3">
-                  Every listing you create gets its own shareable page on ListWorx. Your photos. Your stats. Your branding. Your contact info. Text the link to a client. Drop it in your Instagram bio. Put it in your email. It just works.
-                </p>
-                <p className="text-mkt-ink/60 leading-relaxed">
-                  No coding. No Squarespace. No asking your nephew to build you something.
-                </p>
-              </Card>
-              </Reveal>
-
-              {/* Feature 3 — PDF Flyers */}
-              <Reveal delay={140}>
-              <Card className="lw-hover-lift bg-white border-zinc-200 text-mkt-ink shadow-sm p-8">
-                <div className="flex items-start gap-4 mb-5">
-                  <div className="h-12 w-12 rounded-xl bg-lw-rust/10 border border-lw-rust/20 flex items-center justify-center shrink-0">
-                    <FileDown className="h-6 w-6 text-lw-rust" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-lw-rust mb-1.5">
-                      PDF Flyers
-                    </p>
-                    <h3 className="text-xl md:text-2xl font-bold text-mkt-ink">
-                      Print them. Email them. Hand them out at the open house.
-                    </h3>
-                  </div>
-                </div>
-                <p className="text-mkt-ink/80 leading-relaxed">
-                  Listing flyers and open house flyers built from your property data and branded to you. Download as PDF. Done.
-                </p>
-              </Card>
-              </Reveal>
-
               {/* Feature 4 — Brand */}
               <Reveal delay={210}>
               <Card className="lw-hover-lift bg-white border-zinc-200 text-mkt-ink shadow-sm p-8">
@@ -569,7 +436,7 @@ export default function ListingStudioPage() {
                   </div>
                 </div>
                 <p className="text-mkt-ink/80 leading-relaxed">
-                  Your name. Your headshot. Your brokerage. Your colors. Every asset that comes out of Listing Studio has your brand on it. Not ListWorx&apos;s. Yours.
+                  Your name, your brokerage and your contact details go into the copy. Add your Brand Kit once and your client handouts carry it too. Not ListWorx&apos;s. Yours.
                 </p>
               </Card>
               </Reveal>
@@ -600,6 +467,14 @@ export default function ListingStudioPage() {
                 </p>
                 <ul className="space-y-3.5">
                   {[
+                    {
+                      icon: FileDown,
+                      text: 'PDF flyers. Listing and open house flyers built from your property data, in your colors',
+                    },
+                    {
+                      icon: Globe,
+                      text: 'Listing landing pages. A page with its own link for every property',
+                    },
                     {
                       icon: Map,
                       text: 'Neighborhood guides, local restaurants, parks, schools, and lifestyle summaries auto-generated for every listing',
@@ -655,7 +530,7 @@ export default function ListingStudioPage() {
                   The AI writes copy based on what you give it. It is good, genuinely good, but you should read it before you post it. It is a tool, not a replacement for your judgment.
                 </p>
                 <p>
-                  The landing pages it creates are shareable marketing pages, not IDX listings. They live on ListWorx, not your brokerage site.
+                  Today it writes your copy. Flyers, landing pages and videos are not ready yet, so they are not part of what you are paying for.
                 </p>
                 <p>
                   We are building fast. Some features listed above are coming soon. Subscribers get them as they launch, no waiting, no upsells, no surprise charges.
@@ -808,7 +683,8 @@ export default function ListingStudioPage() {
 
             {/* Note below cards */}
             <p className="text-center text-mkt-ink/60 text-sm mb-10">
-              All plans include the referral matching service at no extra charge. That part is always free.
+              Coming soon, not included yet: {COMING_SOON.join(', ').toLowerCase().replace('pdf', 'PDF')}. Contractor referrals and branded client checklists are
+              free with every realtor account, with or without a plan.
             </p>
 
 

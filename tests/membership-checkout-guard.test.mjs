@@ -43,11 +43,9 @@ test('/billing hides annual billing while no annual Growth/Business Pro price ex
 
 test('Listing Studio checkout accepts the current tier prices and refuses founding/inactive prices', () => {
   const src = readFileSync('app/api/listing-studio/create-checkout/route.ts', 'utf8');
-  for (const k of ['starter_agent.monthly', 'agent_pro.monthly', 'elite.monthly']) {
-    assert.ok(src.includes(`STRIPE_PRICES.realtor_v2.${k}`), k);
-  }
-  assert.ok(src.includes("requestedPrice.metadata?.is_founder === 'true'"));
-  assert.ok(src.includes('!requestedPrice.active'));
+  // Plans and amounts come only from lib/listing-studio-plans.ts, which has no founding plans.
+  assert.ok(src.includes('getStudioPlan(body.plan)'));
+  assert.ok(!src.includes('founding'));
 });
 
 test('homepage no longer shows a Founding Partner badge or referral priority', () => {
@@ -62,7 +60,8 @@ test('public Listing Studio page no longer offers founding-rate checkout', () =>
   assert.ok(!src.includes("handleCheckout('founding_agent_pro'"));
   assert.ok(!src.includes("handleCheckout('founding_elite'"));
   assert.ok(!src.includes('Lock Your Rate Forever'));
-  for (const t of ['starter_agent', 'agent', 'elite']) assert.ok(src.includes(`${t}: {`), t);
+  assert.ok(src.includes('STUDIO_PLANS.map'));
+  assert.ok(!/founding/i.test(src));
 });
 
 test('application form no longer offers a Founding Partner spot', () => {

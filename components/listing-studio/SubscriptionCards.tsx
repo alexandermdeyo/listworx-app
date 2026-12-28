@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Crown, Loader2, Zap } from 'lucide-react';
+import { CheckCircle, Loader2, Zap } from 'lucide-react';
+import { STUDIO_PLANS, savingsPct } from '@/lib/listing-studio-plans';
 
 export type RealtorProfile = {
   id: string;
@@ -30,61 +31,7 @@ export type RealtorProfile = {
 
 type BillingPeriod = 'monthly' | 'annual';
 
-const TIERS = [
-  {
-    id: 'starter_agent',
-    name: 'Starter Agent',
-    monthlyPrice: 119,
-    annualPrice: 99,
-    savingsPct: 17,
-    highlight: false,
-    highlightLabel: null as string | null,
-    features: [
-      '8 active listings',
-      '15 content packages/month',
-      '8 flyers/month',
-      '8 landing pages/month',
-      'AI captions posts and email copy',
-    ],
-  },
-  {
-    id: 'agent',
-    name: 'Agent Pro',
-    monthlyPrice: 299,
-    annualPrice: 249,
-    savingsPct: 17,
-    highlight: true,
-    highlightLabel: 'Most Popular' as string | null,
-    features: [
-      '25 active listings',
-      '50 content packages/month',
-      '30 flyers/month',
-      '30 landing pages/month',
-      '3 videos/month',
-      'Directory listing and public profile',
-      'Unlimited vendor invites',
-    ],
-  },
-  {
-    id: 'elite',
-    name: 'Elite',
-    monthlyPrice: 599,
-    annualPrice: 499,
-    savingsPct: 17,
-    highlight: false,
-    highlightLabel: null as string | null,
-    features: [
-      'Unlimited listings',
-      '150 content packages/month',
-      '100 flyers/month',
-      '100 landing pages/month',
-      '10 videos/month',
-      'Priority directory placement',
-      '5 team seats',
-      'Luxury templates and advanced analytics',
-    ],
-  },
-];
+const TIERS = STUDIO_PLANS.map((p) => ({ ...p, savingsPct: savingsPct(p), highlightLabel: p.highlight ? 'Recommended' : null }));
 
 // Monthly allocation limits per plan (used as fallback for usage bars)
 const PLAN_LIMITS: Record<string, { content: number; flyers: number; landing: number; videos: number }> = {
@@ -152,16 +99,11 @@ function ActivePlanDisplay({ profile }: { profile: RealtorProfile }) {
   const plan = profile.listing_studio_tier || 'free';
   const limits = PLAN_LIMITS[plan] ?? { content: 0, flyers: 0, landing: 0, videos: 0 };
   const interval = profile.listing_studio_interval === 'annual' ? 'Annual' : 'Monthly';
-  const hasVideos = ['pro_agent', 'founding_pro_agent', 'agent', 'elite', 'founding_agent_pro', 'founding_elite'].includes(plan);
-  const isProAgent = plan === 'elite' || plan === 'founding_elite';
   const canUpgrade = plan === 'starter_agent' || plan === 'agent';
 
   // Use purchased_* as the ceiling, fall back to plan limits so bars render on
   // fresh subscriptions before the webhook sets purchased quantities.
   const contentTotal  = profile.purchased_content_packages  || limits.content;
-  const flyersTotal   = profile.purchased_flyers            || limits.flyers;
-  const landingTotal  = profile.purchased_landing_pages     || limits.landing;
-  const videosTotal   = profile.purchased_slideshow_videos  || limits.videos;
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-6">
@@ -196,23 +138,6 @@ function ActivePlanDisplay({ profile }: { profile: RealtorProfile }) {
           remaining={profile.content_packages_remaining}
           total={contentTotal}
         />
-        <UsageBar
-          label="Flyers"
-          remaining={profile.flyers_remaining}
-          total={flyersTotal}
-        />
-        <UsageBar
-          label="Landing Pages"
-          remaining={profile.landing_pages_remaining}
-          total={landingTotal}
-        />
-        {hasVideos && (
-          <UsageBar
-            label="Slideshow Videos"
-            remaining={profile.slideshow_videos_remaining}
-            total={videosTotal}
-          />
-        )}
       </div>
 
       {/* Actions */}
@@ -250,44 +175,17 @@ function FreePlanCards() {
   const [period, setPeriod] = useState<BillingPeriod>('monthly');
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
 
-  const PRICE_IDS: Record<string, Record<string, string>> = {
-    starter_agent: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_STARTER_AGENT_MONTHLY || '',
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_STARTER_AGENT_ANNUAL  || '',
-    },
-    agent: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_AGENT_PRO_MONTHLY || '',
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_AGENT_PRO_ANNUAL  || '',
-    },
-    elite: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_ELITE_MONTHLY || '',
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_ELITE_ANNUAL  || '',
-    },
-    founding_agent_pro: {
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_FOUNDING_AGENT_PRO_ANNUAL || '',
-    },
-    founding_elite: {
-      annual:  process.env.NEXT_PUBLIC_STRIPE_PRICE_REALTOR_FOUNDING_ELITE_ANNUAL || '',
-    },
-  };
-
   async function handleCheckout(tierId: string, interval: BillingPeriod) {
-    const priceId = PRICE_IDS[tierId]?.[interval];
-    if (!priceId) {
-      console.error('No price ID found for', tierId, interval);
-      return;
-    }
-
     setLoadingTier(tierId);
     try {
       const res = await fetch('/api/listing-studio/create-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priceId, interval }),
+        body: JSON.stringify({ plan: tierId, interval }),
       });
 
       if (res.status === 401) {
-        window.location.href = '/login?redirect=/realtor-dashboard';
+        window.location.href = '/login?redirect=/requestor-dashboard/listing-studio';
         return;
       }
       if (res.status === 403) {
@@ -299,7 +197,7 @@ function FreePlanCards() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        console.error('No checkout URL returned');
+        alert(data.error || 'Could not start checkout. Please try again.');
       }
     } catch (err) {
       console.error('Checkout error:', err);
@@ -320,7 +218,7 @@ function FreePlanCards() {
           Content That Closes Listings
         </h3>
         <p className="text-zinc-400 max-w-xl mx-auto text-sm">
-          AI-powered flyers, landing pages, social content, and email copy, all branded to you. Generate more in less time.
+          Social posts, emails, open house copy and property descriptions, written from your listing in about 30 seconds.
         </p>
       </div>
 
@@ -451,42 +349,7 @@ function FreePlanCards() {
         })}
       </div>
 
-      {/* Founding Partner section */}
-      <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-zinc-900 to-amber-950/40 p-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-          <div className="flex items-start gap-3">
-            <Crown className="h-6 w-6 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <p className="font-bold text-white text-lg">Founding Partner</p>
-                <span className="rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 text-xs font-semibold">
-                  Limited Spots
-                </span>
-              </div>
-              <p className="text-zinc-300 text-sm mb-3">
-                Lock in your rate before it closes, forever.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-y-1.5 gap-x-5 text-sm text-zinc-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                  <span><span className="text-white font-semibold">Founding Agent Pro</span>, $828/yr ($69/mo)</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                  <span><span className="text-white font-semibold">Founding Elite</span>, $1,428/yr ($119/mo)</span>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="shrink-0">
-            <a href="/listing-studio/founding-partner">
-              <Button className="bg-amber-500 hover:bg-amber-400 text-black font-bold whitespace-nowrap">
-                Learn More
-              </Button>
-            </a>
-          </div>
-        </div>
-      </div>
+      <p className="text-center text-sm text-zinc-400">Coming soon, not included yet: PDF flyers, listing landing pages, slideshow videos and team seats.</p>
     </div>
   );
 }
