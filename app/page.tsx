@@ -26,7 +26,6 @@ import HomepageTrustBars from '@/components/site/HomepageTrustBars';
 import FaqSection from '@/components/site/FaqSection';
 import InsiderSignupForm from '@/components/newsletter/InsiderSignupForm';
 import SocialFollow from '@/components/brand/SocialFollow';
-import HolidayBanner from '@/components/site/HolidayBanner';
 import ContractorRecruitBar from '@/components/site/ContractorRecruitBar';
 import { pageMetadata, homepageStructuredData } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
@@ -119,7 +118,6 @@ export default async function LandingPage() {
     <PageShell surface="marketing">
       <JsonLd data={homepageStructuredData} />
       <Navigation variant="navy" />
-      <HolidayBanner />
 
       {/* BRAND REDESIGN: laid out to match the approved homepage mockup */}
       <BrandHomeHero proof={<CoverageBadge coverage={coverage} />} />
