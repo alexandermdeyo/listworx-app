@@ -22,11 +22,6 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
       items: [
         { label: 'Request a Contractor', href: '/request' },
         { label: 'How It Works', href: '/#how-it-works' },
-        { label: 'Hiring a Contractor Checklist', href: '/tools/hiring-a-contractor' },
-        { label: 'Home Sale Prep Checklist', href: '/tools/home-sale-prep' },
-        { label: 'Home Sale Calculator', href: '/tools/home-sale' },
-        { label: 'New Homeowner Checklist', href: '/tools/new-homeowner' },
-        { label: 'Home Maintenance Checklist', href: '/tools/home-maintenance' },
         { label: 'For Realtors', href: '/realtors' },
         { label: 'IronClad Standards', href: '/ironclad' },
       ],
@@ -35,50 +30,29 @@ function buildGroups(academyEnabled: boolean): NavGroup[] {
       label: 'For Contractors',
       items: [
         { label: 'Why ListWorx', href: '/contractors' },
-        { label: 'Apply to Join', href: '/apply' },
-        { label: 'Free Business Scorecard', href: '/scorecard' },
         { label: 'Pricing', href: '/pricing' },
-        ...(academyEnabled ? [{ label: 'Academy', href: '/academy' }] : []),
-      ],
-    },
-    {
-      label: 'Manual Library',
-      items: [
-        ...(academyEnabled ? [{ label: 'ListWorx Academy', href: '/academy' }] : []),
-        { label: 'The Contractor Business Playbook', soon: true },
-        { label: 'Learning Center', href: '/learning-center' },
-      ],
-    },
-    {
-      label: 'Business Tools',
-      items: [
-        { label: 'The Toolbox: all tools', href: '/toolbox' },
-        { label: 'Business Growth Scorecard', href: '/scorecard' },
-        { label: 'Labor Rate Calculator', href: '/tools/labor-rate' },
-        { label: 'Break-Even Calculator', href: '/tools/break-even' },
-        { label: 'Final Walkthrough Checklist', href: '/tools/final-walkthrough' },
-        { label: 'Before and After Photo Checklist', href: '/tools/before-after-photos' },
-        { label: 'IronClad Self-Assessment', href: '/tools/ironclad-self-assessment' },
-        { label: 'Rental Property Calculator', href: '/tools/rental-property' },
-        { label: 'Fix and Flip Calculator', href: '/tools/fix-and-flip' },
-        { label: 'Rental Property Walkthrough', href: '/tools/rental-property-walkthrough' },
-      ],
-    },
-    {
-      label: 'Media Services',
-      items: [
+        { label: 'Apply to Join', href: '/apply' },
+        { label: 'Flat Monthly vs. Per Lead', href: '/flat-monthly-contractor-network' },
+        { label: 'Free Business Scorecard', href: '/scorecard' },
         { label: 'Media Services', href: '/media-services' },
-        { label: 'Book a Shoot', href: '/media-services/book' },
-        { label: 'Media Partners', href: '/media-partners' },
       ],
     },
     {
       label: 'Resources',
       items: [
+        { label: 'Toolbox: calculators and checklists', href: '/toolbox' },
+        ...(academyEnabled ? [{ label: 'ListWorx Academy', href: '/academy' }] : []),
+        { label: 'Learning Center', href: '/learning-center' },
         { label: 'Blog', href: '/blog' },
-        { label: 'The ListWorx Insider (newsletter)', href: '/newsletter' },
+        { label: 'Newsletter', href: '/newsletter' },
         { label: 'FAQ', href: '/faq' },
-        { label: 'About', href: '/about' },
+      ],
+    },
+    {
+      label: 'About',
+      items: [
+        { label: 'About ListWorx', href: '/about' },
+        { label: 'Building ListWorx', href: '/building-listworx' },
         { label: 'Faith & Purpose', href: '/faith-and-purpose' },
         { label: 'Contact', href: '/contact' },
       ],
@@ -99,7 +73,7 @@ function MenuItem({ item, onNavigate }: { item: NavLink; onNavigate?: () => void
     <Link
       href={item.href}
       onClick={onNavigate}
-      className="block rounded-md px-3 py-2 text-sm font-medium text-brand-ink hover:bg-brand-mist hover:text-brand-orange"
+      className="block rounded-md px-3 py-3 text-sm font-medium text-brand-ink xl:py-2 hover:bg-brand-mist hover:text-brand-orange"
     >
       {item.label}
     </Link>
@@ -182,10 +156,10 @@ export default function BrandNavBar({
             </>
           ) : (
             <>
-              <Link href="/login" className="hidden items-center gap-2 whitespace-nowrap rounded-lg border border-white/60 px-3 py-2 text-sm font-semibold text-white hover:bg-white hover:text-brand-navy sm:inline-flex">
+              <Link href="/login" className="hidden items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-white hover:text-brand-orange sm:inline-flex">
                 <LogIn className="h-4 w-4" /> Sign In
               </Link>
-              <Link href="/apply" className="hidden whitespace-nowrap rounded-lg bg-brand-orange px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-orange-hover sm:inline-flex">
+              <Link href="/apply" className="hidden whitespace-nowrap rounded-lg border border-white/60 px-4 py-2 text-sm font-semibold text-white hover:bg-white hover:text-brand-navy sm:inline-flex">
                 Join ListWorx
               </Link>
             </>

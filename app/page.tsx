@@ -17,6 +17,10 @@ import { BrandHomeHero, BrandPathways, BrandFeaturedManual } from '@/components/
 import IroncladBadge from '@/components/site/IroncladBadge';
 import PhotoDark from '@/components/site/PhotoDark';
 import CountUp from '@/components/site/CountUp';
+import CoverageBadge from '@/components/site/CoverageBadge';
+import MatchResultsPreview from '@/components/site/MatchResultsPreview';
+import TestimonialWall from '@/components/site/TestimonialWall';
+import { getCoverage } from '@/lib/server/coverage';
 import FeaturedMediaPartner from '@/components/partners/FeaturedMediaPartner';
 import HomepageTrustBars from '@/components/site/HomepageTrustBars';
 import FaqSection from '@/components/site/FaqSection';
@@ -53,7 +57,7 @@ const homeownerFaqs = [
   },
   {
     q: 'What information do the contractors get about me?',
-    a: 'None of your contact details. Each matched contractor sees the service type, the county, and a short summary of the job, no name, phone, or email. You get their info and decide who to call.',
+    a: "None. The contractor gets one email saying ListWorx referred them and to expect a call. No name, no phone number, no email address. You get their information, not the other way around.",
   },
   {
     q: 'Why only three contractors per request?',
@@ -83,8 +87,8 @@ const standards = [
   },
   {
     icon: Star,
-    title: 'Rated by real homeowners',
-    body: 'Reviews come only from verified homeowners after confirmed jobs. Fall below standard and you’re removed.',
+    title: 'Every job gets a survey',
+    body: 'After the job we ask about response time, quality, and professionalism. Contractors who fall below standard are removed.',
   },
 ];
 
@@ -109,7 +113,8 @@ const steps = [
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const coverage = await getCoverage();
   return (
     <PageShell surface="marketing">
       <JsonLd data={homepageStructuredData} />
@@ -117,21 +122,10 @@ export default function LandingPage() {
       <HolidayBanner />
 
       {/* BRAND REDESIGN: laid out to match the approved homepage mockup */}
-      <BrandHomeHero />
-      <BrandPathways />
-      <FeaturedMediaPartner />
-      <BrandFeaturedManual />
-
+      <BrandHomeHero proof={<CoverageBadge coverage={coverage} />} />
 
       {/* Homeowner request entry point (JobRequestWidget), unchanged logic */}
       <HomeownerHero variant="section" />
-      <ContractorRecruitBar />
-
-      {/* ============================================================= */}
-      {/* TRUST BARS — partner companies + featured network contractors */}
-      {/* admin: /admin/crm/partners  &  /admin/crm/contractors        */}
-      {/* ============================================================= */}
-      <HomepageTrustBars />
 
       {/* ============================================================= */}
       {/* HOW IT WORKS — asymmetric, light                             */}
@@ -169,6 +163,7 @@ export default function LandingPage() {
             <span className="mx-auto block text-5xl font-bold text-brand-orange/25">{steps[1].n}</span>
             <h3 className="mt-2 text-xl font-bold text-brand-ink">{steps[1].title}</h3>
             <p className="mx-auto mt-2 max-w-xl text-brand-ink/70">{steps[1].body}</p>
+            <MatchResultsPreview className="mx-auto mt-6 max-w-5xl" />
             <div className="mx-auto mt-6 flex flex-col items-center gap-8 sm:flex-row sm:justify-center sm:gap-8">
               <div className="flex items-baseline gap-3">
                 <span className="text-6xl font-bold text-brand-orange md:text-7xl">
@@ -220,6 +215,8 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
+      <TestimonialWall />
+
       {/* ============================================================= */}
       {/* IRONCLAD STANDARDS — dark mailer band, no photo               */}
       {/* ============================================================= */}
@@ -243,7 +240,8 @@ export default function LandingPage() {
                 A badge only means something if it can be taken away.
               </h2>
               <p className="mt-4 max-w-xl text-white/65 md:text-lg">
-                IronClad isn&apos;t a directory listing. It&apos;s a standard every
+                You should feel safe letting a stranger into your home. That&apos;s what
+                IronClad is for. It isn&apos;t a directory listing. It&apos;s a standard every
                 ListWorx contractor is held to, checked up front, monitored after,
                 and enforced.
               </p>
@@ -292,6 +290,16 @@ export default function LandingPage() {
                     Verified matches / request
                   </div>
                 </div>
+                {coverage && (
+                  <div>
+                    <div className="text-3xl font-bold text-brand-orange md:text-4xl">
+                      <CountUp value={coverage.counties} />
+                    </div>
+                    <div className="text-xs uppercase tracking-widest text-white/50">
+                      Tennessee {coverage.counties === 1 ? 'county' : 'counties'} live today
+                    </div>
+                  </div>
+                )}
                 <Link href="/ironclad" className="ml-auto">
                   <Button
                     variant="outline"
@@ -304,110 +312,6 @@ export default function LandingPage() {
               </div>
             </Reveal>
           </div>
-        </div>
-      </section>
-
-      {/* ============================================================= */}
-      {/* WHAT "VERIFIED" MEANS — light, photo-led, image bleeds left  */}
-      {/* ============================================================= */}
-      <section className="overflow-hidden border-y border-zinc-200 bg-brand-mist py-12 md:py-14">
-        <div className="container mx-auto px-4">
-          <div className="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
-            <Reveal className="flex justify-center">
-              <IroncladBadge
-                variant="standards"
-                reveal
-                className="h-64 drop-shadow-2xl sm:h-72 md:h-80 lg:h-[22rem]"
-                href="/ironclad"
-              />
-            </Reveal>
-
-            <Reveal>
-              <p className="lw-label-lg mb-3 !text-brand-orange">The IronClad badge</p>
-              <h2 className="text-3xl font-bold tracking-tight text-brand-ink md:text-4xl">
-                See this badge? The contractor&apos;s been vetted.
-              </h2>
-              <p className="mt-4 text-lg text-brand-ink/75">
-                The IronClad badge means ListWorx reviewed the business and the contractor agreed to a
-                standard they can be removed for breaking. It&apos;s a badge we can pull, not one we
-                hand out.
-              </p>
-              <ul className="mt-6 space-y-4">
-                {[
-                  'License, insurance, and entity checked before the first referral.',
-                  'Coverage monitored for as long as they’re in the network.',
-                  'Rated by verified homeowners after real, confirmed jobs.',
-                  'Slip below the standard and the referrals stop.',
-                ].map((line, i) => (
-                  <Reveal as="li" key={line} delay={i * 70} className="flex items-start gap-3">
-                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange" />
-                    <span className="text-brand-ink/75">{line}</span>
-                  </Reveal>
-                ))}
-              </ul>
-              <div className="mt-8">
-                <Link href="/ironclad">
-                  <Button variant="outlineOrange">
-                    See every standard
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* The two marks on a dark lineup so each badge sits on matching stock */}
-          <Reveal className="mt-8 md:mt-10">
-            <div className="rounded-3xl border border-mailer-border bg-mailer-ink p-8 md:p-12">
-              <p className="lw-label-lg mb-2 !text-brand-orange">The two marks</p>
-              <h3 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
-                One standard. Two ways it shows up.
-              </h3>
-              <p className="mt-3 max-w-2xl text-white/70">
-                Every badge here traces back to the same IronClad Standard. The difference is how
-                far a contractor has gone to earn it.
-              </p>
-
-              <div className="mx-auto mt-6 grid max-w-3xl gap-6 sm:grid-cols-2 sm:gap-8">
-                {(
-                  [
-                    {
-                      variant: 'standards',
-                      href: '/ironclad',
-                      name: 'IronClad Standards',
-                      blurb:
-                        'The standard every ListWorx contractor is checked against, monitored on, and held to. It is the badge homeowners look for.',
-                    },
-                    {
-                      variant: 'partner',
-                      href: '/ironclad',
-                      name: 'IronClad Certified Partner',
-                      blurb:
-                        'A contractor who has cleared IronClad certification and holds an active place in the network.',
-                    },
-                  ] as const
-                ).map((b, i) => (
-                  <Reveal
-                    key={b.name}
-                    delay={i * 90}
-                    className="rounded-2xl border border-mailer-border bg-mailer-card p-6 text-center"
-                  >
-                    <div className="flex justify-center">
-                      <IroncladBadge
-                        variant={b.variant}
-                        reveal
-                        hover={false}
-                        href={b.href}
-                        className="h-28 md:h-32"
-                      />
-                    </div>
-                    <p className="mt-5 font-bold text-white">{b.name}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-white/75">{b.blurb}</p>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </Reveal>
         </div>
       </section>
 
@@ -448,6 +352,12 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <BrandPathways />
+      <FeaturedMediaPartner />
+
+      {/* Partner companies and featured contractors (admin: /admin/crm/partners, /admin/crm/contractors) */}
+      <HomepageTrustBars />
 
       {/* ============================================================= */}
       {/* FAQ — homeowner-facing                                       */}
@@ -527,6 +437,9 @@ export default function LandingPage() {
           </Reveal>
         </div>
       </section>
+
+      <BrandFeaturedManual />
+      <ContractorRecruitBar />
 
       {/* ============================================================= */}
       {/* CONTRACTOR BRIDGE — dark mailer hit, full-bleed photo         */}

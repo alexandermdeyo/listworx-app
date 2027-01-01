@@ -1,5 +1,7 @@
 import { Reveal } from '@/components/motion';
 import { Plus } from 'lucide-react';
+import JsonLd from '@/components/seo/JsonLd';
+import { faqStructuredData } from '@/lib/seo';
 
 export interface FaqItem {
   q: string;
@@ -35,6 +37,7 @@ export default function FaqSection({
     <section
       className={`${dark ? 'bg-mailer-black text-white' : 'bg-white text-mkt-ink'} ${dense ? 'py-12 md:py-14' : 'py-20 md:py-28'} ${className}`}
     >
+      <JsonLd data={faqStructuredData(items)} />
       <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <p className={`lw-label-lg mb-3 ${dark ? '!text-lw-rust' : '!text-lw-rust'}`}>{eyebrow}</p>

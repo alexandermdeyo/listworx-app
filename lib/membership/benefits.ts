@@ -13,6 +13,10 @@ export type MembershipPlan = {
   priceLabel: string;
   tagline: string;
   highlights: string[];
+  /** Who the plan is for. Shown on public price cards only. */
+  bestFor: string;
+  /** What the price compares to. Shown on public price cards only. */
+  anchor: string;
 };
 
 export const MEMBERSHIP_PLANS: MembershipPlan[] = [
@@ -21,6 +25,8 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     name: 'Network',
     priceLabel: '$0',
     tagline: 'Join the network free. No credit card.',
+    bestFor: 'For the pro who wants referrals without paying for leads.',
+    anchor: '$0 per lead. $0 a month.',
     highlights: ['Contractor profile', 'Equal referral eligibility', 'IronClad Standards participation', 'Basic AI Toolkit', 'Basic educational resources'],
   },
   {
@@ -28,6 +34,8 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     name: 'Growth',
     priceLabel: '$199',
     tagline: 'Business resources and member pricing on media.',
+    bestFor: 'For the owner who wants to know the numbers and run a tighter business.',
+    anchor: 'About the cost of four shared leads at $50 each, and those bill you win or not.',
     highlights: ['Everything in Network', 'Advanced business manuals and templates', 'Marketing templates and content resources', '5% off ListWorx Media Services'],
   },
   {
@@ -35,6 +43,8 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     name: 'Business Pro',
     priceLabel: '$299',
     tagline: 'Done-for-you social posts and the full Flyer Builder.',
+    bestFor: 'For the busy crew that wants its marketing handled.',
+    anchor: 'About the cost of six shared leads at $50 each, and those bill you win or not.',
     highlights: ['Everything in Growth', '2 custom branded social posts per month', 'Full Flyer Builder', '10% off ListWorx Media Services'],
   },
 ];

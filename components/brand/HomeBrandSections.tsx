@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -35,7 +36,7 @@ const features = [
   { icon: TrendingUp, label: 'Real Strategies for Growth & Profitability', href: '/learning-center' },
 ] as const;
 
-export function BrandHomeHero() {
+export function BrandHomeHero({ proof }: { proof?: ReactNode }) {
   return (
     <section className="br-body relative isolate overflow-hidden bg-brand-navy text-white">
       {/* photo: full-bleed on mobile, right ~65% on desktop, fading into navy */}
@@ -59,15 +60,15 @@ export function BrandHomeHero() {
       <div className={`relative z-20 ${WIDE}`}>
         <div className="max-w-[760px] pt-6 md:pl-[3.5%] md:pt-8">
           <h1 className="br-display text-[34px] leading-[1.0] md:text-[52px]">
-            A Stronger Business
+            Trusted Pros for Homeowners.
+            <span className="block">A Stronger Business</span>
             <span className="block">for Contractors.</span>
-            <span className="block">Trusted Pros for Homeowners.</span>
           </h1>
           <Brushstroke variant="underline" className="mt-2 h-2.5 w-40 md:h-3 md:w-64" />
           <p className="mt-3 max-w-[600px] text-[18px] leading-[1.22] text-white md:text-[20px]">
-            The contractor network that connects homeowners, realtors, and property managers with
-            vetted, reliable pros, and gives contractors the tools, training, and resources to grow a
-            more profitable business.
+            The contractor network that matches homeowners, realtors, and property managers with up to
+            three vetted local pros. It&apos;s free, and you pick who to call. Contractors get referrals with
+            no per-lead fees.
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Link href="/request" className="br-btn-primary !px-6 text-lg">
@@ -77,6 +78,7 @@ export function BrandHomeHero() {
               <BarChart3 className="h-5 w-5" /> Grow Your Business <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
+          {proof}
         </div>
 
         <ul className="mt-5 grid grid-cols-1 gap-y-3 border-t border-white/20 py-4 sm:grid-cols-2 md:mt-6 lg:grid-cols-5 lg:divide-x lg:divide-white/30 lg:border-t-0 lg:pb-5 lg:pt-1">

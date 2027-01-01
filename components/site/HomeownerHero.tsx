@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Shield, MapPin, MoveRight } from 'lucide-react';
 import { Reveal } from '@/components/motion';
 import JobRequestWidget from './JobRequestWidget';
+import MatchResultsPreview from './MatchResultsPreview';
 import { SERVICE_CATEGORIES } from './categories';
 
 /**
@@ -64,10 +65,12 @@ export default function HomeownerHero({ variant = 'hero' }: { variant?: 'hero' |
                 </h1>
               )}
               <p className={`max-w-xl text-lg leading-relaxed text-mkt-ink/70 ${isSection ? "mt-3" : "mt-5 md:text-xl"}`}>
-                ListWorx is the trusted home-service referral network. Every pro
-                is reviewed against IronClad Standards for licensing, insurance,
-                and business practices before they can take a referral. Describe
-                the job, get matched with up to three, and pick who you call.
+                You took the morning off work and the contractor never showed up.
+                Or they came out, gave you a price, and ghosted you. Every ListWorx
+                pro is reviewed against IronClad Standards for licensing, insurance,
+                and business practices before they can take a referral, and agrees
+                to respond within 24 hours. Describe the job, get matched with up
+                to three, and pick who you call.
               </p>
             </Reveal>
 
@@ -85,20 +88,13 @@ export default function HomeownerHero({ variant = 'hero' }: { variant?: 'hero' |
             </Reveal>
           </div>
 
-          {/* right: the actual product */}
+          {/* right: what you get back, the match results screen */}
           <Reveal
             immediate
             delay={200}
             className="relative hidden lg:block"
           >
-            <div className="lw-figure-zoom relative ml-auto w-full max-w-[600px] overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_40px_80px_-40px_rgba(31,31,31,0.5)]">
-              <img
-                src="/images/redesign/jobrequest_laptop-screenshot-woman-kitchen.webp"
-                alt="A homeowner submitting a job request on ListWorx from her kitchen"
-                className="block h-full w-full object-cover"
-                loading="eager"
-              />
-            </div>
+            <MatchResultsPreview stacked className="ml-auto w-full max-w-[480px]" />
           </Reveal>
         </div>
       </section>

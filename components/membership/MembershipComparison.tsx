@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CircleCheck as CheckCircle, Minus } from 'lucide-react';
+import { CircleCheck as CheckCircle, Lock, Minus } from 'lucide-react';
 import { COMPARISON_ROWS, MEMBERSHIP_PLANS, type MembershipTierId } from '@/lib/membership/benefits';
 
 type Props = {
@@ -9,6 +9,8 @@ type Props = {
   currentTier?: MembershipTierId | null;
   showCards?: boolean;
   showTable?: boolean;
+  /** Public sales pages: who each plan is for, a price comparison, and billing reassurance. */
+  showBuyerNotes?: boolean;
 };
 
 const cell = (v: string) =>
@@ -21,7 +23,7 @@ const cell = (v: string) =>
   );
 
 /** Membership cards plus the full comparison table (dark brand theme). */
-export default function MembershipComparison({ ctaFor, currentTier = null, showCards = true, showTable = true }: Props) {
+export default function MembershipComparison({ ctaFor, currentTier = null, showCards = true, showTable = true, showBuyerNotes = false }: Props) {
   return (
     <div>
       {showCards && (
@@ -47,7 +49,9 @@ export default function MembershipComparison({ ctaFor, currentTier = null, showC
                   {plan.priceLabel}
                   <span className="text-xl font-normal text-white/40">/mo</span>
                 </div>
-                <p className="mt-3 text-sm text-white/70">{plan.tagline}</p>
+                {showBuyerNotes && <p className="mt-2 text-sm text-white/70">{plan.anchor}</p>}
+                {showBuyerNotes && <p className="mt-4 font-semibold text-white">{plan.bestFor}</p>}
+                <p className={`${showBuyerNotes ? 'mt-1' : 'mt-3'} text-sm text-white/70`}>{plan.tagline}</p>
                 <ul className="mt-6 flex-1 space-y-2.5 text-sm text-white/75">
                   {plan.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-2.5">
@@ -70,6 +74,13 @@ export default function MembershipComparison({ ctaFor, currentTier = null, showC
             );
           })}
         </div>
+      )}
+
+      {showBuyerNotes && (
+        <p className="mt-6 flex items-start gap-2 text-sm text-white/75">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-lw-rust" aria-hidden="true" />
+          Paid plans are billed through Stripe. If your application isn&apos;t approved, your payment is refunded.
+        </p>
       )}
 
       {showTable && (

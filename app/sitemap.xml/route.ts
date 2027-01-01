@@ -10,6 +10,7 @@ export async function GET() {
     '', '/request', '/contractors', '/realtors', '/ironclad', '/about', '/faq', '/blog',
     '/media-partners', '/media-partners/kevin-craig', '/become-a-supplier-partner', '/become-a-brokerage-partner', '/contact', '/apply',
     '/academy', '/listing-studio',
+    '/flat-monthly-contractor-network', '/vs/angi', '/vs/homeadvisor', '/vs/thumbtack', '/building-listworx',
     '/pricing', '/scorecard', '/newsletter', '/toolbox', '/tools/labor-rate', '/tools/break-even', '/tools/final-walkthrough', '/tools/before-after-photos', '/tools/ironclad-self-assessment', '/tools/hiring-a-contractor', '/tools/home-sale-prep', '/tools/home-sale', '/tools/new-homeowner', '/tools/home-maintenance', '/tools/rental-property', '/tools/fix-and-flip', '/tools/rental-property-walkthrough', '/media-services', '/faith-and-purpose', '/learning-center',
     '/learning-center/how-to-hire-a-contractor', '/learning-center/ironclad-standards-explained',
     '/learning-center/realtor-pre-listing-repairs', '/learning-center/getting-started-on-listworx',

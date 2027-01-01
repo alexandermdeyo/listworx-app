@@ -43,9 +43,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </head>
       <body>
         <div className="flex flex-col min-h-screen">
           <main className="flex-1">{children}</main>

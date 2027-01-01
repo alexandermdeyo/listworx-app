@@ -9,6 +9,7 @@ import Brushstroke from '@/components/brand/Brushstroke';
 import IroncladBadge from '@/components/site/IroncladBadge';
 import PhotoStrip from '@/components/brand/PhotoStrip';
 import { LIB } from '@/lib/brand/photos';
+import { FOUNDER } from '@/lib/brand/founder';
 
 const STATEMENTS = [
   {
@@ -155,6 +156,21 @@ export default function AboutPage() {
           <Reveal as="div">
             <p className="mb-5 text-sm font-semibold uppercase tracking-widest text-lw-rust">The Founder</p>
             <h2 className="mb-10 text-3xl font-bold leading-tight text-mkt-ink md:text-4xl">Why I Built This</h2>
+            {(FOUNDER.photo || FOUNDER.profileUrl) && (
+              <div className="mb-8 flex flex-wrap items-center gap-5">
+                {FOUNDER.photo && (
+                  <img src={FOUNDER.photo.src} alt={FOUNDER.photo.alt} loading="lazy" className="h-40 w-40 rounded-2xl object-cover" />
+                )}
+                <p>
+                  <span className="block text-lg font-bold text-mkt-ink">{FOUNDER.name}, Founder</span>
+                  {FOUNDER.profileUrl && (
+                    <a href={FOUNDER.profileUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-lw-rust hover:underline">
+                      {FOUNDER.profileLabel}
+                    </a>
+                  )}
+                </p>
+              </div>
+            )}
             <div className="space-y-6 text-lg leading-[1.85] text-mkt-ink/75">
               <p>I didn&apos;t build ListWorx from a boardroom. I built it from real life.</p>
               <p>

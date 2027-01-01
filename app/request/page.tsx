@@ -629,6 +629,7 @@ function RequestPageContent() {
                 <div>
                   <Label className="text-mkt-ink">Full Name *</Label>
                   <Input
+                    autoComplete="name"
                     value={formData.clientName}
                     onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
                     required
@@ -650,6 +651,7 @@ function RequestPageContent() {
                   <Label className="text-mkt-ink">Email *</Label>
                   <Input
                     type="email"
+                    autoComplete="email"
                     value={formData.clientEmail}
                     onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
                     required
@@ -659,6 +661,8 @@ function RequestPageContent() {
                 <div>
                   <Label className="text-mkt-ink">Phone</Label>
                   <Input
+                    type="tel"
+                    autoComplete="tel"
                     value={formData.clientPhone}
                     onChange={(e) =>
                       setFormData({ ...formData, clientPhone: formatPhoneNumber(e.target.value) })
@@ -745,6 +749,8 @@ function RequestPageContent() {
                 <div>
                   <Label className="text-mkt-ink">Zip Code *</Label>
                   <Input
+                    inputMode="numeric"
+                    autoComplete="postal-code"
                     value={formData.propertyZip}
                     onChange={(e) =>
                       setFormData({ ...formData, propertyZip: formatZipCode(e.target.value) })

@@ -9,6 +9,10 @@ import HeroPhoto from '@/components/brand/HeroPhoto';
 import PhotoStrip from '@/components/brand/PhotoStrip';
 import IronCladCallout from '@/components/brand/IronCladCallout';
 import { LIB } from '@/lib/brand/photos';
+import JsonLd from '@/components/seo/JsonLd';
+import TestimonialWall from '@/components/site/TestimonialWall';
+import { MEMBERSHIP_PLANS } from '@/lib/membership/benefits';
+import { faqStructuredData, membershipStructuredData } from '@/lib/seo';
 
 const FAQ = [
   {
@@ -32,6 +36,8 @@ const FAQ = [
 export default function PricingPage() {
   return (
     <div className="min-h-screen bg-white text-mkt-ink mkt-scope">
+      <JsonLd data={membershipStructuredData(MEMBERSHIP_PLANS)} />
+      <JsonLd data={faqStructuredData(FAQ)} />
       <Navigation variant="light" />
 
       <section className="relative isolate overflow-hidden bg-brand-navy text-white">
@@ -75,6 +81,7 @@ export default function PricingPage() {
             anytime.
           </p>
           <MembershipComparison
+            showBuyerNotes
             ctaFor={(id) => ({ href: `/apply?plan=${id}`, label: id === 'network' ? 'Join free' : id === 'growth' ? 'Apply for Growth' : 'Apply for Business Pro' })}
           />
           <IronCladCallout
@@ -85,6 +92,8 @@ export default function PricingPage() {
           />
         </div>
       </section>
+
+      <TestimonialWall />
 
       <section id="media" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-12 md:py-14">
         <h2 className="text-3xl font-bold md:text-4xl">ListWorx Media Services</h2>

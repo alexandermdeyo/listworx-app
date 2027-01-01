@@ -50,6 +50,10 @@ const CONTRACTOR_FAQS = [
     a: "No. Every member, on every tier, gets equal consideration for a referral match, as long as they meet IronClad Standards. Growth and Business Pro add business resources, member pricing on ListWorx Media Services, and (on Business Pro) custom social posts and the full Flyer Builder. They don't buy priority access to referrals.",
   },
   {
+    q: 'How many referrals will I get?',
+    a: "We can't promise a number, and we won't. ListWorx is new in Middle Tennessee, and volume depends on your trade and county. That's why Network is $0: you're not paying while demand builds. And nobody can pay to jump ahead of you.",
+  },
+  {
     q: 'Does joining mean I’m automatically IronClad Certified?',
     a: "No. Membership gets your business reviewed against IronClad Standards (licensing, insurance, and business practices) before you can take a referral. Certification itself is a separate, trade-specific review the ListWorx owner signs off on, not something that comes automatically with a subscription tier.",
   },
@@ -257,6 +261,7 @@ export default function ContractorsPage() {
 
           <MembershipComparison
             showTable={false}
+            showBuyerNotes
             ctaFor={(id) => ({ href: '/apply', label: id === 'network' ? 'Join Free' : id === 'growth' ? 'Apply for Growth' : 'Apply for Business Pro' })}
           />
           <Reveal className="mt-8">
@@ -319,7 +324,8 @@ export default function ContractorsPage() {
                 A partner in your growth, not just a referral source
               </h2>
               <p className="mt-4 max-w-xl text-lg text-white/65">
-                Joining is free and nobody pays per lead. Every paid tier adds real
+                You should feel like the network is on your side. We don&apos;t charge per lead,
+                so we never make a dime off a job you didn&apos;t win. Every paid tier adds real
                 marketing and business-growth support, not just a louder badge.
               </p>
             </Reveal>

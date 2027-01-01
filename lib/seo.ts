@@ -93,6 +93,45 @@ export const homepageStructuredData = {
   ],
 };
 
+/** FAQPage data. Pass the same questions and answers the page shows. */
+export function faqStructuredData(items: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+}
+
+/** Contractor memberships as one product with three monthly offers. */
+export function membershipStructuredData(plans: { name: string; priceLabel: string; tagline: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'ListWorx contractor membership',
+    description: 'Flat monthly membership in a vetted contractor referral network. No per-lead fees.',
+    image: DEFAULT_OG_IMAGE.url,
+    url: `${SITE_URL}/pricing`,
+    brand: { '@type': 'Brand', name: SITE_NAME },
+    offers: plans.map((p) => {
+      const price = p.priceLabel.replace(/[^0-9.]/g, '');
+      return {
+        '@type': 'Offer',
+        name: p.name,
+        description: p.tagline,
+        price,
+        priceCurrency: 'USD',
+        priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'USD', unitText: 'MONTH', billingDuration: 1, billingIncrement: 1 },
+        url: `${SITE_URL}/apply`,
+        availability: 'https://schema.org/InStock',
+      };
+    }),
+  };
+}
+
 /** Metadata for pages that should work normally but stay out of search results. */
 export function noindexMetadata(title: string): Metadata {
   return {

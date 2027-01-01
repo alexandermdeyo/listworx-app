@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Mail, Phone, Lock } from 'lucide-react';
 import SocialIcons from '@/components/brand/SocialIcons';
 import { cn } from '@/lib/utils';
+import { FOUNDER } from '@/lib/brand/founder';
 
 // Public marketing routes get the light theme; everything else (dashboards, admin,
 // auth, the ACES demo, token-gated feedback) keeps the existing dark footer.
@@ -101,6 +102,11 @@ export default function Footer() {
             </div>
 
             <SocialIcons content={content} size="sm" className="mt-6" />
+            {FOUNDER.profileUrl && (
+              <a href={FOUNDER.profileUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm hover:text-lw-rust">
+                {FOUNDER.profileLabel}
+              </a>
+            )}
           </div>
 
           <div className="md:col-span-2 md:col-start-5">
@@ -110,12 +116,12 @@ export default function Footer() {
 
           <div className="md:col-span-2">
             <h4 className={cn('text-xs font-semibold uppercase tracking-widest mb-4 flex items-center gap-2', light ? 'text-mkt-ink' : 'text-zinc-300')}>For Contractors<Image src="/optimized/Ironclad_Cert_Partner_Final_Logo.webp" alt="IronClad" width={18} height={18} className="w-4 h-4 opacity-80" /></h4>
-            <ul className="space-y-2.5 text-sm"><li><Link href="/apply" className="hover:text-lw-rust transition-colors">Apply to Join</Link></li><li><Link href="/contractors" className="hover:text-lw-rust transition-colors">Why Partner With Us</Link></li><li><Link href="/ironclad" className="hover:text-lw-rust transition-colors">IronClad Standards</Link></li><li><Link href="/scorecard" className="hover:text-lw-rust transition-colors">Free Business Scorecard</Link></li></ul>
+            <ul className="space-y-2.5 text-sm"><li><Link href="/apply" className="hover:text-lw-rust transition-colors">Apply to Join</Link></li><li><Link href="/contractors" className="hover:text-lw-rust transition-colors">Why Partner With Us</Link></li><li><Link href="/pricing" className="hover:text-lw-rust transition-colors">Pricing</Link></li><li><Link href="/flat-monthly-contractor-network" className="hover:text-lw-rust transition-colors">Flat Monthly vs. Per Lead</Link></li><li><Link href="/vs/angi" className="hover:text-lw-rust transition-colors">ListWorx vs. Angi</Link></li><li><Link href="/vs/homeadvisor" className="hover:text-lw-rust transition-colors">ListWorx vs. HomeAdvisor</Link></li><li><Link href="/vs/thumbtack" className="hover:text-lw-rust transition-colors">ListWorx vs. Thumbtack</Link></li><li><Link href="/ironclad" className="hover:text-lw-rust transition-colors">IronClad Standards</Link></li><li><Link href="/scorecard" className="hover:text-lw-rust transition-colors">Free Business Scorecard</Link></li></ul>
           </div>
 
           <div className="md:col-span-2">
             <h4 className={cn('text-xs font-semibold uppercase tracking-widest mb-4', light ? 'text-mkt-ink' : 'text-zinc-300')}>Company</h4>
-            <ul className="space-y-2.5 text-sm"><li><Link href="/about" className="hover:text-lw-rust transition-colors">About Us</Link></li><li><Link href="/faith-and-purpose" className="hover:text-lw-rust transition-colors">Faith and Purpose</Link></li><li><Link href="/media-services" className="hover:text-lw-rust transition-colors">Media Services</Link></li><li><Link href="/learning-center" className="hover:text-lw-rust transition-colors">Learning Center</Link></li><li><Link href="/blog" className="hover:text-lw-rust transition-colors">Blog</Link></li><li><Link href="/newsletter" className="hover:text-lw-rust transition-colors">Newsletter</Link></li><li><Link href="/contact" className="hover:text-lw-rust transition-colors">Contact</Link></li><li><Link href="/faq" className="hover:text-lw-rust transition-colors">FAQ</Link></li><li><Link href="/privacy" className="hover:text-lw-rust transition-colors">Privacy Policy</Link></li><li><Link href="/terms" className="hover:text-lw-rust transition-colors">Terms of Service</Link></li><li><Link href="/login" className="hover:text-lw-rust transition-colors">Login</Link></li></ul>
+            <ul className="space-y-2.5 text-sm"><li><Link href="/about" className="hover:text-lw-rust transition-colors">About Us</Link></li><li><Link href="/building-listworx" className="hover:text-lw-rust transition-colors">Building ListWorx</Link></li><li><Link href="/faith-and-purpose" className="hover:text-lw-rust transition-colors">Faith and Purpose</Link></li><li><Link href="/media-services" className="hover:text-lw-rust transition-colors">Media Services</Link></li><li><Link href="/learning-center" className="hover:text-lw-rust transition-colors">Learning Center</Link></li><li><Link href="/blog" className="hover:text-lw-rust transition-colors">Blog</Link></li><li><Link href="/newsletter" className="hover:text-lw-rust transition-colors">Newsletter</Link></li><li><Link href="/contact" className="hover:text-lw-rust transition-colors">Contact</Link></li><li><Link href="/faq" className="hover:text-lw-rust transition-colors">FAQ</Link></li><li><Link href="/privacy" className="hover:text-lw-rust transition-colors">Privacy Policy</Link></li><li><Link href="/terms" className="hover:text-lw-rust transition-colors">Terms of Service</Link></li><li><Link href="/login" className="hover:text-lw-rust transition-colors">Login</Link></li></ul>
           </div>
 
           <div className="md:col-span-2">

@@ -30,16 +30,16 @@ test('owner approved publishing every tool (Nov 28 2026); free ones are in the m
   assert.deepEqual(menuTools('checklists').map((t) => t.slug).sort(), ['before-after-photos', 'final-walkthrough', 'ironclad-self-assessment']);
   const sitemap = readFileSync(new URL('../app/sitemap.xml/route.ts', import.meta.url), 'utf8');
   const nav = readFileSync(new URL('../components/brand/BrandNavBar.tsx', import.meta.url), 'utf8');
+  // One Toolbox entry in the menu (website audit D2.4); /toolbox lists every tool.
+  assert.ok(nav.includes(`href: '/toolbox'`));
   for (const t of TOOLS.filter((x) => x.access === 'free')) {
     assert.ok(sitemap.includes(`'/tools/${t.slug}'`), `${t.slug} in sitemap`);
-    assert.ok(nav.includes(`href: '/tools/${t.slug}'`), `${t.slug} in the menu`);
   }
   for (const t of TOOLS.filter((x) => x.access === 'paid')) assert.ok(!sitemap.includes(`'/tools/${t.slug}'`), `${t.slug} (members only) stays out of the sitemap`);
 });
 
-test('Labor Rate is public: in the sitemap and the Business Tools menu', () => {
+test('Labor Rate is public: in the sitemap', () => {
   assert.match(readFileSync(new URL('../app/sitemap.xml/route.ts', import.meta.url), 'utf8'), /'\/tools\/labor-rate'/);
-  assert.match(readFileSync(new URL('../components/brand/BrandNavBar.tsx', import.meta.url), 'utf8'), /href: '\/tools\/labor-rate'/);
 });
 
 test('paid tool rule matches the membership rule', () => {

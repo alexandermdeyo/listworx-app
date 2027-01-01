@@ -18,7 +18,9 @@ test('robots keeps the SITE_NOINDEX switch and the crawler policy', () => {
   const src = read('app/robots.ts');
   assert.match(src, /process\.env\.SITE_NOINDEX === 'true'/);
   assert.match(src, /if \(NOINDEX\) \{\s*return \{ rules: \{ userAgent: '\*', disallow: '\/' \} \};/);
-  assert.match(src, /'GPTBot', 'ClaudeBot', 'Google-Extended'/);
+  // Owner decision Jan 1 2027: AI crawlers may read public pages; private paths stay blocked.
+  assert.match(src, /rules: \{ userAgent: '\*', allow: '\/', disallow: PRIVATE_PATHS \}/);
+  assert.doesNotMatch(src, /userAgent: \[/);
   assert.match(src, /sitemap: 'https:\/\/listworx\.co\/sitemap\.xml'/);
 });
 
