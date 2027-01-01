@@ -50,14 +50,13 @@ const TIERS: Tier[] = [
     features: [
       'IronClad Verified status',
       'Profile on the ListWorx platform',
-      'Listed in referral rotation, standard priority',
+      'Listed in referral rotation, same as every member',
       'Contractor dashboard access',
       'Email notifications when you’re matched',
       'Verified reviews system',
       'Availability and service-area controls',
     ],
     unavailableFeatures: [
-      'Priority referral placement',
       'Enhanced profile visibility',
       'Promotional video package',
     ],
@@ -70,10 +69,9 @@ const TIERS: Tier[] = [
     icon: Zap,
     badgeText: 'Most Popular',
     highlight: true,
-    description: 'Better placement and enhanced visibility',
+    description: 'Enhanced profile and marketing tools',
     features: [
       'Everything in Network Member, plus:',
-      'Priority placement, above all Network Members',
       'Enhanced profile with additional photos and expanded bio',
       'IronClad Digital Badge Kit included (vehicle, digital, print)',
       'AI Marketing Toolkit, social posts, follow-up emails, job templates',
@@ -82,7 +80,6 @@ const TIERS: Tier[] = [
       'Quarterly profile boost',
     ],
     unavailableFeatures: [
-      'Top-priority referral positioning',
       'Promotional video package',
     ],
   },
@@ -93,10 +90,9 @@ const TIERS: Tier[] = [
     annualPrice: 3650,
     icon: Crown,
     badgeText: 'Top Tier',
-    description: 'Maximum referral priority and premium benefits',
+    description: 'Premium marketing benefits',
     features: [
       'Everything in Network Partner, plus:',
-      'Top of rotation, always above Partner and Member',
       'Territory lock, maximum 2 Elite per trade per county',
       'Monthly profile boost (not quarterly)',
       '2 social media posts per month featuring your work',
@@ -138,7 +134,7 @@ const FOUNDER_TIERS = [
     features: [
       'IronClad Verified status',
       'Profile on the ListWorx platform',
-      'Listed in referral rotation, standard priority',
+      'Listed in referral rotation, same as every member',
       'Contractor dashboard access',
       'Email notifications when you’re matched',
     ],
@@ -152,7 +148,6 @@ const FOUNDER_TIERS = [
     spots: 5,
     features: [
       'Everything in Network Member',
-      'Priority placement in referral matching',
       'Enhanced profile with logo in your listing',
       'IronClad Digital Badge Kit included',
       'AI Marketing Toolkit, social posts, follow-up emails, job templates',
@@ -168,8 +163,7 @@ const FOUNDER_TIERS = [
     spots: 2,
     features: [
       'Everything in Network Partner',
-      'Top-priority referral positioning',
-      'Premium placement and Elite IronClad badge',
+      'Elite IronClad badge',
       'Territory lock, max 2 per trade per county',
       'Monthly profile boost',
     ],

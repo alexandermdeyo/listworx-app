@@ -1,14 +1,5 @@
+import { createHash } from 'crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
-
-const TIER_WEIGHTS: Record<string, number> = {
-  'Elite Partner': 300,
-  elite: 300,
-  'Preferred Partner': 200,
-  preferred: 200,
-  'Basic Partner': 100,
-  basic: 100,
-  none: 50,
-};
 
 const MAX_REFERRALS = 3;
 
@@ -27,19 +18,9 @@ interface MatchedContractor {
   matchReason: string;
 }
 
-function getTierWeight(tier: string | null): number {
-  if (!tier) return TIER_WEIGHTS.none;
-  return TIER_WEIGHTS[tier] || TIER_WEIGHTS.none;
-}
-
+/** Same job and contractor always give the same number, spread evenly from 0 to 1. */
 function seededRandom(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    const char = seed.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash |= 0;
-  }
-  return Math.abs(hash % 1000) / 1000;
+  return createHash('sha256').update(seed).digest().readUInt32BE(0) / 2 ** 32;
 }
 
 function pickString(row: any, keys: string[], fallback = ''): string {
@@ -153,8 +134,8 @@ export async function findMatchedContractors(
   const rotationSeed = jobRequestId || today;
 
   const scored: MatchedContractor[] = activeProfiles.map((row: any) => {
-    // subscription_tier is the only tier column that exists on contractor_profiles.
-    // A contractor with no subscription_tier set (null) is treated as Basic, not excluded.
+    // Kept for the admin notification only. Owner rule (Jan 1 2027): every member is
+    // equal, so the plan must never enter the score below.
     const tier = pickNullableString(row, ['subscription_tier']) || 'basic';
 
     const totalReferralsReceived = pickNumber(
@@ -163,10 +144,9 @@ export async function findMatchedContractors(
       0
     );
 
-    const tierWeight = getTierWeight(tier);
     const referralPenalty = Math.min(totalReferralsReceived * 0.5, 50);
     const rotationJitter = seededRandom(`${rotationSeed}-${row.id}`) * 30;
-    const score = tierWeight - referralPenalty + rotationJitter;
+    const score = rotationJitter - referralPenalty;
 
     return {
       id: row.id,
@@ -180,7 +160,7 @@ export async function findMatchedContractors(
       tier,
       total_referrals_received: totalReferralsReceived,
       score,
-      matchReason: `tier:${tier},weight:${tierWeight},refs:${totalReferralsReceived}`,
+      matchReason: `rotation,refs:${totalReferralsReceived}`,
     };
   });
 

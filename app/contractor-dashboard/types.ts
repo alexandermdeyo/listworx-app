@@ -120,13 +120,12 @@ export const TIERS: TierDisplay[] = [
     features: [
       'IronClad Verified status',
       'Profile on the ListWorx platform',
-      'Listed in referral rotation, standard priority',
+      'Listed in referral rotation, same as every member',
       'Contractor dashboard access',
       'Verified reviews system',
       'Availability and service-area controls',
     ],
     notIncluded: [
-      'Priority referral placement',
       'Enhanced profile visibility',
       'Promotional video package',
     ],
@@ -140,7 +139,6 @@ export const TIERS: TierDisplay[] = [
     popular: true,
     features: [
       'Everything in Network Member',
-      'Priority placement, above all Network Members',
       'Enhanced profile with additional photos and expanded bio',
       'IronClad Digital Badge Kit included',
       'AI Marketing Toolkit, social posts, follow-up emails, job templates',
@@ -148,7 +146,6 @@ export const TIERS: TierDisplay[] = [
       'Quarterly profile boost',
     ],
     notIncluded: [
-      'Top-priority referral positioning',
       'Promotional video package',
     ],
   },
@@ -160,7 +157,6 @@ export const TIERS: TierDisplay[] = [
     badge: 'Top Tier',
     features: [
       'Everything in Network Partner',
-      'Top of rotation, always above Partner and Member',
       'Territory lock, maximum 2 Elite per trade per county',
       'Monthly profile boost',
       '2 social media posts per month featuring your work',

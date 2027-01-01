@@ -11,7 +11,6 @@ export type StandardTier = {
   stripeAnnualEnvVar: string;
   badge: string | null;
   territoryLock: boolean;
-  rotationPriority: 'standard' | 'priority' | 'top';
   highlighted: boolean;
   description: string;
   included: string[];
@@ -82,7 +81,6 @@ export const STANDARD_TIERS: StandardTier[] = [
     stripeAnnualEnvVar: 'STRIPE_PRICE_BASIC_ANNUAL',
     badge: null,
     territoryLock: false,
-    rotationPriority: 'standard',
     highlighted: false,
     description: 'Get into the network and start receiving referrals in your trade and county.',
     included: [
@@ -104,12 +102,10 @@ export const STANDARD_TIERS: StandardTier[] = [
     stripeAnnualEnvVar: 'STRIPE_PRICE_PREFERRED_ANNUAL',
     badge: null,
     territoryLock: false,
-    rotationPriority: 'priority',
     highlighted: true,
-    description: 'Priority positioning plus the tools that make your profile worth clicking.',
+    description: 'The tools that make your profile worth clicking.',
     included: [
       'Everything in Member',
-      "You're shown before Members in every match",
       "Text alert the moment you're matched",
       'IronClad badge kit for your truck, social, and print',
       'Ready-made posts and follow-up emails',
@@ -127,12 +123,10 @@ export const STANDARD_TIERS: StandardTier[] = [
     stripeAnnualEnvVar: 'STRIPE_PRICE_ELITE_ANNUAL',
     badge: 'Elite',
     territoryLock: true,
-    rotationPriority: 'top',
     highlighted: false,
     description: 'Own your territory. No other Elite contractor of your trade in your county.',
     included: [
       'Everything in Partner',
-      'Top spot in every match',
       'Only 2 Elite per trade, per county',
       'Quarterly video shoot featuring your work',
       '2 social posts a month promoting your business',
@@ -177,7 +171,6 @@ export const FOUNDER_TIERS: FounderTier[] = [
     stripeRenewalEnvVar: 'NEXT_PUBLIC_STRIPE_PRICE_PREFERRED_FOUNDER_RENEWAL',
     included: [
       'Everything in Member',
-      "You're shown before Members in every match",
       "Text alert the moment you're matched",
       'IronClad badge kit for your truck, social, and print',
       'Ready-made posts and follow-up emails',
@@ -199,7 +192,6 @@ export const FOUNDER_TIERS: FounderTier[] = [
     stripeRenewalEnvVar: 'NEXT_PUBLIC_STRIPE_PRICE_ELITE_FOUNDER_RENEWAL',
     included: [
       'Everything in Partner',
-      'Top spot in every match',
       'Only 2 Elite per trade, per county',
       'Quarterly video shoot featuring your work',
       '2 social posts a month promoting your business',
