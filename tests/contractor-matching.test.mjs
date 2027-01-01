@@ -51,3 +51,9 @@ test('no plan list promises referral priority', () => {
     assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /priority (referral )?(placement|positioning)|top of rotation|top spot|shown before members/i, f);
   }
 });
+
+test('Terms, Privacy and FAQ say matching is by area, not by plan', () => {
+  const page = (f) => readFileSync(new URL(`../app/${f}/page.tsx`, import.meta.url), 'utf8');
+  for (const f of ['terms', 'privacy', 'faq']) assert.doesNotMatch(page(f), /tier weighting|priority weighting|exactly 3|rotation/i, f);
+  assert.match(page('terms'), /up to 3 contractors for the trade you need, based on area/);
+});

@@ -50,7 +50,7 @@ const TIERS: Tier[] = [
     features: [
       'IronClad Verified status',
       'Profile on the ListWorx platform',
-      'Listed in referral rotation, same as every member',
+      'Same referral eligibility as every member',
       'Contractor dashboard access',
       'Email notifications when you’re matched',
       'Verified reviews system',
@@ -134,7 +134,7 @@ const FOUNDER_TIERS = [
     features: [
       'IronClad Verified status',
       'Profile on the ListWorx platform',
-      'Listed in referral rotation, same as every member',
+      'Same referral eligibility as every member',
       'Contractor dashboard access',
       'Email notifications when you’re matched',
     ],

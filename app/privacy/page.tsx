@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm text-mkt-ink/60 mb-8">
-            Last Updated: March 14, 2026
+            Last Updated: January 1, 2027
           </p>
         </Reveal>
 
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-2xl font-bold text-mkt-ink mb-4">2. How We Use Your Information</h2>
             <ul className="list-disc list-inside text-mkt-ink/70 space-y-2">
-              <li><strong>To provide and improve the Service:</strong> Match job requests to contractors (exactly 3 per request based on location, trade/specialty, tier weighting), process subscriptions/payments, vet applicants.</li>
+              <li><strong>To provide and improve the Service:</strong> Match job requests to contractors (up to 3 per request for the trade needed, based on area), process subscriptions/payments, vet applicants.</li>
               <li><strong>Communicate:</strong> Send confirmations, match notifications, approval emails, support responses.</li>
               <li><strong>Admin/Compliance:</strong> Verify licenses/insurance, prevent fraud, comply with laws (e.g., tax reporting for subscriptions).</li>
               <li><strong>Analytics:</strong> Understand usage to enhance matching algorithm and user experience (aggregated/anonymized where possible).</li>

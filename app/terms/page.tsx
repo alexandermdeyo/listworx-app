@@ -20,7 +20,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="text-sm text-mkt-ink/60 mb-8">
-            Last Updated: March 14, 2026
+            Last Updated: January 1, 2027
           </p>
         </Reveal>
 
@@ -43,12 +43,12 @@ export default function TermsPage() {
 
             <h3 className="text-xl font-semibold text-mkt-ink mb-3 mt-6">For Realtors/Homeowners (Requesters)</h3>
             <p className="text-mkt-ink/70 mb-4">
-              Free submission of job requests. We match with exactly 3 vetted contractors based on location (county/state), specialty/trades, availability, and tier weighting. No guarantee of hiring, response, or work quality.
+              Free submission of job requests. We match you with up to 3 contractors for the trade you need, based on area. A contractor&apos;s membership plan does not affect matching. No guarantee of hiring, response, or work quality.
             </p>
 
             <h3 className="text-xl font-semibold text-mkt-ink mb-3 mt-6">For Contractors (Partners)</h3>
             <p className="text-mkt-ink/70 mb-4">
-              Subscription tiers (Basic $199/mo, Preferred $349/mo, Elite $599/mo, plus add-ons) for directory listing, referral eligibility, priority weighting, badges, logos, video perks (annual Elite only). We vet applications (license/insurance verification); approval not guaranteed.
+              Membership plans are Network ($0/mo), Growth ($199/mo), and Business Pro ($299/mo), plus optional add-ons. Plan benefits are listed on our pricing page. Every plan has the same referral eligibility, and paying more does not buy referral priority. We vet applications (license/insurance verification); approval not guaranteed.
             </p>
             <p className="text-mkt-ink/70 mb-4">
               Matching algorithm uses submitted data; we do not guarantee referrals, volume, or conversions.

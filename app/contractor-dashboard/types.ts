@@ -120,7 +120,7 @@ export const TIERS: TierDisplay[] = [
     features: [
       'IronClad Verified status',
       'Profile on the ListWorx platform',
-      'Listed in referral rotation, same as every member',
+      'Same referral eligibility as every member',
       'Contractor dashboard access',
       'Verified reviews system',
       'Availability and service-area controls',
