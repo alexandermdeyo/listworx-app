@@ -42,3 +42,9 @@ test('comparison pages are sourced and in the sitemap', () => {
 test('new public copy has no em dashes', () => {
   for (const f of ['lib/compare.ts', 'lib/progress.ts', 'public/llms.txt', 'app/flat-monthly-contractor-network/page.tsx']) assert.doesNotMatch(read(f), /\u2014/, f);
 });
+
+test('live count says cleaning services when that is all anyone covers', () => {
+  const rule = new RegExp(read('lib/server/coverage.ts').match(/\/(\\bclean)\/i\.test/)[1], 'i');
+  for (const n of ['Residential Cleaning', 'Property Clean-Out', 'Move-In / Move-Out Cleaning']) assert.match(n, rule);
+  for (const n of ['Roofing', 'Moving Services']) assert.doesNotMatch(n, rule);
+});

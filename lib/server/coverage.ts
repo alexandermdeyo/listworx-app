@@ -5,8 +5,9 @@ export type Coverage = { services: number; serviceLabel: string; counties: numbe
 /**
  * Live network coverage: what approved, active contractors really cover today.
  * Returns null (and the site shows nothing) if the numbers can't be read.
- * When every service is in one trade group, the label names that group, so the
- * count never suggests trades nobody covers yet.
+ * When every service is some kind of cleaning, the label says so, so the count
+ * never suggests trades nobody covers yet. Checked by name, not trade group:
+ * "Property Clean-Out" is filed under Moving & Hauling.
  */
 export async function getCoverage(): Promise<Coverage | null> {
   try {
@@ -24,14 +25,15 @@ export async function getCoverage(): Promise<Coverage | null> {
     if (!catIds.length || !countyIds.length) return null;
 
     const [categories, counties] = await Promise.all([
-      db.from('categories').select('id, group_name').in('id', catIds).eq('is_active', true),
+      db.from('categories').select('id, name').in('id', catIds).eq('is_active', true),
       db.from('counties').select('id').in('id', countyIds).eq('state_code', 'TN'),
     ]);
     const services = categories.data || [];
     if (!services.length || !counties.data?.length) return null;
 
-    const groups = Array.from(new Set(services.map((c: any) => c.group_name)));
-    const serviceLabel = groups.length === 1 && groups[0] === 'Cleaning Services' ? 'cleaning services' : services.length === 1 ? 'trade' : 'trades';
+    const one = services.length === 1;
+    const allCleaning = services.every((c: any) => /\bclean/i.test(c.name));
+    const serviceLabel = allCleaning ? (one ? 'cleaning service' : 'cleaning services') : one ? 'trade' : 'trades';
     return {
       services: services.length,
       serviceLabel,
