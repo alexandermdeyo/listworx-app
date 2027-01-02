@@ -12,14 +12,10 @@ import {
   Loader as Loader2,
   CircleAlert as AlertCircle,
   ArrowRight,
-  CircleCheck as CheckCircle2,
   Shield,
 } from 'lucide-react';
 import { Reveal } from '@/components/motion';
 import Brushstroke from '@/components/brand/Brushstroke';
-import HeroPhoto from '@/components/brand/HeroPhoto';
-import { LIB } from '@/lib/brand/photos';
-import IroncladBadge from '@/components/site/IroncladBadge';
 import PlanPicker from '@/components/membership/PlanPicker';
 import { MEMBERSHIP_PLANS, type MembershipTierId } from '@/lib/membership/benefits';
 import { normalizePlan, isPaidPlan } from '@/lib/membership/admin-plan';
@@ -102,7 +98,6 @@ export default function ApplyPage() {
   const supabaseRef = useRef(createClient());
   const supabase = supabaseRef.current;
   const searchParams = useSearchParams();
-  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authError, setAuthError] = useState('');
@@ -147,8 +142,7 @@ export default function ApplyPage() {
   // everything is done in one sitting. Free Network just finishes.
   const afterApplication = useCallback(async () => {
     if (!isPaidPlan(chosenPlan) || !state?.userId) {
-      refreshFromApplication();
-      return;
+      return; // Free Network: the form shows its own "Application Submitted" message.
     }
     setStartingCheckout(true);
     setPlanError('');
@@ -290,98 +284,23 @@ export default function ApplyPage() {
     };
   }, [reloadTick, supabase, savePlan]);
 
-  const scrollToForm = () => {
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <div className="min-h-screen bg-white text-mkt-ink mkt-scope">
       <Navigation variant="light" />
 
-      {/* ABOVE THE FOLD */}
-      <section className="overflow-hidden relative isolate bg-mkt-navy py-14 md:py-16 text-center">
-        <HeroPhoto src={LIB.paintCrew2.src} position="50% 30%" strength="strong" className="md:left-0" />
-        <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[110px] md:w-[180px]" />
+      {/* Short on purpose: the application itself is what people came here for. */}
+      <section className="overflow-hidden relative isolate bg-mkt-navy py-5 md:py-9 text-center">
+        <Brushstroke variant="corner" className="pointer-events-none absolute left-0 top-0 z-10 w-[44px] md:w-[120px]" />
         <div className="container relative z-20 mx-auto px-4 max-w-2xl">
-          <Reveal immediate delay={0}>
-            <IroncladBadge variant="standards" href="/ironclad" className="mx-auto mb-4 h-24 md:h-28" priority />
-            <p className="text-white text-sm font-semibold uppercase tracking-widest mb-4">Contractor Applications</p>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-8 leading-tight">
-              Join the ListWorx Network: Free
-            </h1>
-          </Reveal>
-          <Reveal immediate delay={100}>
-            <ul className="mx-auto mb-10 max-w-lg space-y-3 text-left">
-              <li className="flex items-start gap-3 !text-white text-base">
-                <CheckCircle2 className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
-                Network membership is free, no per-lead fees, no bidding war, ever.
-              </li>
-              <li className="flex items-start gap-3 !text-white text-base">
-                <CheckCircle2 className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
-                Every profile is reviewed against IronClad Standards, business entity, license, and insurance confirmed.
-              </li>
-              <li className="flex items-start gap-3 !text-white text-base">
-                <CheckCircle2 className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
-                Upgrade to Growth or Business Pro anytime for added marketing and business-growth support.
-              </li>
-            </ul>
-          </Reveal>
-          <Reveal immediate delay={180}>
-            <Button
-              size="lg"
-              onClick={scrollToForm}
-              className="bg-lw-rust hover:bg-lw-rust-hover text-white font-semibold px-8"
-            >
-              Start Your Application
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* BELOW THE FOLD: rate reminder / verified / urgency */}
-      <section className="py-14 bg-white border-b border-zinc-200">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="grid gap-6 sm:grid-cols-3 mb-10">
-            {[
-              { name: 'Network', price: 'Free', note: 'No per-lead fees, ever' },
-              { name: 'Growth', price: '$199/mo', note: 'Adds marketing and growth support' },
-              { name: 'Business Pro', price: '$299/mo', note: 'Adds content and growth support' },
-            ].map((tier) => (
-              <div key={tier.name} className="lw-card-light p-5 text-center">
-                <p className="text-xs font-bold uppercase tracking-widest text-lw-rust mb-1">{tier.name}</p>
-                <p className="text-2xl font-bold text-mkt-ink">{tier.price}</p>
-                <p className="text-xs text-mkt-ink/60 mt-1">{tier.note}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 max-w-2xl mx-auto">
-            <div className="flex items-start gap-3">
-              <Shield className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
-              <p className="text-sm text-mkt-ink/80">
-                <span className="font-semibold text-mkt-ink">No bidding wars.</span> You&apos;re matched by fit, trade, service area, and availability, not by who pays the most.
-              </p>
-            </div>
-            <div className="flex items-start gap-3">
-              <Shield className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
-              <p className="text-sm text-mkt-ink/80">
-                <span className="font-semibold text-mkt-ink">IronClad Verified</span> means ListWorx has confirmed your business entity, license, and insurance, before homeowners ever see your profile.{' '}
-                <Link href="/ironclad" target="_blank" rel="noopener noreferrer" className="text-lw-rust underline underline-offset-2">
-                  Read the standards
-                </Link>.
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-8 text-center text-sm font-semibold text-mkt-ink/70">
-            Applications are reviewed within 72 hours.
-          </p>
+          <h1 className="text-xl md:text-3xl font-bold text-white leading-tight">
+            Join the ListWorx Network: Free
+          </h1>
+          <p className="mt-2 text-sm text-white">About 10 minutes. Your answers save as you go.</p>
         </div>
       </section>
 
       {/* APPLICATION FORM */}
-      <div ref={formSectionRef} className="container mx-auto px-4 py-12 max-w-6xl">
+      <div className="container mx-auto px-4 py-4 md:py-10 max-w-6xl">
         {checkingAuth ? (
           <div className="py-20 flex items-center justify-center text-lw-text/60 gap-3">
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -427,8 +346,8 @@ export default function ApplyPage() {
             ) : (
             <>
             {chosenPlan && !state.existingProfile && (
-              <Reveal className="mb-6 rounded-xl border border-lw-rust/40 bg-lw-rust/5 px-5 py-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <Reveal className="mb-4 sm:mb-6 rounded-xl border border-lw-rust/40 bg-lw-rust/5 px-4 py-3 sm:px-5 sm:py-4">
+                <div className="flex flex-row items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-lw-rust">Step 2 of 2: Your application</p>
                     <p className="text-sm text-lw-text mt-1">
@@ -441,7 +360,7 @@ export default function ApplyPage() {
                   <button
                     type="button"
                     onClick={() => setChosenPlan(null)}
-                    className="text-xs text-lw-rust underline underline-offset-2 whitespace-nowrap self-start sm:self-center"
+                    className="text-xs text-lw-rust underline underline-offset-2 whitespace-nowrap"
                   >
                     Change plan
                   </button>
@@ -475,7 +394,7 @@ export default function ApplyPage() {
                 </Reveal>
               )}
 
-            <Reveal delay={founderSelection ? 70 : 0} className="bg-lw-surface-card rounded-2xl border border-lw-border-light p-6 sm:p-8 shadow-sm">
+            <Reveal delay={founderSelection ? 70 : 0} className="rounded-2xl sm:border sm:border-lw-border-light sm:bg-lw-surface-card sm:p-8 sm:shadow-sm">
               <ApplicationForm
                 userId={state.userId}
                 userEmail={state.userEmail}
@@ -489,6 +408,47 @@ export default function ApplyPage() {
           </div>
         )}
       </div>
+
+      {/* BELOW THE FOLD: rate reminder / verified / urgency */}
+      <section className="py-14 bg-white border-t border-zinc-200">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <div className="grid gap-6 sm:grid-cols-3 mb-10">
+            {[
+              { name: 'Network', price: 'Free', note: 'No per-lead fees, ever' },
+              { name: 'Growth', price: '$199/mo', note: 'Adds marketing and growth support' },
+              { name: 'Business Pro', price: '$299/mo', note: 'Adds content and growth support' },
+            ].map((tier) => (
+              <div key={tier.name} className="lw-card-light p-5 text-center">
+                <p className="text-xs font-bold uppercase tracking-widest text-lw-rust mb-1">{tier.name}</p>
+                <p className="text-2xl font-bold text-mkt-ink">{tier.price}</p>
+                <p className="text-xs text-mkt-ink/60 mt-1">{tier.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 max-w-2xl mx-auto">
+            <div className="flex items-start gap-3">
+              <Shield className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
+              <p className="text-sm text-mkt-ink/80">
+                <span className="font-semibold text-mkt-ink">No bidding wars.</span> You&apos;re matched by fit, trade, service area, and availability, not by who pays the most.
+              </p>
+            </div>
+            <div className="flex items-start gap-3">
+              <Shield className="h-5 w-5 text-lw-rust shrink-0 mt-0.5" />
+              <p className="text-sm text-mkt-ink/80">
+                <span className="font-semibold text-mkt-ink">IronClad Verified</span> means ListWorx has confirmed your business entity, license, and insurance, before homeowners ever see your profile.{' '}
+                <Link href="/ironclad" target="_blank" rel="noopener noreferrer" className="text-lw-rust underline underline-offset-2">
+                  Read the standards
+                </Link>.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-8 text-center text-sm font-semibold text-mkt-ink/70">
+            Applications are reviewed within 72 hours.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

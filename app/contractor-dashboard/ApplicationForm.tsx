@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { createClient } from '@/lib/supabase-browser';
 import { PARTNER_STATUS } from '@/lib/partner-status';
 import { ApplicationFormState, County } from './types';
+import { useApplicationDraft } from './useApplicationDraft';
 import {
   Building2,
   MapPin,
@@ -149,7 +150,7 @@ function FormField({
 
 function StepIndicator({ current }: { current: number }) {
   return (
-    <div className="flex items-center gap-0 mb-8 overflow-x-auto pb-1">
+    <div className="flex items-center gap-0 mb-5 sm:mb-8 overflow-x-auto pb-1">
       {STEPS.map((step, idx) => {
         const done = current > step.id;
         const active = current === step.id;
@@ -254,6 +255,32 @@ export default function ApplicationForm({
   }, []);
 
   const existingProfileRef = useRef(existingProfile);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Set once the profile is saved, so trying Submit again never makes a second one.
+  const savedProfileIdRef = useRef<string | null>(existingProfile?.id || null);
+
+  // An application that was never submitted is saved as it is filled in.
+  const draft = useApplicationDraft({
+    enabled: !existingProfile?.id,
+    userId,
+    form,
+    step,
+    onRestore: (saved) => {
+      setForm(prev => ({ ...prev, ...(saved.form as Partial<ApplicationFormState>) }));
+      setStep(saved.step);
+    },
+  });
+
+  // Each step is a different height, so without this a phone is left looking at
+  // the middle of the next step, or at nothing when there is an error above.
+  function showTopOfForm() {
+    requestAnimationFrame(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  function showError(msg: string) {
+    setError(msg);
+    showTopOfForm();
+  }
 
   useEffect(() => {
     const stateCode = form.selectedState;
@@ -455,9 +482,6 @@ export default function ApplicationForm({
     if (s === 4) {
       if (form.selectedTrades.length === 0) return 'Please select at least one trade specialty.';
     }
-    if (s === 5) {
-      if (!form.google_review_url.trim()) return 'Please provide at least your Google Reviews link.';
-    }
     if (s === 6) {
       if (!form.agreed_to_standards) return 'You must agree to IronClad Standards.';
       if (!form.agreed_to_communications) return 'You must agree to the Terms of Service.';
@@ -469,20 +493,22 @@ export default function ApplicationForm({
 
   function handleNext() {
     const msg = validateStep(step);
-    if (msg) { setError(msg); return; }
+    if (msg) { showError(msg); return; }
     setError('');
     setStep(s => Math.min(s + 1, STEPS.length));
+    showTopOfForm();
   }
 
   function handleBack() {
     setError('');
     setStep(s => Math.max(s - 1, 1));
+    showTopOfForm();
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const msg = validateStep(6);
-    if (msg) { setError(msg); return; }
+    if (msg) { showError(msg); return; }
     setError('');
     setSubmitting(true);
 
@@ -526,13 +552,13 @@ export default function ApplicationForm({
     try {
       let contractorProfileId: string;
 
-      if (existingProfile?.id) {
+      if (savedProfileIdRef.current) {
         const { error: updateErr } = await supabase
           .from('contractor_profiles')
           .update(profileUpdates)
           .eq('user_id', userId);
         if (updateErr) throw updateErr;
-        contractorProfileId = existingProfile.id;
+        contractorProfileId = savedProfileIdRef.current;
       } else {
         const { data: newProfile, error: insertErr } = await supabase
           .from('contractor_profiles')
@@ -541,6 +567,7 @@ export default function ApplicationForm({
           .single();
         if (insertErr) throw insertErr;
         contractorProfileId = newProfile.id;
+        savedProfileIdRef.current = newProfile.id;
       }
 
       const { error: deleteCountiesErr } = await supabase
@@ -577,7 +604,7 @@ export default function ApplicationForm({
         if (insertCategoriesErr) throw insertCategoriesErr;
       }
 
-      await fetch('/api/contractor-applications', {
+      const applicationRes = await fetch('/api/contractor-applications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -607,16 +634,21 @@ export default function ApplicationForm({
           founder_tier: founderSelection?.tierId || null,
           founder_addons: founderSelection?.addons?.length ? founderSelection.addons : null,
         }),
-      }).catch((applicationError) => console.error('contractor_applications insert error:', applicationError));
+      });
+      // Only say "submitted" when ListWorx really has the application.
+      if (!applicationRes.ok) throw new Error('we could not send your application.');
 
       try { localStorage.removeItem('lw_founder_selection'); } catch { /* ignore */ }
 
       // The confirmation email to the contractor is sent by /api/contractor-applications.
 
+      await draft.clear();
       setSuccess(true);
+      showTopOfForm();
+      onSuccess();
     } catch (err: any) {
       console.error('Application submit error:', err);
-      setError('Failed to submit: ' + err.message);
+      showError(`Not submitted yet: ${err.message} Your answers are still here. Please tap Submit again, or email adeyo@listworx.co.`);
     } finally {
       setSubmitting(false);
     }
@@ -624,7 +656,7 @@ export default function ApplicationForm({
 
   if (success) {
     return (
-      <div className="bg-white text-gray-900 rounded-2xl border border-emerald-200 p-10 text-center shadow-sm">
+      <div ref={cardRef} className="scroll-mt-24 bg-white text-gray-900 rounded-2xl border border-emerald-200 p-10 text-center shadow-sm">
         <div className="h-16 w-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="h-8 w-8 text-emerald-500" />
         </div>
@@ -648,6 +680,15 @@ export default function ApplicationForm({
     );
   }
 
+  if (!draft.ready) {
+    return (
+      <div className="flex items-center justify-center gap-3 py-16 text-gray-600">
+        <Loader2 className="h-5 w-5 animate-spin" />
+        Loading your application...
+      </div>
+    );
+  }
+
   const filteredCounties = countySearch.trim()
     ? counties.filter(c => c.name.toLowerCase().includes(countySearch.toLowerCase()))
     : counties;
@@ -657,8 +698,8 @@ export default function ApplicationForm({
     .map(c => c.name);
 
   return (
-    <div className="bg-white text-gray-900 rounded-2xl border border-lw-border-light overflow-hidden shadow-sm">
-      <div className="px-6 py-5 border-b border-lw-border-light bg-gradient-to-r from-lw-rust/5 to-transparent">
+    <div ref={cardRef} className="scroll-mt-24 bg-white text-gray-900 rounded-2xl border border-lw-border-light overflow-hidden shadow-sm">
+      <div className="px-4 py-3 sm:px-6 sm:py-5 border-b border-lw-border-light bg-gradient-to-r from-lw-rust/5 to-transparent">
         <div className="flex items-start gap-3">
           <div className="p-2 rounded-lg bg-lw-rust/10 border border-lw-rust/20">
             <Shield className="h-5 w-5 text-lw-rust" />
@@ -672,18 +713,36 @@ export default function ApplicationForm({
                 </span>
               )}
             </div>
-            <p className="text-lw-text/50 text-sm mt-0.5">
+            <p className="hidden text-gray-600 text-sm mt-0.5 sm:block">
               Applications are reviewed by our team within 72 hours. We vet every contractor before approving network access. After approval, you can join Network free, or choose Growth or Business Pro.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="px-6 pt-6">
+      <div className="px-4 pt-4 sm:px-6 sm:pt-6">
+        {!existingProfile?.id && (
+          <p className="mb-4 flex items-start gap-2 text-sm text-gray-700" aria-live="polite">
+            {draft.status === 'saving' ? (
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-lw-rust" />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            )}
+            <span>
+              {draft.status === 'saving'
+                ? 'Saving...'
+                : draft.status === 'saved'
+                ? 'Saved. You can leave and come back anytime.'
+                : draft.status === 'device-only'
+                ? 'Saved on this device. We\'ll save it to your account when your connection is back.'
+                : 'Your answers save to your account as you go, and ListWorx can see them if you need help finishing.'}
+            </span>
+          </p>
+        )}
         <StepIndicator current={step} />
       </div>
 
-      <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-6">
+      <form onSubmit={handleSubmit} className="px-4 pb-6 sm:px-6 space-y-6">
         {error && (
           <Alert className="bg-red-50 border-red-200">
             <AlertCircle className="h-4 w-4 text-red-500" />
@@ -1214,10 +1273,10 @@ export default function ApplicationForm({
             <SectionHeader
               icon={Star}
               title="Reviews & References"
-              description="Help us verify your reputation, at least your Google Reviews link is required"
+              description="All optional. Add any links you have, or skip this and add them later"
             />
             <div className="space-y-4">
-              <FormField label="Google Reviews Link" required hint="Your Google Business review page, e.g. https://g.page/r/your-profile/review">
+              <FormField label="Google Reviews Link" hint="Your Google Business review page, e.g. https://g.page/r/your-profile/review">
                 <Input
                   type="url"
                   value={form.google_review_url}
@@ -1305,18 +1364,15 @@ export default function ApplicationForm({
                   suffix: '',
                 },
               ].map(item => (
-                <label key={item.field} className="flex items-start gap-3 cursor-pointer group">
-                  <div
-                    className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all ${
-                      form[item.field]
-                        ? 'bg-lw-rust border-lw-rust'
-                        : 'border-lw-border-light group-hover:border-lw-rust/50'
-                    }`}
-                    onClick={() => { set(item.field, !form[item.field]); setError(''); }}
-                  >
-                    {form[item.field] && <CheckCircle2 className="h-3 w-3 text-white" />}
-                  </div>
-                  <span className="text-lw-text/70 text-sm leading-relaxed">
+                <label key={item.field} className="flex items-start gap-3 cursor-pointer py-1.5">
+                  {/* A real checkbox, so tapping the words ticks it too. */}
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form[item.field])}
+                    onChange={e => { set(item.field, e.target.checked); setError(''); }}
+                    className="mt-0.5 h-6 w-6 flex-shrink-0 cursor-pointer accent-orange-600"
+                  />
+                  <span className="text-gray-700 text-sm leading-relaxed">
                     {item.label}{' '}
                     {item.linkText && (
                       <a
@@ -1356,7 +1412,7 @@ export default function ApplicationForm({
         )}
 
         {/* Navigation Buttons */}
-        <div className="flex items-center justify-between pt-4 border-t border-lw-border-light">
+        <div className="flex items-center justify-between gap-2 pt-4 border-t border-lw-border-light">
           <Button
             type="button"
             variant="ghost"
@@ -1367,7 +1423,7 @@ export default function ApplicationForm({
             Back
           </Button>
 
-          <div className="flex items-center gap-1">
+          <div className="hidden items-center gap-1 sm:flex">
             {STEPS.map(s => (
               <div
                 key={s.id}
@@ -1399,7 +1455,7 @@ export default function ApplicationForm({
             <Button
               key="submit"
               type="submit"
-              className="bg-orange-600 text-white hover:bg-orange-700 font-semibold h-10 px-6"
+              className="bg-orange-600 text-white hover:bg-orange-700 font-semibold h-11 px-4 sm:px-6"
               disabled={submitting}
             >
               {submitting ? (
@@ -1410,7 +1466,7 @@ export default function ApplicationForm({
               ) : (
                 <>
                   <FileText className="mr-2 h-4 w-4" />
-                  Submit My Application
+                  Submit<span className="hidden sm:inline">&nbsp;My Application</span>
                 </>
               )}
             </Button>

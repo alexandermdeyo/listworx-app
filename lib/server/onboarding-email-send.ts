@@ -2,7 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail } from '@/lib/send-email';
 import { reminderLines } from '@/lib/onboarding-checklist';
 import { getOnboardingRow, loadChecklists, updateOnboarding } from '@/lib/server/onboarding';
-import { setupReminderEmail, welcomeEmail } from '@/lib/server/onboarding-emails';
+import { readDraft } from '@/lib/server/application-draft-store';
+import { findUnfinishedSignups } from '@/lib/unfinished-signups';
+import { finishApplicationEmail, setupReminderEmail, welcomeEmail } from '@/lib/server/onboarding-emails';
 
 const REPLY_TO = 'adeyo@listworx.co';
 const DAY = 24 * 60 * 60 * 1000;
@@ -79,3 +81,55 @@ export async function sendDueSetupReminders(db: SupabaseClient<any>, now = new D
   return { checked: candidates.length, results };
 }
 
+
+/**
+ * "Finish your application". Daily job, sent once to each contractor login that is
+ * 1 to 7 days old and has no application. OFF until the owner approves the copy:
+ * it only runs when admin_settings has finish_application_email_enabled = true.
+ */
+export async function sendFinishApplicationEmails(db: SupabaseClient<any>, now = new Date()) {
+  const { data: setting } = await db.from('admin_settings').select('value').eq('key', 'finish_application_email_enabled').maybeSingle();
+  if (String(setting?.value) !== 'true') return { enabled: false, results: [] };
+
+  const [users, apps, profiles] = await Promise.all([
+    db
+      .from('users')
+      .select('id, role, name, email, phone, created_at')
+      .in('role', ['CONTRACTOR'])
+      .gte('created_at', new Date(now.getTime() - 7 * DAY).toISOString())
+      .lte('created_at', new Date(now.getTime() - DAY).toISOString()),
+    db.from('contractor_applications').select('email'),
+    db.from('contractor_profiles').select('user_id'),
+  ]);
+  // If any list fails to load, stop: a partial list could email people who already applied.
+  const failed = users.error || apps.error || profiles.error;
+  if (failed) throw failed;
+
+  const waiting = findUnfinishedSignups(
+    (users.data || []) as any[],
+    ((apps.data || []) as any[]).map((a) => a.email),
+    ((profiles.data || []) as any[]).map((p) => p.user_id),
+  );
+  const results: Array<{ id: string; status: string }> = [];
+  for (const person of waiting) {
+    try {
+      const { data: account, error: accountError } = await db.auth.admin.getUserById(person.id);
+      if (accountError) throw accountError;
+      if (!person.email || account.user?.app_metadata?.finish_application_email_sent_at) continue;
+      const draft = await readDraft(db, person.id);
+      // Account names are made from the email address, so only greet by a name they typed.
+      const email = finishApplicationEmail({ ownerName: (draft?.form.first_name as string) || null, hasSavedAnswers: !!draft });
+      // Marked first, so a failure can never turn into a repeat email every day.
+      const { error: markError } = await db.auth.admin.updateUserById(person.id, {
+        app_metadata: { ...(account.user?.app_metadata || {}), finish_application_email_sent_at: now.toISOString() },
+      });
+      if (markError) throw markError;
+      await sendEmail({ to: person.email, subject: email.subject, html: email.html, text: email.text, replyTo: REPLY_TO });
+      results.push({ id: person.id, status: 'sent' });
+    } catch (err: any) {
+      console.error(`[onboarding-email] finish-application failed for ${person.id}:`, err?.message || err);
+      results.push({ id: person.id, status: 'failed' });
+    }
+  }
+  return { enabled: true, results };
+}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { notifyAdmin, brandedEmail, detailRows, BASE_URL } from '@/lib/server/notify';
+import { getRequestUser } from '@/lib/server/require-admin';
 import { sendWelcomeEmail } from '@/lib/server/onboarding-email-send';
 
 export async function POST(request: NextRequest) {
@@ -43,7 +44,24 @@ export async function POST(request: NextRequest) {
       status: 'pending',
     };
 
-    const { error } = await supabase.from('contractor_applications').insert(payload);
+    // Sending it twice (weak signal, or an edit while under review) updates the
+    // waiting application instead of adding another. Only for the signed-in owner.
+    const user = await getRequestUser(request);
+    let waitingId: string | null = null;
+    if (user?.email && payload.email && user.email === String(payload.email).toLowerCase()) {
+      const { data: waiting } = await supabase
+        .from('contractor_applications')
+        .select('id')
+        .eq('email', payload.email)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      waitingId = waiting?.id || null;
+    }
+    const { error } = waitingId
+      ? await supabase.from('contractor_applications').update(payload).eq('id', waitingId)
+      : await supabase.from('contractor_applications').insert(payload);
     if (error) throw error;
 
     const contactName = [payload.first_name, payload.last_name].filter(Boolean).join(' ') || payload.business_name || 'there';

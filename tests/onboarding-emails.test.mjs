@@ -14,8 +14,8 @@ test('no email offers or implies emailing documents to ListWorx', () => {
 });
 
 test('every email signs Alex Deyo, Founder and Owner, ListWorx', () => {
-  assert.equal((copy.match(/signOff\(\)/g) || []).length, 4, 'defined once, used in all three html bodies');
-  assert.equal((copy.match(/SIGN_OFF_TEXT/g) || []).length, 4, 'defined once, used in all three text bodies');
+  assert.equal((copy.match(/signOff\(\)/g) || []).length, 5, 'defined once, used in all four html bodies');
+  assert.equal((copy.match(/SIGN_OFF_TEXT/g) || []).length, 5, 'defined once, used in all four text bodies');
   assert.ok(copy.includes('Founder and Owner, ListWorx'));
 });
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 import { internalJobSecretMatches } from '@/lib/internal-job-secret';
-import { sendDueSetupReminders } from '@/lib/server/onboarding-email-send';
+import { sendDueSetupReminders, sendFinishApplicationEmails } from '@/lib/server/onboarding-email-send';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +16,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {
-    const result = await sendDueSetupReminders(createSupabaseAdminClient());
-    return NextResponse.json(result);
+    const db = createSupabaseAdminClient();
+    const result = await sendDueSetupReminders(db);
+    const finishApplication = await sendFinishApplicationEmails(db);
+    return NextResponse.json({ ...result, finishApplication });
   } catch (err: any) {
     console.error('[onboarding-reminders] run failed:', err);
     return NextResponse.json({ error: err?.message || 'failed' }, { status: 500 });

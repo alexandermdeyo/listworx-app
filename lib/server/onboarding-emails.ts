@@ -60,6 +60,28 @@ export function setupReminderEmail(input: { ownerName?: string | null; missing: 
   return { subject: 'A few things left on your ListWorx profile', html, text };
 }
 
+/** Sent once, about a day after someone makes a contractor login but doesn't submit the application. */
+export function finishApplicationEmail(input: { ownerName?: string | null; hasSavedAnswers: boolean }) {
+  const first = firstNameOf(input.ownerName);
+  const link = `${BASE_URL.replace(/\/$/, '')}/apply`;
+  const where = input.hasSavedAnswers
+    ? "Your answers are saved, so you can pick up right where you left off."
+    : 'It takes about 10 minutes, and your answers save as you go.';
+  const body =
+    `<p style="margin:0 0 14px;">${hello(input.ownerName)}</p>` +
+    `<p style="margin:0 0 14px;">You started joining ListWorx, but I don't have your application yet. ${where}</p>` +
+    `<p style="margin:0 0 14px;">Network membership is free. No credit card, no per-lead fees.</p>` +
+    `<div style="margin:22px 0 4px;">${emailButton('Finish my application', link)}</div>` +
+    `<p style="margin:18px 0 0;">Did something on the page trip you up? Just reply and tell me. It comes straight to me.</p>` +
+    signOff();
+  const html = brandedEmail({ kicker: 'Your application', title: 'Finish your ListWorx application', preheader: where, body, ironclad: false });
+  const text =
+    `${first ? `Hi ${first},` : 'Hi there,'}\n\nYou started joining ListWorx, but I don't have your application yet. ${where}\n\n` +
+    `Network membership is free. No credit card, no per-lead fees.\n\nFinish my application: ${link}\n\n` +
+    `Did something on the page trip you up? Just reply and tell me. It comes straight to me.\n\n${SIGN_OFF_TEXT}`;
+  return { subject: 'Finish your ListWorx application', html, text };
+}
+
 /** Email 3: sent once when the owner approves him and he becomes an active member. */
 export function verifiedEmail(input: { ownerName?: string | null; companyName?: string | null; logoMissing: boolean }) {
   const company = String(input.companyName || '').trim();
